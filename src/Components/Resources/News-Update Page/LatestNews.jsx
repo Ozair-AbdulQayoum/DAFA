@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
-
 import {
   FaArrowRight,
   FaCalendarAlt,
@@ -9,30 +8,136 @@ import {
   FaSearch,
 } from "react-icons/fa";
 
-import {
-  newsUpdates,
-  newsCategories,
-} from "../../Data File/News Update Data/LatestNews";
+// =========================================================
+// NEWS DATA
+// =========================================================
+
+const newsUpdates = [
+  {
+    id: 1,
+    slug: "dafa-community-meeting",
+    category: "Meetings",
+    title: "DAFA Holds Community Meeting to Strengthen Local Engagement",
+    description:
+      "DAFA representatives meet with community members to discuss humanitarian mine action activities, safety concerns, and local priorities.",
+    date: "December 18, 2025",
+    location: "Kabul, Afghanistan",
+    image:
+      "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1600&q=85",
+    gallery: [
+      "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=1600&q=85",
+    ],
+  },
+  {
+    id: 2,
+    slug: "dafa-field-team-training",
+    category: "Training",
+    title: "DAFA Conducts Training for Humanitarian Mine Action Teams",
+    description:
+      "A capacity-building training program helps field teams strengthen their technical knowledge, safety practices, and operational skills.",
+    date: "December 08, 2025",
+    location: "Afghanistan",
+    image:
+      "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1600&q=85",
+    gallery: [
+      "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1600&q=85",
+    ],
+  },
+  {
+    id: 3,
+    slug: "dafa-mou-partnership",
+    category: "MOU & Partnerships",
+    title:
+      "DAFA Signs New Partnership Agreement to Support Humanitarian Action",
+    description:
+      "DAFA strengthens cooperation with partners through a new memorandum of understanding focused on humanitarian mine-action activities.",
+    date: "November 24, 2025",
+    location: "Kabul, Afghanistan",
+    image:
+      "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1600&q=85",
+    gallery: [
+      "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1600&q=85",
+    ],
+  },
+  {
+    id: 4,
+    slug: "dafa-stakeholder-meeting",
+    category: "Meetings",
+    title: "DAFA Meets With Humanitarian Partners",
+    description:
+      "DAFA meets with humanitarian stakeholders to discuss ongoing programs, operational priorities, and opportunities for collaboration.",
+    date: "November 12, 2025",
+    location: "Kabul, Afghanistan",
+    image:
+      "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1600&q=85",
+    gallery: [
+      "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1600&q=85",
+    ],
+  },
+  {
+    id: 5,
+    slug: "mine-action-awareness-training",
+    category: "Training",
+    title: "Community Safety Awareness Training Conducted",
+    description:
+      "DAFA teams conduct awareness activities to help communities better understand explosive hazards and safer behavior.",
+    date: "October 30, 2025",
+    location: "Afghanistan",
+    image:
+      "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1600&q=85",
+    gallery: [
+      "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1600&q=85",
+    ],
+  },
+  {
+    id: 6,
+    slug: "dafa-humanitarian-event",
+    category: "Events",
+    title: "DAFA Participates in Humanitarian Mine Action Event",
+    description:
+      "DAFA joins humanitarian organizations and partners to highlight the importance of mine action and community safety.",
+    date: "October 16, 2025",
+    location: "Kabul, Afghanistan",
+    image:
+      "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1600&q=85",
+    gallery: [
+      "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1600&q=85",
+    ],
+  },
+];
+
+// =========================================================
+// NEWS CATEGORIES
+// =========================================================
+
+const newsCategories = [
+  "All Updates",
+  "Meetings",
+  "Training",
+  "MOU & Partnerships",
+  "Events",
+  "Field Activities",
+  "Announcements",
+];
+
+// =========================================================
+// LATEST NEWS COMPONENT
+// =========================================================
 
 export default function LatestNews() {
-  // =========================================================
   // STATE
-  // =========================================================
-
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All Updates");
   const [currentImage, setCurrentImage] = useState(0);
 
-  // =========================================================
   // LATEST NEWS
-  // =========================================================
-
   const latestNews = newsUpdates[0];
 
-  // =========================================================
   // LATEST NEWS GALLERY
-  // =========================================================
-
   const latestGallery =
     latestNews?.gallery?.length > 0
       ? latestNews.gallery
@@ -40,10 +145,12 @@ export default function LatestNews() {
         ? [latestNews.image]
         : [];
 
-  // =========================================================
-  // AUTO IMAGE SLIDER
-  // =========================================================
+  // RESET SLIDER
+  useEffect(() => {
+    setCurrentImage(0);
+  }, [latestNews?.slug]);
 
+  // AUTO IMAGE SLIDER
   useEffect(() => {
     if (latestGallery.length <= 1) return;
 
@@ -54,10 +161,7 @@ export default function LatestNews() {
     return () => clearInterval(interval);
   }, [latestGallery.length]);
 
-  // =========================================================
   // FILTER NEWS
-  // =========================================================
-
   const filteredNews = useMemo(() => {
     const searchText = search.toLowerCase().trim();
 
@@ -75,18 +179,15 @@ export default function LatestNews() {
     });
   }, [search, category]);
 
-  // =========================================================
   // ARCHIVE NEWS
-  // =========================================================
+  // When filters are active, include the featured news in results.
+  const isFiltering = Boolean(search.trim()) || category !== "All Updates";
 
-  const archiveNews = latestNews
-    ? filteredNews.filter((item) => item.slug !== latestNews.slug)
-    : filteredNews;
+  const archiveNews = isFiltering
+    ? filteredNews
+    : filteredNews.filter((item) => item.slug !== latestNews?.slug);
 
-  // =========================================================
   // EMPTY STATE
-  // =========================================================
-
   if (!latestNews) {
     return (
       <section className="bg-[#F7FBF8] px-5 py-24">
@@ -166,7 +267,7 @@ export default function LatestNews() {
             FEATURED LATEST NEWS
         ===================================================== */}
 
-        {!search && category === "All Updates" && (
+        {!isFiltering && (
           <motion.article
             initial={{ opacity: 0, y: 35 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -184,28 +285,30 @@ export default function LatestNews() {
               {/* FEATURED IMAGE */}
 
               <div className="relative min-h-[360px] overflow-hidden bg-[#0B3D2E] sm:min-h-[430px] lg:min-h-[520px]">
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={latestGallery[currentImage]}
-                    src={latestGallery[currentImage]}
-                    alt={latestNews.title}
-                    initial={{
-                      opacity: 0,
-                      scale: 1.05,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      scale: 1,
-                    }}
-                    exit={{
-                      opacity: 0,
-                    }}
-                    transition={{
-                      duration: 0.8,
-                    }}
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                </AnimatePresence>
+                {latestGallery.length > 0 && (
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={latestGallery[currentImage]}
+                      src={latestGallery[currentImage]}
+                      alt={latestNews.title}
+                      initial={{
+                        opacity: 0,
+                        scale: 1.05,
+                      }}
+                      animate={{
+                        opacity: 1,
+                        scale: 1,
+                      }}
+                      exit={{
+                        opacity: 0,
+                      }}
+                      transition={{
+                        duration: 0.8,
+                      }}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                  </AnimatePresence>
+                )}
 
                 <div className="absolute inset-0 bg-gradient-to-t from-[#031F18]/90 via-[#0B3D2E]/20 to-transparent" />
 
@@ -217,6 +320,8 @@ export default function LatestNews() {
                   {latestNews.location}
                 </div>
 
+                {/* SLIDER CONTROLS */}
+
                 {latestGallery.length > 1 && (
                   <>
                     <button
@@ -224,7 +329,8 @@ export default function LatestNews() {
                       aria-label="Previous image"
                       onClick={() =>
                         setCurrentImage(
-                          (currentImage - 1 + latestGallery.length) %
+                          (previous) =>
+                            (previous - 1 + latestGallery.length) %
                             latestGallery.length,
                         )
                       }
@@ -238,7 +344,7 @@ export default function LatestNews() {
                       aria-label="Next image"
                       onClick={() =>
                         setCurrentImage(
-                          (currentImage + 1) % latestGallery.length,
+                          (previous) => (previous + 1) % latestGallery.length,
                         )
                       }
                       className="absolute right-5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/30 text-2xl text-white backdrop-blur-md transition-all duration-300 hover:bg-[#0B3D2E]/80"
@@ -252,6 +358,9 @@ export default function LatestNews() {
                           key={image}
                           type="button"
                           aria-label={`Show image ${index + 1}`}
+                          aria-current={
+                            currentImage === index ? "true" : undefined
+                          }
                           onClick={() => setCurrentImage(index)}
                           className={`h-2 rounded-full transition-all duration-300 ${
                             currentImage === index
@@ -333,6 +442,7 @@ export default function LatestNews() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search news..."
+                aria-label="Search news updates"
                 className="h-11 w-full rounded-xl bg-[#F7FBF8] pl-10 pr-4 text-sm font-medium text-[#0F172A] outline-none transition-all duration-300 placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-[#087B5A]/10"
               />
             </div>
@@ -342,6 +452,7 @@ export default function LatestNews() {
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
+              aria-label="Filter news by category"
               className="h-11 rounded-xl border border-slate-200 bg-[#F7FBF8] px-4 text-sm font-semibold text-[#0F172A] outline-none transition-all duration-300 focus:border-[#087B5A]"
             >
               {newsCategories.map((item) => (
@@ -352,7 +463,7 @@ export default function LatestNews() {
             </select>
           </div>
 
-          {(search || category !== "All Updates") && (
+          {isFiltering && (
             <p className="mt-3 text-xs font-medium text-slate-400">
               Showing{" "}
               <span className="font-bold text-[#087B5A]">
@@ -378,7 +489,7 @@ export default function LatestNews() {
             </div>
 
             <h3 className="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
-              More Updates
+              {isFiltering ? "Search Results" : "More Updates"}
             </h3>
           </div>
 
@@ -414,9 +525,7 @@ export default function LatestNews() {
                     sm:h-[480px] sm:rounded-3xl
                   "
                 >
-                  {/* =================================================
-                      IMAGE
-                  ================================================= */}
+                  {/* IMAGE */}
 
                   <img
                     src={item.image}
@@ -429,9 +538,7 @@ export default function LatestNews() {
                     "
                   />
 
-                  {/* =================================================
-                      OVERLAY
-                  ================================================= */}
+                  {/* OVERLAY */}
 
                   <div
                     className="
@@ -454,9 +561,7 @@ export default function LatestNews() {
                     "
                   />
 
-                  {/* =================================================
-                      TOP META
-                  ================================================= */}
+                  {/* TOP META */}
 
                   <div className="absolute inset-x-0 top-0 flex items-start justify-between p-5 sm:p-6">
                     <span
@@ -487,13 +592,9 @@ export default function LatestNews() {
                     </span>
                   </div>
 
-                  {/* =================================================
-                      BOTTOM CONTENT
-                  ================================================= */}
+                  {/* BOTTOM CONTENT */}
 
                   <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-                    {/* ORANGE ACCENT */}
-
                     <div
                       className="
                         mb-4 h-[3px] w-8 rounded-full
@@ -502,8 +603,6 @@ export default function LatestNews() {
                         group-hover:w-14
                       "
                     />
-
-                    {/* LOCATION */}
 
                     <div
                       className="
@@ -520,8 +619,6 @@ export default function LatestNews() {
                       <span className="truncate">{item.location}</span>
                     </div>
 
-                    {/* DATE */}
-
                     <div
                       className="
                         mb-3 flex items-center gap-2
@@ -535,8 +632,6 @@ export default function LatestNews() {
                       {item.date}
                     </div>
 
-                    {/* TITLE */}
-
                     <h3
                       className="
                         text-xl font-extrabold
@@ -549,8 +644,6 @@ export default function LatestNews() {
                       {item.title}
                     </h3>
 
-                    {/* DESCRIPTION */}
-
                     <p
                       className="
                         mt-3 line-clamp-2
@@ -560,8 +653,6 @@ export default function LatestNews() {
                     >
                       {item.description}
                     </p>
-
-                    {/* CTA */}
 
                     <Link
                       to={`/resources/news-updates/${item.slug}`}

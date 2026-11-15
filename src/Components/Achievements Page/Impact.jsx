@@ -1,6 +1,101 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import achievementsData from "../../Components/Data File/Achievements Data/AchievementsData";
+
+import {
+  FaCalendarAlt,
+  FaProjectDiagram,
+  FaMapMarkedAlt,
+  FaRulerCombined,
+  FaBomb,
+  FaShieldAlt,
+  FaUsers,
+  FaExclamationTriangle,
+} from "react-icons/fa";
+
+/* =========================================================
+   ACHIEVEMENTS DATA
+========================================================= */
+
+const achievementsData = [
+  {
+    icon: FaCalendarAlt,
+    value: 36,
+    suffix: "+",
+    label: "Years of Humanitarian Service",
+    description:
+      "More than three decades of humanitarian mine action experience.",
+  },
+  {
+    icon: FaProjectDiagram,
+    value: 118,
+    suffix: "+",
+    label: "Projects Implemented",
+    description:
+      "Humanitarian mine action and community support projects implemented.",
+  },
+  {
+    icon: FaMapMarkedAlt,
+    value: 32,
+    suffix: "+",
+    label: "Provinces Covered",
+    description:
+      "Operational coverage across provinces throughout Afghanistan.",
+  },
+  {
+    icon: FaRulerCombined,
+    value: 323,
+    suffix: "M m²",
+    label: "Land Cleared",
+    description: "Millions of square metres of contaminated land cleared.",
+  },
+  {
+    icon: FaBomb,
+    value: 47313,
+    suffix: "",
+    label: "Anti-Tank Mines",
+    description:
+      "Anti-tank mines identified and removed through humanitarian operations.",
+  },
+  {
+    icon: FaShieldAlt,
+    value: 40387,
+    suffix: "",
+    label: "Anti-Personnel Mines",
+    description:
+      "Anti-personnel mines identified and removed through clearance operations.",
+  },
+  {
+    icon: FaExclamationTriangle,
+    value: 1975904,
+    suffix: "",
+    label: "ERW Removed",
+    description: "Explosive remnants of war identified and safely addressed.",
+  },
+  {
+    icon: FaBomb,
+    value: 755,
+    suffix: "",
+    label: "UXO Removed",
+    description:
+      "Unexploded ordnance identified and removed through field operations.",
+  },
+  {
+    icon: FaBomb,
+    value: 1491,
+    suffix: "",
+    label: "IEDs Addressed",
+    description:
+      "Improvised explosive devices addressed through appropriate humanitarian operations.",
+  },
+  {
+    icon: FaUsers,
+    value: 12,
+    suffix: "M+",
+    label: "People Benefited",
+    description:
+      "People benefiting from DAFA's humanitarian mine action and support activities.",
+  },
+];
 
 /* =========================================================
    COUNTER
@@ -8,6 +103,7 @@ import achievementsData from "../../Components/Data File/Achievements Data/Achie
 
 function Counter({ value, suffix = "" }) {
   const ref = useRef(null);
+
   const isInView = useInView(ref, {
     once: true,
     margin: "0px 0px -80px 0px",
@@ -72,6 +168,7 @@ export default function Impact() {
       >
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 lg:px-10 xl:px-12">
           {/* Section Header */}
+
           <motion.div
             initial={
               shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }
@@ -121,6 +218,7 @@ export default function Impact() {
           </motion.div>
 
           {/* Achievement Cards */}
+
           <div
             className="
               grid grid-cols-1 gap-4
@@ -162,6 +260,7 @@ export default function Impact() {
                   "
                 >
                   {/* Icon */}
+
                   <div
                     className="
                       mb-6 flex h-11 w-11 shrink-0
@@ -178,6 +277,7 @@ export default function Impact() {
                   </div>
 
                   {/* Number */}
+
                   <div
                     className="
                       flex min-h-[44px] w-full min-w-0
@@ -195,6 +295,7 @@ export default function Impact() {
                   </div>
 
                   {/* Label */}
+
                   <h2
                     className="
                       mt-4 text-[15px]
@@ -207,6 +308,7 @@ export default function Impact() {
                   </h2>
 
                   {/* Description */}
+
                   <p
                     className="
                       mt-2.5 text-[13px]
@@ -218,6 +320,7 @@ export default function Impact() {
                   </p>
 
                   {/* Orange Accent */}
+
                   <span
                     aria-hidden="true"
                     className="
@@ -249,6 +352,7 @@ export default function Impact() {
         "
       >
         {/* Background Effects */}
+
         <div
           aria-hidden="true"
           className="
@@ -290,6 +394,7 @@ export default function Impact() {
             "
           >
             {/* Heading */}
+
             <motion.div
               initial={
                 shouldReduceMotion
@@ -327,6 +432,7 @@ export default function Impact() {
             </motion.div>
 
             {/* Content */}
+
             <motion.div
               initial={
                 shouldReduceMotion

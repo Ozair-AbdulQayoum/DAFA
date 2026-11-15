@@ -1,31 +1,118 @@
-// src/Components/Home-Page/StoriesCards.jsx
-
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaArrowRight, FaCalendarAlt, FaMapMarkerAlt } from "react-icons/fa";
 import { Link } from "react-router-dom";
 
-import { storiesCardsData } from "../../Data File/Stories Data/StoriesCards";
+/* =========================================================
+   STORIES DATA
+========================================================= */
+
+const storiesCardsData = [
+  {
+    id: 1,
+    slug: "a-safer-future-for-a-rural-community",
+    image:
+      "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1600&q=85",
+    gallery: [
+      "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=1600&q=85",
+    ],
+    category: "Community Impact",
+    title: "A Safer Future for a Rural Community",
+    description:
+      "After years of living with the threat of landmines, a community can finally use its land safely again.",
+    location: "Kabul, Afghanistan",
+    date: "June 2026",
+  },
+
+  {
+    id: 2,
+    slug: "clearing-the-path-to-a-better-life",
+    image:
+      "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1600&q=85",
+    gallery: [
+      "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1494386346843-e12284507169?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=1600&q=85",
+    ],
+    category: "Mine Clearance",
+    title: "Clearing the Path to a Better Life",
+    description:
+      "DAFA teams worked carefully to clear dangerous areas and make everyday life safer for local families.",
+    location: "Nangarhar, Afghanistan",
+    date: "May 2026",
+  },
+
+  {
+    id: 3,
+    slug: "returning-safe-land-to-families",
+    image:
+      "https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=1600&q=85",
+    gallery: [
+      "https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1489392191049-fc10c97e64b6?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1600&q=85",
+    ],
+    category: "Community",
+    title: "Returning Safe Land to Families",
+    description:
+      "Safe land means more opportunities for families, farmers, and communities to rebuild their future.",
+    location: "Kandahar, Afghanistan",
+    date: "April 2026",
+  },
+
+  {
+    id: 4,
+    slug: "living-without-the-fear-of-mines",
+    image:
+      "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1600&q=85",
+    gallery: [
+      "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1494386346843-e12284507169?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=1600&q=85",
+    ],
+    category: "Human Impact",
+    title: "Living Without the Fear of Mines",
+    description:
+      "For families living near contaminated areas, mine action creates hope and a safer environment for everyone.",
+    location: "Herat, Afghanistan",
+    date: "March 2026",
+  },
+
+  {
+    id: 5,
+    slug: "teaching-communities-to-stay-safe",
+    image:
+      "https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=1600&q=85",
+    gallery: [
+      "https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1600&q=85",
+    ],
+    category: "Education",
+    title: "Teaching Communities to Stay Safe",
+    description:
+      "Mine risk education helps children and communities recognize dangerous objects and make safer decisions.",
+    location: "Bamyan, Afghanistan",
+    date: "February 2026",
+  },
+];
+
+/* =========================================================
+   STORIES CARDS COMPONENT
+========================================================= */
 
 export default function StoriesCards() {
-  // =========================================================
-  // LATEST STORY
-  // =========================================================
-
+  // Latest Story
   const latestStory = storiesCardsData[storiesCardsData.length - 1];
 
-  // =========================================================
-  // OTHER 4 STORIES
-  // =========================================================
-
+  // Other 4 Stories
   const otherStories = storiesCardsData
     .filter((story) => story.id !== latestStory?.id)
     .slice(0, 4);
 
-  // =========================================================
-  // IMAGE SLIDER
-  // =========================================================
-
+  // Image Slider
   const [currentImage, setCurrentImage] = useState(0);
 
   const gallery =
@@ -35,10 +122,7 @@ export default function StoriesCards() {
         ? [latestStory.image]
         : [];
 
-  // =========================================================
-  // AUTO SLIDER
-  // =========================================================
-
+  // Auto Slider
   useEffect(() => {
     if (gallery.length <= 1) return;
 
@@ -49,10 +133,7 @@ export default function StoriesCards() {
     return () => clearInterval(interval);
   }, [gallery.length]);
 
-  // =========================================================
-  // SAFETY
-  // =========================================================
-
+  // Safety
   if (!latestStory) {
     return null;
   }
@@ -60,7 +141,13 @@ export default function StoriesCards() {
   return (
     <section
       id="success-stories"
-      className="bg-[#F7FBF8] px-5 py-20 sm:px-8 lg:px-10 lg:py-28 xl:px-12"
+      className="
+        bg-[#F7FBF8]
+        px-5 py-20
+        sm:px-8
+        lg:px-10 lg:py-28
+        xl:px-12
+      "
     >
       <div className="mx-auto max-w-7xl">
         {/* =====================================================
@@ -105,9 +192,7 @@ export default function StoriesCards() {
             sm:rounded-3xl
           "
         >
-          {/* =================================================
-              IMAGE SLIDER
-          ================================================= */}
+          {/* Image Slider */}
 
           <div className="absolute inset-0 overflow-hidden">
             <AnimatePresence mode="wait">
@@ -147,9 +232,7 @@ export default function StoriesCards() {
             </AnimatePresence>
           </div>
 
-          {/* =================================================
-              IMAGE OVERLAYS
-          ================================================= */}
+          {/* Image Overlays */}
 
           <div
             aria-hidden="true"
@@ -175,12 +258,9 @@ export default function StoriesCards() {
             "
           />
 
-          {/* =================================================
-              TOP META
-          ================================================= */}
+          {/* Top Meta */}
 
           <div className="absolute left-6 right-6 top-6 flex items-start justify-between gap-4 sm:left-8 sm:right-8 sm:top-8">
-            {/* Latest */}
             <span
               className="
                 rounded-full
@@ -198,7 +278,6 @@ export default function StoriesCards() {
               Latest Story
             </span>
 
-            {/* Category */}
             <span
               className="
                 rounded-full
@@ -217,9 +296,7 @@ export default function StoriesCards() {
             </span>
           </div>
 
-          {/* =================================================
-              SLIDER CONTROLS
-          ================================================= */}
+          {/* Slider Controls */}
 
           {gallery.length > 1 && (
             <>
@@ -283,9 +360,7 @@ export default function StoriesCards() {
             </>
           )}
 
-          {/* =================================================
-              SLIDER INDICATORS
-          ================================================= */}
+          {/* Slider Indicators */}
 
           {gallery.length > 1 && (
             <div className="absolute bottom-7 right-7 z-20 flex items-center gap-2">
@@ -319,9 +394,7 @@ export default function StoriesCards() {
             </div>
           )}
 
-          {/* =================================================
-              FEATURED CONTENT
-          ================================================= */}
+          {/* Featured Content */}
 
           <div
             className="
@@ -331,7 +404,6 @@ export default function StoriesCards() {
               lg:p-10
             "
           >
-            {/* Orange Accent */}
             <div
               className="
                 mb-4 h-[3px] w-8
@@ -343,6 +415,7 @@ export default function StoriesCards() {
             />
 
             {/* Metadata */}
+
             <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-bold uppercase tracking-[0.13em] text-white/65">
               <span className="inline-flex items-center gap-2">
                 <FaMapMarkerAlt className="text-[#F97316]" />
@@ -356,6 +429,7 @@ export default function StoriesCards() {
             </div>
 
             {/* Title */}
+
             <h3
               className="
                 max-w-3xl
@@ -371,6 +445,7 @@ export default function StoriesCards() {
             </h3>
 
             {/* Description */}
+
             <p
               className="
                 mt-3 max-w-2xl
@@ -385,6 +460,7 @@ export default function StoriesCards() {
             </p>
 
             {/* CTA */}
+
             <Link
               to={`/resources/stories/${latestStory.slug}`}
               className="
@@ -419,6 +495,7 @@ export default function StoriesCards() {
 
         <div className="mt-16">
           {/* Heading */}
+
           <div className="mb-8">
             <div className="mb-3 flex items-center gap-3">
               <span className="h-[2px] w-7 rounded-full bg-[#F97316]" />
@@ -433,9 +510,7 @@ export default function StoriesCards() {
             </h3>
           </div>
 
-          {/* =================================================
-              STORY CARDS
-          ================================================= */}
+          {/* Story Cards */}
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {otherStories.map((story, index) => (
@@ -472,6 +547,7 @@ export default function StoriesCards() {
                 "
               >
                 {/* Image */}
+
                 <div className="absolute inset-0 overflow-hidden">
                   <img
                     src={story.image}
@@ -488,6 +564,7 @@ export default function StoriesCards() {
                 </div>
 
                 {/* Dark Overlay */}
+
                 <div
                   aria-hidden="true"
                   className="
@@ -513,6 +590,7 @@ export default function StoriesCards() {
                 />
 
                 {/* Number */}
+
                 <div
                   className="
                     absolute left-5 top-5
@@ -526,6 +604,7 @@ export default function StoriesCards() {
                 </div>
 
                 {/* Category */}
+
                 <span
                   className="
                     absolute right-5 top-5
@@ -545,6 +624,7 @@ export default function StoriesCards() {
                 </span>
 
                 {/* Content */}
+
                 <div
                   className="
                     absolute inset-x-0 bottom-0
@@ -553,6 +633,7 @@ export default function StoriesCards() {
                   "
                 >
                   {/* Accent */}
+
                   <div
                     className="
                       mb-4 h-[3px] w-8
@@ -564,6 +645,7 @@ export default function StoriesCards() {
                   />
 
                   {/* Metadata */}
+
                   <div
                     className="
                       mb-3
@@ -587,6 +669,7 @@ export default function StoriesCards() {
                   </div>
 
                   {/* Title */}
+
                   <h4
                     className="
                       line-clamp-2
@@ -600,6 +683,7 @@ export default function StoriesCards() {
                   </h4>
 
                   {/* Description */}
+
                   <p
                     className="
                       mt-3
@@ -613,6 +697,7 @@ export default function StoriesCards() {
                   </p>
 
                   {/* CTA */}
+
                   <Link
                     to={`/resources/stories/${story.slug}`}
                     className="

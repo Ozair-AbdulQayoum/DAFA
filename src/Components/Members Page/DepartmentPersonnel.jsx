@@ -13,10 +13,233 @@ import {
   FaCheckCircle,
 } from "react-icons/fa";
 
-import {
-  departments,
-  director,
-} from "../../Components/Data File/Members Page Data/DepartmentsData";
+// ============================================================
+// DIRECTOR DATA
+// ============================================================
+
+const director = {
+  slug: "director",
+  name: "Director",
+  position: "Director",
+  experience: "15+ Years Experience",
+  image: "https://i.pravatar.cc/1000?img=1",
+};
+
+// ============================================================
+// DEPARTMENTS & PERSONNEL DATA
+// ============================================================
+
+const departments = [
+  {
+    name: "Administration",
+    icon: "FaUserCog",
+    description:
+      "Supporting organizational administration, human resources, coordination, documentation, and internal services.",
+    members: [
+      {
+        slug: "administration-manager",
+        name: "Sarah Johnson",
+        position: "HR / Admin Manager",
+        experience: "10+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=47",
+      },
+      {
+        slug: "administration-officer",
+        name: "Michael Smith",
+        position: "HR / Admin Officer",
+        experience: "7+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=12",
+      },
+      {
+        slug: "liaison-officer",
+        name: "Emily Davis",
+        position: "Liaison Officer",
+        experience: "6+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=45",
+      },
+    ],
+  },
+  {
+    name: "Finance",
+    icon: "FaCalculator",
+    description:
+      "Supporting financial management, reporting, planning, compliance, and responsible use of organizational resources.",
+    members: [
+      {
+        slug: "finance-manager",
+        name: "Daniel Wilson",
+        position: "Finance Manager",
+        experience: "12+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=11",
+      },
+      {
+        slug: "finance-officer",
+        name: "James Anderson",
+        position: "Finance Officer",
+        experience: "8+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=13",
+      },
+      {
+        slug: "assistant-finance-officer",
+        name: "Robert Taylor",
+        position: "Assistant Finance Officer",
+        experience: "6+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=68",
+      },
+      {
+        slug: "finance-grants-officer",
+        name: "Olivia Martin",
+        position: "Finance & Grants Officer",
+        experience: "7+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=32",
+      },
+      {
+        slug: "cashier-finance-assistant",
+        name: "Sophia Moore",
+        position: "Cashier / Finance Assistant",
+        experience: "5+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=44",
+      },
+    ],
+  },
+  {
+    name: "Logistics",
+    icon: "FaTruck",
+    description:
+      "Supporting procurement, transportation, storage, inventory, and the availability of resources across DAFA operations.",
+    members: [
+      {
+        slug: "logistics-manager",
+        name: "William Thomas",
+        position: "Logistics / Support Manager",
+        experience: "12+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=3",
+      },
+      {
+        slug: "logistics-officer",
+        name: "Christopher Jackson",
+        position: "Logistics Officer",
+        experience: "8+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=52",
+      },
+      {
+        slug: "logistics-assistant",
+        name: "Matthew White",
+        position: "Logistics Assistant",
+        experience: "5+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=14",
+      },
+      {
+        slug: "storekeeper",
+        name: "David Harris",
+        position: "Storekeeper",
+        experience: "6+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=8",
+      },
+      {
+        slug: "logistics-coordinator",
+        name: "Jessica Clark",
+        position: "Logistics Coordinator",
+        experience: "7+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=49",
+      },
+    ],
+  },
+  {
+    name: "Operations",
+    icon: "FaTools",
+    description:
+      "Supporting the planning, coordination, and delivery of humanitarian mine-action activities across operational areas.",
+    members: [
+      {
+        slug: "head-of-operations",
+        name: "Andrew Lewis",
+        position: "Head of Operations",
+        experience: "15+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=60",
+      },
+      {
+        slug: "operations-manager",
+        name: "Daniel Walker",
+        position: "Operations Manager",
+        experience: "12+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=56",
+      },
+      {
+        slug: "operations-officer",
+        name: "Mark Robinson",
+        position: "Operations Officer",
+        experience: "9+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=59",
+      },
+      {
+        slug: "common-mobilizer",
+        name: "Ahmed Rahimi",
+        position: "Common Mobilizer",
+        experience: "5+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=70",
+      },
+    ],
+  },
+  {
+    name: "Quality Assurance",
+    icon: "FaCheckCircle",
+    description:
+      "Ensuring operational quality, compliance, inspection, monitoring, and adherence to humanitarian mine-action standards.",
+    members: [
+      {
+        slug: "qa-manager",
+        name: "Thomas Edwards",
+        position: "QA Manager",
+        experience: "11+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=69",
+      },
+      {
+        slug: "qa-officer",
+        name: "George Adams",
+        position: "QA Officer",
+        experience: "7+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=67",
+      },
+      {
+        slug: "qa-inspector",
+        name: "Daniel Green",
+        position: "QA Inspector",
+        experience: "6+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=65",
+      },
+    ],
+  },
+  {
+    name: "MIS",
+    icon: "FaDatabase",
+    description:
+      "Supporting management information systems, data management, reporting, information processing, and organizational data services.",
+    members: [
+      {
+        slug: "mis-manager",
+        name: "Alex Johnson",
+        position: "MIS Manager",
+        experience: "10+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=53",
+      },
+      {
+        slug: "mis-officer",
+        name: "Ryan Williams",
+        position: "MIS Officer",
+        experience: "7+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=54",
+      },
+      {
+        slug: "data-processor",
+        name: "Kevin Martinez",
+        position: "Data Processor",
+        experience: "5+ Years Experience",
+        image: "https://i.pravatar.cc/800?img=51",
+      },
+    ],
+  },
+];
 
 // ============================================================
 // ICON MAP
@@ -41,31 +264,26 @@ const departmentStyles = {
     gradient: "from-[#087B5A] to-[#0B3D2E]",
     line: "#087B5A",
   },
-
   Finance: {
     icon: "bg-[#2563EB]/10 text-[#2563EB]",
     gradient: "from-[#2563EB] to-[#1E40AF]",
     line: "#2563EB",
   },
-
   Logistics: {
     icon: "bg-[#F97316]/10 text-[#F97316]",
     gradient: "from-[#F97316] to-[#C2410C]",
     line: "#F97316",
   },
-
   Operations: {
     icon: "bg-[#087B5A]/10 text-[#087B5A]",
     gradient: "from-[#0B3D2E] to-[#087B5A]",
     line: "#087B5A",
   },
-
   "Quality Assurance": {
     icon: "bg-[#7C3AED]/10 text-[#7C3AED]",
     gradient: "from-[#7C3AED] to-[#5B21B6]",
     line: "#7C3AED",
   },
-
   MIS: {
     icon: "bg-[#0284C7]/10 text-[#0284C7]",
     gradient: "from-[#0284C7] to-[#075985]",
@@ -99,42 +317,30 @@ function MemberCard({
       }}
       className="flex w-full flex-col items-center"
     >
-      {/* ======================================================
-          POSITION NODE
-      ====================================================== */}
+      {/* POSITION NODE */}
 
       {showPositionNode && (
         <>
           <div className="relative z-10 flex min-h-[58px] items-center justify-center">
-            {/* Glow */}
-
             <div
               className="absolute -inset-3 rounded-full opacity-15 blur-xl"
-              style={{
-                backgroundColor: color,
-              }}
+              style={{ backgroundColor: color }}
             />
-
-            {/* Position */}
 
             <div
               className="relative flex min-h-[54px] max-w-[280px] items-center justify-center rounded-full border bg-white px-6 py-3 text-center shadow-[0_8px_25px_rgba(15,23,42,0.07)]"
-              style={{
-                borderColor: `${color}35`,
-              }}
+              style={{ borderColor: `${color}35` }}
             >
               <span
                 className="text-xs font-black leading-5 sm:text-sm"
-                style={{
-                  color,
-                }}
+                style={{ color }}
               >
                 {member.position}
               </span>
             </div>
           </div>
 
-          {/* Connector */}
+          {/* CONNECTOR */}
 
           <div
             className="h-9 w-px"
@@ -145,17 +351,13 @@ function MemberCard({
         </>
       )}
 
-      {/* ======================================================
-          PROFILE CARD
-      ====================================================== */}
+      {/* PROFILE CARD */}
 
       <div
         className={`w-full ${isDirector ? "max-w-[360px]" : "max-w-[340px]"}`}
       >
         <div className="group relative overflow-hidden rounded-[30px] bg-[#06281E] shadow-[0_22px_55px_rgba(11,61,46,0.14)] transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_32px_75px_rgba(11,61,46,0.23)]">
-          {/* ==================================================
-              IMAGE
-          ================================================== */}
+          {/* IMAGE */}
 
           <Link
             to={`/members/${member.slug}`}
@@ -170,15 +372,15 @@ function MemberCard({
               className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.04]"
             />
 
-            {/* Image Overlay */}
+            {/* IMAGE OVERLAY */}
 
             <div className="absolute inset-0 bg-gradient-to-t from-[#031C14] via-[#031C14]/15 to-transparent" />
 
-            {/* Bottom Blur */}
+            {/* BOTTOM BLUR */}
 
             <div className="absolute bottom-0 left-0 right-0 h-48 backdrop-blur-[3px] [mask-image:linear-gradient(to_top,black,transparent)]" />
 
-            {/* Name + Position */}
+            {/* NAME & POSITION */}
 
             <div className="absolute bottom-0 left-0 right-0 p-6 text-center">
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#A7F3D0]">
@@ -195,9 +397,7 @@ function MemberCard({
             </div>
           </Link>
 
-          {/* ==================================================
-              PROFILE BUTTON
-          ================================================== */}
+          {/* PROFILE BUTTON */}
 
           <div className="border-t border-white/10 bg-[#06281E]/95 p-4">
             <Link
@@ -212,7 +412,7 @@ function MemberCard({
             </Link>
           </div>
 
-          {/* Bottom Accent */}
+          {/* BOTTOM ACCENT */}
 
           <div
             className="h-1"
@@ -256,42 +456,28 @@ function DepartmentSection({ department, index }) {
       }}
       className="relative"
     >
-      {/* ======================================================
-          CONNECTOR FROM PREVIOUS SECTION
-      ====================================================== */}
+      {/* CONNECTOR FROM PREVIOUS SECTION */}
 
       <div className="mx-auto h-16 w-px bg-gradient-to-b from-[#087B5A]/40 to-[#087B5A]/10" />
 
-      {/* ======================================================
-          DEPARTMENT HEADER
-      ====================================================== */}
+      {/* DEPARTMENT HEADER */}
 
       <div className="flex justify-center">
         <div className="relative w-full max-w-2xl">
-          {/* Glow */}
-
           <div
             className="absolute -inset-5 rounded-[35px] opacity-25 blur-2xl"
-            style={{
-              backgroundColor: styles.line,
-            }}
+            style={{ backgroundColor: styles.line }}
           />
-
-          {/* Gradient Border */}
 
           <div
             className={`relative rounded-[30px] bg-gradient-to-r ${styles.gradient} p-[1px] shadow-[0_18px_45px_rgba(15,23,42,0.09)]`}
           >
             <div className="rounded-[29px] bg-white px-6 py-7 text-center sm:px-10">
-              {/* Icon */}
-
               <div
                 className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl ${styles.icon}`}
               >
                 <Icon size={24} />
               </div>
-
-              {/* Department Name */}
 
               <h2 className="mt-5 text-2xl font-black tracking-tight text-[#0F172A] sm:text-3xl">
                 {department.name}
@@ -301,9 +487,7 @@ function DepartmentSection({ department, index }) {
         </div>
       </div>
 
-      {/* ======================================================
-          CONNECTOR TO PERSONNEL
-      ====================================================== */}
+      {/* CONNECTOR TO PERSONNEL */}
 
       <div
         className="mx-auto h-14 w-px"
@@ -312,21 +496,14 @@ function DepartmentSection({ department, index }) {
         }}
       />
 
-      {/* ======================================================
-          PERSONNEL GRID
-      ====================================================== */}
+      {/* PERSONNEL GRID */}
 
       <motion.div
         layout
         className="
-          mx-auto
-          grid
-          max-w-[1750px]
-          grid-cols-1
-          items-start
-          justify-items-center
-          gap-x-7
-          gap-y-16
+          mx-auto grid max-w-[1750px]
+          grid-cols-1 items-start justify-items-center
+          gap-x-7 gap-y-16
           sm:grid-cols-2
           lg:grid-cols-3
           xl:grid-cols-4
@@ -349,22 +526,16 @@ export default function DepartmentPersonnel() {
   return (
     <main className="overflow-hidden bg-[#F4FAF7]">
       <section className="relative overflow-hidden bg-gradient-to-br from-[#E8F5EF] via-[#F7FBF9] to-[#EAF4F8] py-20 sm:py-24 lg:py-28">
-        {/* ==================================================
-            BACKGROUND GLOWS
-        ================================================== */}
+        {/* BACKGROUND GLOWS */}
 
         <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#087B5A]/10 blur-3xl" />
 
         <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-[#2563EB]/10 blur-3xl" />
 
-        {/* ==================================================
-            MAIN CONTAINER
-        ================================================== */}
+        {/* MAIN CONTAINER */}
 
         <div className="relative mx-auto max-w-[1800px] px-5 sm:px-8 lg:px-10">
-          {/* ==================================================
-              DIRECTOR
-          ================================================== */}
+          {/* DIRECTOR */}
 
           <div className="flex flex-col items-center">
             <MemberCard
@@ -374,14 +545,12 @@ export default function DepartmentPersonnel() {
               isDirector
             />
 
-            {/* Connector */}
+            {/* CONNECTOR */}
 
             <div className="mt-14 h-16 w-px bg-gradient-to-b from-[#087B5A]/50 to-transparent" />
           </div>
 
-          {/* ==================================================
-              DEPARTMENTS
-          ================================================== */}
+          {/* DEPARTMENTS */}
 
           <div className="mt-0">
             {departments.map((department, index) => (

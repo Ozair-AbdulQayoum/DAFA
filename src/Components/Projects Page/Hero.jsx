@@ -1,12 +1,47 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 
-import heroData from "../../Components/Data File/Project Data/HeroData";
+import {
+  FaChevronLeft,
+  FaChevronRight,
+  FaProjectDiagram,
+} from "react-icons/fa";
+
+/* =====================================================
+   HERO DATA
+===================================================== */
+
+const heroData = {
+  eyebrow: "Our Projects",
+
+  title: "Creating Safer",
+
+  highlightedTitle: "Communities",
+
+  subtitle: "Humanitarian Mine Action Across Afghanistan",
+
+  description:
+    "From mine clearance and explosive hazard response to risk education and community support, DAFA delivers humanitarian mine action that helps people live, move, and build safer futures across Afghanistan.",
+
+  eyebrowIcon: FaProjectDiagram,
+
+  images: [
+    "https://afghanistan.asia-news.com/cnmi_st/images/2019/12/24/21426-000_1mt7vu-739_416.jpg",
+
+    "https://static.independent.co.uk/s3fs-public/thumbnails/image/2019/11/28/15/demine-2.jpg?width=1200",
+
+    "https://media.licdn.com/dms/image/v2/D4D22AQEKgToPyZEMag/feedshare-shrink_1280/B4DZWOrstpHAAo-/0/1741855575764?e=2147483647&t=7BqDSEgrGjBsiYZshFdyRyGLQLvGjrLjZ5eE9GkAvkI&v=beta",
+
+    "https://8am.media/eng/wp-content/uploads/2025/04/afghanistan-landmine-clearance-OCHA.jpg",
+  ],
+};
+
+/* =====================================================
+   HERO COMPONENT
+===================================================== */
 
 export default function Hero() {
   const shouldReduceMotion = useReducedMotion();
-  const EyebrowIcon = heroData.eyebrowIcon;
 
   const images = heroData.images || [];
 
@@ -30,7 +65,7 @@ export default function Hero() {
   }, [shouldReduceMotion, isPaused, images.length]);
 
   /* =====================================================
-     PREVIOUS IMAGE
+     SLIDER CONTROLS
   ===================================================== */
 
   const goToPrevious = () => {
@@ -39,14 +74,30 @@ export default function Hero() {
     setCurrentImage((prev) => (prev === 0 ? images.length - 1 : prev - 1));
   };
 
-  /* =====================================================
-     NEXT IMAGE
-  ===================================================== */
-
   const goToNext = () => {
     if (!images.length) return;
 
     setCurrentImage((prev) => (prev + 1) % images.length);
+  };
+
+  const goToSlide = (index) => {
+    setCurrentImage(index);
+  };
+
+  /* =====================================================
+     ANIMATION SETTINGS
+  ===================================================== */
+
+  const fadeUp = {
+    hidden: {
+      opacity: shouldReduceMotion ? 1 : 0,
+      y: shouldReduceMotion ? 0 : 20,
+    },
+
+    visible: {
+      opacity: 1,
+      y: 0,
+    },
   };
 
   return (
@@ -63,7 +114,11 @@ export default function Hero() {
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setIsPaused(false);
+        }
+      }}
     >
       {/* =====================================================
           BACKGROUND IMAGE SLIDER
@@ -77,31 +132,18 @@ export default function Hero() {
               src={images[currentImage]}
               alt=""
               aria-hidden="true"
-              initial={
-                shouldReduceMotion
-                  ? {
-                      opacity: 1,
-                      scale: 1,
-                    }
-                  : {
-                      opacity: 0,
-                      scale: 1.06,
-                    }
-              }
+              initial={{
+                opacity: shouldReduceMotion ? 1 : 0,
+                scale: shouldReduceMotion ? 1 : 1.06,
+              }}
               animate={{
                 opacity: 1,
-                scale: shouldReduceMotion ? 1 : 1,
+                scale: 1,
               }}
-              exit={
-                shouldReduceMotion
-                  ? {
-                      opacity: 0,
-                    }
-                  : {
-                      opacity: 0,
-                      scale: 1.02,
-                    }
-              }
+              exit={{
+                opacity: 0,
+                scale: shouldReduceMotion ? 1 : 1.02,
+              }}
               transition={{
                 opacity: {
                   duration: shouldReduceMotion ? 0 : 1.1,
@@ -125,22 +167,13 @@ export default function Hero() {
       </div>
 
       {/* =====================================================
-          LIGHT DARK GREEN OVERLAY
-          Around 30%
+          DARK GREEN OVERLAY
       ===================================================== */}
 
-      <div
-        aria-hidden="true"
-        className="
-          absolute
-          inset-0
-          bg-[#06281E]/30
-        "
-      />
+      <div aria-hidden="true" className="absolute inset-0 bg-[#06281E]/30" />
 
       {/* =====================================================
           LEFT TEXT READABILITY
-          Kept stronger only where text sits
       ===================================================== */}
 
       <div
@@ -215,21 +248,9 @@ export default function Hero() {
         "
       >
         <motion.div
-          initial={
-            shouldReduceMotion
-              ? {
-                  opacity: 1,
-                  y: 0,
-                }
-              : {
-                  opacity: 0,
-                  y: 25,
-                }
-          }
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
+          variants={fadeUp}
+          initial="hidden"
+          animate="visible"
           transition={{
             duration: shouldReduceMotion ? 0 : 0.75,
             ease: [0.22, 1, 0.36, 1],
@@ -241,22 +262,13 @@ export default function Hero() {
             sm:pt-10
           "
         >
-          {/* =================================================
-              EYEBROW
-          ================================================= */}
+          {/* EYEBROW */}
 
           <motion.div
-            initial={
-              shouldReduceMotion
-                ? {
-                    opacity: 1,
-                    x: 0,
-                  }
-                : {
-                    opacity: 0,
-                    x: -15,
-                  }
-            }
+            initial={{
+              opacity: shouldReduceMotion ? 1 : 0,
+              x: shouldReduceMotion ? 0 : -15,
+            }}
             animate={{
               opacity: 1,
               x: 0,
@@ -298,23 +310,14 @@ export default function Hero() {
             </span>
           </motion.div>
 
-          {/* =================================================
-              MAIN HEADING
-          ================================================= */}
+          {/* MAIN HEADING */}
 
           <motion.h1
             id="projects-hero-title"
-            initial={
-              shouldReduceMotion
-                ? {
-                    opacity: 1,
-                    y: 0,
-                  }
-                : {
-                    opacity: 0,
-                    y: 20,
-                  }
-            }
+            initial={{
+              opacity: shouldReduceMotion ? 1 : 0,
+              y: shouldReduceMotion ? 0 : 20,
+            }}
             animate={{
               opacity: 1,
               y: 0,
@@ -343,26 +346,12 @@ export default function Hero() {
             </span>
           </motion.h1>
 
-          {/* =================================================
-              SUBTITLE
-          ================================================= */}
+          {/* SUBTITLE */}
 
           <motion.p
-            initial={
-              shouldReduceMotion
-                ? {
-                    opacity: 1,
-                    y: 0,
-                  }
-                : {
-                    opacity: 0,
-                    y: 15,
-                  }
-            }
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
             transition={{
               duration: shouldReduceMotion ? 0 : 0.6,
               delay: shouldReduceMotion ? 0 : 0.25,
@@ -382,26 +371,12 @@ export default function Hero() {
             {heroData.subtitle}
           </motion.p>
 
-          {/* =================================================
-              DESCRIPTION
-          ================================================= */}
+          {/* DESCRIPTION */}
 
           <motion.p
-            initial={
-              shouldReduceMotion
-                ? {
-                    opacity: 1,
-                    y: 0,
-                  }
-                : {
-                    opacity: 0,
-                    y: 15,
-                  }
-            }
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
             transition={{
               duration: shouldReduceMotion ? 0 : 0.6,
               delay: shouldReduceMotion ? 0 : 0.35,
@@ -445,42 +420,21 @@ export default function Hero() {
             xl:right-12
           "
         >
-          {/* Counter */}
+          {/* COUNTER */}
 
           <div className="flex items-center gap-3">
-            <span
-              className="
-                text-xs
-                font-bold
-                tracking-[0.12em]
-                text-white
-              "
-            >
+            <span className="text-xs font-bold tracking-[0.12em] text-white">
               {String(currentImage + 1).padStart(2, "0")}
             </span>
 
-            <span
-              aria-hidden="true"
-              className="
-                h-px
-                w-8
-                bg-white/40
-              "
-            />
+            <span aria-hidden="true" className="h-px w-8 bg-white/40" />
 
-            <span
-              className="
-                text-[10px]
-                font-semibold
-                tracking-[0.12em]
-                text-white/60
-              "
-            >
+            <span className="text-[10px] font-semibold tracking-[0.12em] text-white/60">
               {String(images.length).padStart(2, "0")}
             </span>
           </div>
 
-          {/* Previous / Next */}
+          {/* PREVIOUS / NEXT */}
 
           <div className="flex items-center gap-2">
             <button
@@ -563,17 +517,16 @@ export default function Hero() {
             gap-2
             md:flex
           "
-          role="tablist"
+          role="group"
           aria-label="Project hero slides"
         >
           {images.map((_, index) => (
             <button
               key={index}
               type="button"
-              onClick={() => setCurrentImage(index)}
-              role="tab"
+              onClick={() => goToSlide(index)}
               aria-label={`Show project image ${index + 1}`}
-              aria-selected={currentImage === index}
+              aria-pressed={currentImage === index}
               className="
                 group
                 flex

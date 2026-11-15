@@ -1,10 +1,28 @@
-// src/Components/News/NewsHero.jsx
-
 import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { FaNewspaper } from "react-icons/fa";
 
-import { newsHeroData } from "../../Data File/News Update Data/Hero";
+// =====================================================
+// NEWS HERO DATA
+// =====================================================
+
+const newsHeroData = {
+  badge: "News & Updates",
+
+  title: "Latest News &",
+
+  highlight: "Updates",
+
+  description:
+    "Stay informed about DAFA's latest activities, meetings, trainings, partnerships, agreements, and humanitarian mine-action initiatives across Afghanistan.",
+
+  image:
+    "https://8am.media/eng/wp-content/uploads/2025/04/afghanistan-landmine-clearance-OCHA.jpg",
+};
+
+// =====================================================
+// NEWS HERO COMPONENT
+// =====================================================
 
 export default function NewsHero() {
   const shouldReduceMotion = useReducedMotion();
@@ -45,15 +63,10 @@ export default function NewsHero() {
           IMAGE OVERLAY
       ====================================================== */}
 
-      <div
-        aria-hidden="true"
-        className="
-          absolute inset-0
-          bg-[#06281E]/45
-        "
-      />
+      <div aria-hidden="true" className="absolute inset-0 bg-[#06281E]/45" />
 
       {/* Left readability gradient */}
+
       <div
         aria-hidden="true"
         className="
@@ -66,6 +79,7 @@ export default function NewsHero() {
       />
 
       {/* Bottom editorial gradient */}
+
       <div
         aria-hidden="true"
         className="
@@ -79,6 +93,7 @@ export default function NewsHero() {
       />
 
       {/* Mobile readability */}
+
       <div
         aria-hidden="true"
         className="
@@ -123,10 +138,7 @@ export default function NewsHero() {
             duration: shouldReduceMotion ? 0 : 0.8,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className="
-            w-full
-            max-w-3xl
-          "
+          className="w-full max-w-3xl"
         >
           {/* =================================================
               EYEBROW

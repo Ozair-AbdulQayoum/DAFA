@@ -1,9 +1,16 @@
-import React, { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import {
+  BrowserRouter,
+  Link,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 
 // Global
 import Navbar from "./Components/Navbar";
 import Footer from "./Components/Footer";
+import Preloader from "./Components/Preloader";
 
 // Home
 import Mainpage from "./Components/Home Page/Mainpage";
@@ -41,83 +48,111 @@ import Certificates from "./Components/Resources/Certificate/Certificates";
 // Contact
 import Contact from "./Components/Contact";
 
-export default function App() {
-  const [isLoading, setIsLoading] = useState(true);
+/* =====================================================
+   SCROLL TO TOP ON ROUTE CHANGE
+===================================================== */
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
 
   useEffect(() => {
-    const handleLoad = () => {
-      setIsLoading(false);
-    };
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
 
-    // Wait until the browser finishes loading resources
-    if (document.readyState === "complete") {
-      setIsLoading(false);
-    } else {
-      window.addEventListener("load", handleLoad);
-    }
+  return null;
+}
 
-    return () => {
-      window.removeEventListener("load", handleLoad);
-    };
-  }, []);
+/* =====================================================
+   404 PAGE
+===================================================== */
 
+function NotFound() {
   return (
-    <>
-      <BrowserRouter>
-        {/* Global Navbar */}
-        <Navbar />
+    <main className="flex min-h-screen flex-col items-center justify-center bg-white px-6 pt-28 text-center font-[Poppins]">
+      <p className="text-6xl font-extrabold text-[#087B5A] sm:text-7xl">404</p>
 
-        <Routes>
-          {/* HOME */}
-          <Route path="/" element={<Mainpage />} />
+      <h1 className="mt-4 text-xl font-bold text-gray-900 sm:text-2xl">
+        Page not found
+      </h1>
 
-          {/* ABOUT */}
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/organization-chart" element={<OrganizationChart />} />
+      <p className="mt-2 max-w-md text-sm text-gray-600">
+        The page you are looking for does not exist or has been moved.
+      </p>
 
-          {/* WHAT WE DO */}
-          <Route path="/what-we-do" element={<WhatWeDo />} />
-          <Route path="/what-we-do/:slug" element={<ActivityDetails />} />
+      <Link
+        to="/"
+        className="mt-6 rounded-md bg-[#F97316] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#EA580C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FDBA74] focus-visible:ring-offset-2"
+      >
+        Back to Home
+      </Link>
+    </main>
+  );
+}
 
-          {/* HUMANITARIAN SUPPORT */}
-          <Route path="/beyond-demining" element={<BeyondDemining />} />
-          <Route
-            path="/beyond-demining/:slug"
-            element={<BeyondDeminingDetails />}
-          />
+/* =====================================================
+   APP
+===================================================== */
 
-          {/* MEMBERS */}
-          <Route path="/members" element={<Members />} />
-          <Route path="/members/:slug" element={<MemberProfile />} />
+export default function App() {
+  return (
+    <BrowserRouter>
+      {/* Must live inside the router: it reads the current route
+          and shows for 10 seconds on every navigation */}
+      <Preloader />
+      <ScrollToTop />
 
-          {/* PROJECTS */}
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/projects/:slug" element={<ProjectDetails />} />
+      {/* Global Navbar */}
+      <Navbar />
 
-          {/* ACHIEVEMENTS */}
-          <Route path="/achievements" element={<Achievements />} />
+      <Routes>
+        {/* HOME */}
+        <Route path="/" element={<Mainpage />} />
 
-          {/* RESOURCES */}
-          <Route path="/resources/stories" element={<Stories />} />
+        {/* ABOUT */}
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/organization-chart" element={<OrganizationChart />} />
 
-          <Route path="/resources/stories/:slug" element={<StoriesDetails />} />
+        {/* WHAT WE DO */}
+        <Route path="/what-we-do" element={<WhatWeDo />} />
+        <Route path="/what-we-do/:slug" element={<ActivityDetails />} />
 
-          <Route path="/resources/news-updates" element={<NewsUpdate />} />
+        {/* HUMANITARIAN SUPPORT */}
+        <Route path="/beyond-demining" element={<BeyondDemining />} />
+        <Route
+          path="/beyond-demining/:slug"
+          element={<BeyondDeminingDetails />}
+        />
 
-          <Route
-            path="/resources/news-updates/:slug"
-            element={<NewsUpdateDetails />}
-          />
+        {/* MEMBERS */}
+        <Route path="/members" element={<Members />} />
+        <Route path="/members/:slug" element={<MemberProfile />} />
 
-          <Route path="/resources/certificates" element={<Certificates />} />
+        {/* PROJECTS */}
+        <Route path="/projects" element={<Projects />} />
+        <Route path="/projects/:slug" element={<ProjectDetails />} />
 
-          {/* CONTACT */}
-          <Route path="/contact" element={<Contact />} />
-        </Routes>
+        {/* ACHIEVEMENTS */}
+        <Route path="/achievements" element={<Achievements />} />
 
-        {/* Global Footer */}
-        <Footer />
-      </BrowserRouter>
-    </>
+        {/* RESOURCES */}
+        <Route path="/resources/stories" element={<Stories />} />
+        <Route path="/resources/stories/:slug" element={<StoriesDetails />} />
+        <Route path="/resources/news-updates" element={<NewsUpdate />} />
+        <Route
+          path="/resources/news-updates/:slug"
+          element={<NewsUpdateDetails />}
+        />
+        <Route path="/resources/certificates" element={<Certificates />} />
+
+        {/* CONTACT */}
+        <Route path="/contact" element={<Contact />} />
+
+        {/* 404 */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+
+      {/* Global Footer */}
+      <Footer />
+    </BrowserRouter>
   );
 }

@@ -1,17 +1,87 @@
-// src/Components/Home-Page/About.jsx
-
 import React, { useEffect, useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { FaArrowRight, FaShieldAlt } from "react-icons/fa";
+import { motion, useReducedMotion } from "framer-motion";
+import { FaArrowRight, FaCheck } from "react-icons/fa";
 
-import { aboutDAFAData } from "../../Components/Data File/About Page Data/AboutData";
+// =====================================================
+// ABOUT DAFA DATA
+// =====================================================
+
+const aboutDAFAData = {
+  eyebrow: "WHO WE ARE",
+
+  title: "Working Together for a Safer Afghanistan",
+
+  description:
+    "The Demining Agency for Afghanistan (DAFA) is a humanitarian organization dedicated to reducing the impact of landmines and explosive remnants of war on communities across Afghanistan.",
+
+  images: [
+    {
+      src: "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1400&q=85",
+      alt: "Humanitarian team supporting communities through field activities",
+    },
+    {
+      src: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1400&q=85",
+      alt: "Humanitarian workers supporting local communities",
+    },
+    {
+      src: "https://images.unsplash.com/photo-1489493585363-d69421e0edd3?auto=format&fit=crop&w=1400&q=85",
+      alt: "Community development and humanitarian support",
+    },
+    {
+      src: "https://images.unsplash.com/photo-1542810634-71277d95dcbb?auto=format&fit=crop&w=1400&q=85",
+      alt: "Humanitarian community assistance and field work",
+    },
+  ],
+
+  paragraphs: [
+    "DAFA works to protect lives and support communities affected by landmines and other explosive hazards. Through humanitarian mine action, we help make contaminated areas safer and enable people to access land, essential services, livelihoods, and opportunities for development.",
+
+    "Our work is rooted in a strong understanding of the communities we serve. By working closely with local communities, authorities, partners, and other humanitarian organizations, DAFA identifies priorities and delivers mine-action activities where they are needed most.",
+
+    "From surveying and clearance to explosive ordnance disposal, risk education, and support for affected communities, our teams remain committed to delivering professional, responsible, and people-centered humanitarian services.",
+  ],
+
+  highlights: [
+    {
+      number: "01",
+      title: "Community Focused",
+      text: "Putting the safety and needs of affected communities at the center of our work.",
+    },
+    {
+      number: "02",
+      title: "Humanitarian Action",
+      text: "Reducing the human impact of landmines and explosive remnants of war.",
+    },
+    {
+      number: "03",
+      title: "Professional Teams",
+      text: "Delivering mine-action activities through trained and dedicated field teams.",
+    },
+  ],
+
+  statement: {
+    label: "OUR PURPOSE",
+    text: "Creating safer environments where communities can live, work, and build their future with confidence.",
+  },
+};
+
+// =====================================================
+// ABOUT COMPONENT
+// =====================================================
 
 export default function About() {
   const shouldReduceMotion = useReducedMotion();
+  const [activeImage, setActiveImage] = useState(0);
 
-  const [currentImage, setCurrentImage] = useState(0);
-
-  const images = aboutDAFAData.images || [];
+  const {
+    eyebrow,
+    title,
+    description,
+    images,
+    paragraphs,
+    highlights,
+    statement,
+  } = aboutDAFAData;
 
   // =====================================================
   // AUTO IMAGE SLIDER
@@ -21,753 +91,197 @@ export default function About() {
     if (shouldReduceMotion || images.length <= 1) return;
 
     const interval = setInterval(() => {
-      setCurrentImage((prev) => (prev + 1) % images.length);
+      setActiveImage((prev) => (prev + 1) % images.length);
     }, 5000);
 
     return () => clearInterval(interval);
   }, [images.length, shouldReduceMotion]);
 
   // =====================================================
-  // FADE UP ANIMATION
+  // ANIMATION
   // =====================================================
 
-  const fadeUp = {
+  const reveal = {
     hidden: {
       opacity: 0,
-      y: shouldReduceMotion ? 0 : 20,
+      y: shouldReduceMotion ? 0 : 25,
     },
-
     visible: {
       opacity: 1,
       y: 0,
     },
   };
 
+  const transition = {
+    duration: 0.7,
+    ease: [0.22, 1, 0.36, 1],
+  };
+
   return (
-    <section
-      aria-labelledby="who-we-are-heading"
-      className="
-        relative
-        overflow-hidden
-        bg-[#F8FBF9]
-        py-14
-        sm:py-18
-        lg:py-22
-      "
-    >
-      {/* =====================================================
-          BACKGROUND DECORATION
-      ===================================================== */}
-
-      <div
-        aria-hidden="true"
-        className="
-          pointer-events-none
-          absolute
-          -right-40
-          top-0
-          h-80
-          w-80
-          rounded-full
-          bg-[#0B3D2E]/[0.035]
-          blur-[100px]
-        "
-      />
-
-      <div
-        aria-hidden="true"
-        className="
-          pointer-events-none
-          absolute
-          -bottom-40
-          -left-40
-          h-80
-          w-80
-          rounded-full
-          bg-[#F97316]/[0.025]
-          blur-[100px]
-        "
-      />
-
-      <div
-        className="
-          relative
-          z-10
-          mx-auto
-          max-w-7xl
-          px-5
-          sm:px-8
-          lg:px-10
-          xl:px-12
-        "
-      >
-        {/* =====================================================
-            SECTION HEADER
-        ===================================================== */}
+    <section className="relative overflow-hidden bg-white py-16 sm:py-20 lg:py-24">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 xl:px-12">
+        {/* SECTION HEADER */}
 
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{
-            once: true,
-            amount: 0.2,
-          }}
-          variants={fadeUp}
-          transition={{
-            duration: 0.7,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="
-            mx-auto
-            mb-10
-            max-w-4xl
-            text-center
-            sm:mb-12
-            lg:mb-14
-          "
+          viewport={{ once: true, amount: 0.2 }}
+          variants={reveal}
+          transition={transition}
+          className="mb-12 max-w-3xl"
         >
-          <div className="mb-4 flex items-center justify-center gap-3 sm:gap-4">
-            <span
-              aria-hidden="true"
-              className="
-                h-px
-                w-9
-                bg-[#F97316]
-                sm:w-14
-              "
-            />
+          <div className="mb-4 flex items-center gap-3">
+            <span className="h-px w-12 bg-[#F97316]" />
 
-            <span
-              className="
-                text-[11px]
-                font-bold
-                uppercase
-                tracking-[0.2em]
-                text-[#0A5A42]
-                sm:text-xs
-                sm:tracking-[0.22em]
-                lg:text-sm
-              "
-            >
-              {aboutDAFAData.eyebrow}
+            <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#0A5A42]">
+              {eyebrow}
             </span>
-
-            <span
-              aria-hidden="true"
-              className="
-                h-px
-                w-9
-                bg-[#F97316]
-                sm:w-14
-              "
-            />
           </div>
 
-          <h2
-            id="who-we-are-heading"
-            className="
-              text-3xl
-              font-black
-              leading-[1.06]
-              tracking-[-0.035em]
-              text-[#0B3D2E]
-              sm:text-4xl
-              md:text-5xl
-              lg:text-[3.2rem]
-            "
-          >
-            {aboutDAFAData.title}
+          <h2 className="text-3xl font-black leading-tight tracking-tight text-[#0B3D2E] sm:text-4xl lg:text-5xl">
+            {title}
           </h2>
 
-          <p
-            className="
-              mx-auto
-              mt-5
-              max-w-3xl
-              text-[15px]
-              leading-7
-              text-slate-600
-              sm:text-lg
-              sm:leading-8
-            "
-          >
-            {aboutDAFAData.description}
+          <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
+            {description}
           </p>
         </motion.div>
 
-        {/* =====================================================
-            IMAGE + CONTENT
-        ===================================================== */}
+        {/* MAIN CONTENT */}
 
-        <div
-          className="
-            grid
-            items-stretch
-            gap-8
-            lg:grid-cols-2
-            lg:gap-12
-            xl:gap-16
-          "
-        >
-          {/* =====================================================
-              IMAGE
-          ===================================================== */}
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          {/* IMAGE SLIDER */}
 
           <motion.div
-            initial={
-              shouldReduceMotion
-                ? false
-                : {
-                    opacity: 0,
-                    x: -30,
-                  }
-            }
-            whileInView={{
-              opacity: 1,
-              x: 0,
-            }}
-            viewport={{
-              once: true,
-              amount: 0.2,
-            }}
-            transition={{
-              duration: 0.8,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="relative flex"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={reveal}
+            transition={transition}
+            className="relative"
           >
-            {/* Orange Corner */}
+            <div className="relative aspect-[4/3] overflow-hidden bg-[#F8FBF9] shadow-[0_20px_55px_rgba(11,61,46,0.10)]">
+              {images.map((image, index) => (
+                <img
+                  key={image.src}
+                  src={image.src}
+                  alt={image.alt}
+                  loading="lazy"
+                  className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ${
+                    activeImage === index
+                      ? "scale-100 opacity-100"
+                      : "scale-105 opacity-0"
+                  }`}
+                />
+              ))}
 
-            <div
-              aria-hidden="true"
-              className="
-                absolute
-                -left-2
-                -top-2
-                z-0
-                h-14
-                w-14
-                rounded-tl-2xl
-                border-l-2
-                border-t-2
-                border-[#F97316]
-                sm:-left-3
-                sm:-top-3
-                sm:h-16
-                sm:w-16
-              "
-            />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#082F24]/40 to-transparent" />
 
-            {/* Image Container */}
+              <div className="absolute bottom-5 left-5 text-white">
+                <span className="text-xs font-bold uppercase tracking-[0.2em]">
+                  DAFA
+                </span>
 
-            <div
-              className="
-                group
-                relative
-                z-10
-                flex
-                min-h-[500px]
-                w-full
-                overflow-hidden
-                rounded-2xl
-                border
-                border-[#0B3D2E]/10
-                bg-[#0B3D2E]
-                shadow-[0_18px_45px_rgba(11,61,46,0.12)]
-                sm:min-h-[540px]
-                sm:rounded-3xl
-                lg:min-h-full
-              "
-            >
-              {/* =====================================================
-                  AUTO SLIDING IMAGES
-              ===================================================== */}
-
-              <AnimatePresence mode="sync">
-                {images.length > 0 && (
-                  <motion.img
-                    key={currentImage}
-                    src={images[currentImage].src}
-                    alt={images[currentImage].alt}
-                    initial={{
-                      opacity: 0,
-                      scale: shouldReduceMotion ? 1 : 1.04,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      scale: 1,
-                    }}
-                    exit={{
-                      opacity: 0,
-                      scale: shouldReduceMotion ? 1 : 1.015,
-                    }}
-                    transition={{
-                      opacity: {
-                        duration: 1,
-                        ease: "easeInOut",
-                      },
-                      scale: {
-                        duration: 1.4,
-                        ease: [0.22, 1, 0.36, 1],
-                      },
-                    }}
-                    className="
-                      absolute
-                      inset-0
-                      h-full
-                      min-h-[500px]
-                      w-full
-                      object-cover
-                      transition-transform
-                      duration-700
-                      group-hover:scale-[1.015]
-                      sm:min-h-[540px]
-                    "
-                  />
-                )}
-              </AnimatePresence>
-
-              {/* Image Overlay */}
-
-              <div
-                aria-hidden="true"
-                className="
-                  absolute
-                  inset-0
-                  z-10
-                  bg-gradient-to-t
-                  from-[#082F24]/90
-                  via-[#0B3D2E]/20
-                  to-transparent
-                "
-              />
-
-              {/* Subtle Image Depth */}
-
-              <div
-                aria-hidden="true"
-                className="
-                  absolute
-                  inset-0
-                  z-10
-                  bg-[radial-gradient(circle_at_center,transparent_35%,rgba(8,47,36,0.16)_100%)]
-                "
-              />
-
-              {/* =====================================================
-                  SLIDE INDICATORS
-              ===================================================== */}
-
-              {images.length > 1 && (
-                <div
-                  className="
-                    absolute
-                    bottom-5
-                    right-5
-                    z-30
-                    flex
-                    items-center
-                    gap-2
-                    rounded-full
-                    border
-                    border-white/10
-                    bg-black/20
-                    px-3
-                    py-2
-                    backdrop-blur-sm
-                  "
-                >
-                  {images.map((_, index) => (
-                    <button
-                      key={index}
-                      type="button"
-                      onClick={() => setCurrentImage(index)}
-                      aria-label={`Show image ${index + 1}`}
-                      aria-current={currentImage === index ? "true" : undefined}
-                      className={`
-                        h-1.5
-                        rounded-full
-                        transition-all
-                        duration-300
-                        focus:outline-none
-                        focus-visible:ring-2
-                        focus-visible:ring-[#F97316]
-                        focus-visible:ring-offset-2
-                        focus-visible:ring-offset-[#0B3D2E]
-                        ${
-                          currentImage === index
-                            ? "w-8 bg-[#F97316]"
-                            : "w-1.5 bg-white/50 hover:bg-white/90"
-                        }
-                      `}
-                    />
-                  ))}
-                </div>
-              )}
-
-              <VisualBadge />
+                <p className="mt-1 text-sm font-medium">
+                  Serving communities across Afghanistan
+                </p>
+              </div>
             </div>
 
-            {/* Green Corner */}
+            {/* SLIDER INDICATORS */}
 
-            <div
-              aria-hidden="true"
-              className="
-                absolute
-                -bottom-2
-                -right-2
-                z-0
-                h-14
-                w-14
-                rounded-br-2xl
-                border-b-2
-                border-r-2
-                border-[#0A5A42]
-                sm:-bottom-3
-                sm:-right-3
-                sm:h-16
-                sm:w-16
-              "
-            />
+            <div className="mt-5 flex items-center justify-center gap-2">
+              {images.map((_, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  onClick={() => setActiveImage(index)}
+                  aria-label={`Show image ${index + 1}`}
+                  aria-current={activeImage === index}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    activeImage === index
+                      ? "w-9 bg-[#F97316]"
+                      : "w-3 bg-[#0B3D2E]/20 hover:bg-[#0B3D2E]/50"
+                  }`}
+                />
+              ))}
+            </div>
           </motion.div>
 
-          {/* =====================================================
-              CONTENT
-          ===================================================== */}
+          {/* ABOUT TEXT */}
 
           <motion.div
-            initial={
-              shouldReduceMotion
-                ? false
-                : {
-                    opacity: 0,
-                    x: 30,
-                  }
-            }
-            whileInView={{
-              opacity: 1,
-              x: 0,
-            }}
-            viewport={{
-              once: true,
-              amount: 0.2,
-            }}
-            transition={{
-              duration: 0.8,
-              delay: 0.08,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="
-              flex
-              min-h-[500px]
-              flex-col
-              justify-center
-              sm:min-h-[540px]
-              lg:min-h-full
-            "
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={reveal}
+            transition={{ ...transition, delay: 0.1 }}
           >
-            {/* Small Label */}
-
-            <div className="mb-5 flex items-center gap-3">
-              <span
-                aria-hidden="true"
-                className="
-                  h-8
-                  w-1
-                  rounded-full
-                  bg-[#F97316]
-                "
-              />
-
-              <span
-                className="
-                  text-[11px]
-                  font-bold
-                  uppercase
-                  tracking-[0.18em]
-                  text-[#0A5A42]
-                  sm:text-xs
-                "
-              >
-                About DAFA
-              </span>
-            </div>
-
-            {/* Paragraphs */}
-
-            <div className="max-w-2xl space-y-4">
-              {aboutDAFAData.paragraphs.map((paragraph, index) => (
-                <motion.p
+            <div className="space-y-5">
+              {paragraphs.map((paragraph, index) => (
+                <p
                   key={index}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{
-                    once: true,
-                    amount: 0.3,
-                  }}
-                  variants={fadeUp}
-                  transition={{
-                    duration: 0.6,
-                    delay: shouldReduceMotion ? 0 : index * 0.08,
-                  }}
-                  className="
-                    text-[15px]
-                    leading-7
-                    text-slate-600
-                    sm:text-base
-                    sm:leading-7
-                  "
+                  className="text-[15px] leading-8 text-slate-600 sm:text-base"
                 >
                   {paragraph}
-                </motion.p>
+                </p>
               ))}
             </div>
 
-            {/* Highlights */}
+            {/* HIGHLIGHTS */}
 
-            <div
-              className="
-                mt-8
-                border-t
-                border-slate-200
-                pt-6
-              "
-            >
-              <div
-                className="
-                  grid
-                  grid-cols-1
-                  divide-y
-                  divide-slate-200
-                  sm:grid-cols-3
-                  sm:divide-x
-                  sm:divide-y-0
-                "
-              >
-                {aboutDAFAData.highlights.map((item, index) => (
-                  <motion.div
-                    key={item.number}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{
-                      once: true,
-                      amount: 0.3,
-                    }}
-                    variants={fadeUp}
-                    transition={{
-                      duration: 0.5,
-                      delay: shouldReduceMotion ? 0 : index * 0.08,
-                    }}
-                    className="
-                      group
-                      py-4
-                      transition-transform
-                      duration-300
-                      sm:px-4
-                      sm:first:pl-0
-                      sm:last:pr-0
-                      sm:hover:-translate-y-0.5
-                    "
-                  >
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="
-                          text-xs
-                          font-black
-                          tracking-[0.15em]
-                          text-[#F97316]
-                        "
-                      >
-                        {item.number}
-                      </span>
+            <div className="mt-8 grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+              {highlights.map((item) => (
+                <div
+                  key={item.number}
+                  className="group flex gap-4 border-t border-[#0B3D2E]/10 py-4 transition-all duration-300"
+                >
+                  <span className="text-sm font-black text-[#F97316]">
+                    {item.number}
+                  </span>
 
-                      <span
-                        aria-hidden="true"
-                        className="
-                          h-px
-                          w-5
-                          bg-slate-300
-                          transition-all
-                          duration-300
-                          group-hover:w-7
-                          group-hover:bg-[#F97316]
-                        "
-                      />
-                    </div>
+                  <div>
+                    <h3 className="font-bold text-[#0B3D2E]">{item.title}</h3>
 
-                    <h3
-                      className="
-                        mt-2
-                        text-sm
-                        font-bold
-                        leading-5
-                        text-[#0B3D2E]
-                      "
-                    >
-                      {item.title}
-                    </h3>
-
-                    <p
-                      className="
-                        mt-1.5
-                        text-xs
-                        leading-5
-                        text-slate-500
-                      "
-                    >
+                    <p className="mt-1 text-sm leading-6 text-slate-500">
                       {item.text}
                     </p>
-                  </motion.div>
-                ))}
-              </div>
+                  </div>
+
+                  <FaCheck className="ml-auto mt-1 shrink-0 text-xs text-[#F97316]" />
+                </div>
+              ))}
             </div>
           </motion.div>
         </div>
 
-        {/* =====================================================
-            PURPOSE
-        ===================================================== */}
+        {/* PURPOSE STATEMENT */}
 
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{
-            once: true,
-            amount: 0.2,
-          }}
-          variants={fadeUp}
-          transition={{
-            duration: 0.7,
-            delay: 0.1,
-          }}
-          className="
-            mt-10
-            border-t
-            border-slate-200
-            pt-6
-            sm:mt-12
-            sm:pt-7
-            lg:mt-14
-          "
+          viewport={{ once: true, amount: 0.2 }}
+          variants={reveal}
+          transition={transition}
+          className="relative mt-16 overflow-hidden bg-[#0B3D2E] px-7 py-9 sm:px-10 sm:py-11 lg:px-14"
         >
-          <div
-            className="
-              flex
-              items-center
-              justify-between
-              gap-6
-            "
-          >
-            <div className="max-w-4xl">
-              <p
-                className="
-                  text-[10px]
-                  font-bold
-                  uppercase
-                  tracking-[0.2em]
-                  text-[#F97316]
-                  sm:text-xs
-                "
-              >
-                {aboutDAFAData.statement.label}
-              </p>
+          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-3xl">
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#F97316]">
+                {statement.label}
+              </span>
 
-              <p
-                className="
-                  mt-2
-                  text-base
-                  font-semibold
-                  leading-7
-                  tracking-[-0.01em]
-                  text-[#0B3D2E]
-                  sm:text-lg
-                  sm:leading-8
-                "
-              >
-                {aboutDAFAData.statement.text}
-              </p>
+              <h3 className="mt-3 text-xl font-bold leading-8 text-white sm:text-2xl sm:leading-9">
+                {statement.text}
+              </h3>
             </div>
 
-            <div
-              aria-hidden="true"
-              className="
-                hidden
-                h-11
-                w-11
-                shrink-0
-                items-center
-                justify-center
-                rounded-full
-                bg-[#0B3D2E]
-                text-white
-                shadow-sm
-                transition-transform
-                duration-300
-                hover:translate-x-1
-                sm:flex
-              "
-            >
-              <FaArrowRight size={13} />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F97316] text-white">
+              <FaArrowRight />
             </div>
           </div>
         </motion.div>
       </div>
     </section>
-  );
-}
-
-/* =====================================================
-   IMAGE BADGE
-===================================================== */
-
-function VisualBadge() {
-  return (
-    <div
-      className="
-        absolute
-        bottom-5
-        left-5
-        right-5
-        z-20
-        flex
-        items-center
-        gap-3
-        rounded-xl
-        border
-        border-white/15
-        bg-[#082F24]/85
-        p-3
-        shadow-lg
-        backdrop-blur-md
-        sm:bottom-6
-        sm:left-6
-        sm:right-auto
-        sm:max-w-xs
-      "
-    >
-      <div
-        className="
-          flex
-          h-9
-          w-9
-          shrink-0
-          items-center
-          justify-center
-          rounded-lg
-          bg-[#F97316]
-          text-white
-        "
-      >
-        <FaShieldAlt size={14} aria-hidden="true" />
-      </div>
-
-      <div>
-        <p className="text-xs font-bold text-white">Humanitarian Mine Action</p>
-
-        <p className="mt-0.5 text-[10px] text-white/60">
-          Protecting communities
-        </p>
-      </div>
-    </div>
   );
 }

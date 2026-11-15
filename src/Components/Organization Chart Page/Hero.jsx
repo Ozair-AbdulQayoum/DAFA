@@ -1,22 +1,188 @@
-// =====================================================
-// ORGANIZATION CHART
-// =====================================================
-
 import React from "react";
 import { motion } from "framer-motion";
-
 import {
   FaSitemap,
   FaChevronDown,
   FaUserTie,
   FaCheckCircle,
+  FaUsersCog,
+  FaCalculator,
+  FaTruck,
+  FaTools,
+  FaDatabase,
 } from "react-icons/fa";
 
-import {
-  organizationPageData,
-  leadershipData,
-  departments,
-} from "../../Components/Data File/Organization Chart Data/OrganizationChartData";
+// =====================================================
+// ORGANIZATION CHART DATA
+// =====================================================
+
+const organizationPageData = {
+  eyebrow: "Organizational Structure",
+  title: "How DAFA Is Organized",
+  description:
+    "DAFA's organizational structure brings together leadership, management, support services, information management, operations, and quality assurance to deliver effective humanitarian mine action across Afghanistan.",
+  supportingText:
+    "Leadership • Management • Support • Operations • Quality Assurance • Information Management",
+};
+
+const leadershipData = {
+  position: "Director",
+  description:
+    "Provides strategic leadership, organizational oversight, and direction for DAFA's humanitarian mine-action programs and operations.",
+};
+
+const departments = [
+  {
+    id: "administration",
+    name: "Administration",
+    label: "People & Organizational Support",
+    icon: FaUsersCog,
+    accent: "green",
+    description:
+      "Supports human resources, staff administration, coordination, liaison activities, and organizational services.",
+    responsibilities: [
+      "Human resources management",
+      "Staff administration and coordination",
+      "Organizational support services",
+      "Internal and external liaison",
+    ],
+    hierarchy: {
+      title: "HR / Admin Manager",
+      children: [{ title: "HR / Admin Officer" }, { title: "Liaison Officer" }],
+    },
+  },
+  {
+    id: "finance",
+    name: "Finance",
+    label: "Financial Management",
+    icon: FaCalculator,
+    accent: "blue",
+    description:
+      "Manages financial planning, accounting, budgeting, grants, reporting, cash management, and financial compliance.",
+    responsibilities: [
+      "Financial planning and budgeting",
+      "Accounting and financial reporting",
+      "Financial monitoring and compliance",
+      "Grants and financial management",
+    ],
+    hierarchy: {
+      title: "Finance Manager",
+      children: [
+        { title: "Finance Officer" },
+        { title: "Assistant Finance Officer" },
+        { title: "Finance & Grants Officer" },
+        { title: "Cashier / Finance Assistant" },
+      ],
+    },
+  },
+  {
+    id: "logistics",
+    name: "Logistics",
+    label: "Operational Support",
+    icon: FaTruck,
+    accent: "orange",
+    description:
+      "Provides procurement, transportation, fleet, warehousing, inventory, and operational logistics support.",
+    responsibilities: [
+      "Procurement and supplies",
+      "Transportation and fleet support",
+      "Warehousing and inventory management",
+      "Operational logistics support",
+    ],
+    hierarchy: {
+      title: "Logistics / Support Manager",
+      children: [
+        { title: "Logistics Officer" },
+        { title: "Logistics Assistant" },
+        { title: "Storekeeper" },
+      ],
+    },
+  },
+  {
+    id: "operations-quality",
+    name: "Operations & Quality Assurance",
+    label: "Field Operations & Quality Management",
+    icon: FaTools,
+    accent: "green",
+    description:
+      "Leads humanitarian field operations while ensuring activities meet operational, technical, safety, and quality requirements through effective supervision, monitoring, and inspection.",
+    responsibilities: [
+      "Operational planning and field coordination",
+      "Field team supervision and implementation",
+      "Quality assurance and monitoring",
+      "Field inspections and operational compliance",
+      "Quality control and reporting",
+    ],
+    hierarchy: {
+      title: "Head of Operations",
+      children: [
+        {
+          title: "Operations Manager",
+          children: [{ title: "Operations Officer" }],
+        },
+        {
+          title: "QA Manager",
+          children: [
+            { title: "QA Officer" },
+            { title: "QA Inspector" },
+            { title: "QA Assistant" },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: "mis",
+    name: "MIS",
+    label: "Information Management",
+    icon: FaDatabase,
+    accent: "blue",
+    description:
+      "Manages organizational information, data processing, reporting, information systems, data quality, and digital records.",
+    responsibilities: [
+      "Information management",
+      "Data collection and processing",
+      "Data quality and verification",
+      "Reporting and information systems support",
+    ],
+    hierarchy: {
+      title: "MIS Manager",
+      children: [{ title: "MIS Officer" }, { title: "Data Processor" }],
+    },
+  },
+];
+
+const organizationWorkflow = [
+  {
+    number: "01",
+    title: "Leadership",
+    description: "Provides strategic direction and organizational oversight.",
+  },
+  {
+    number: "02",
+    title: "Management & Support",
+    description:
+      "Administration, finance, and logistics provide essential organizational support.",
+  },
+  {
+    number: "03",
+    title: "Information Management",
+    description:
+      "MIS manages organizational information, data processing, and reporting.",
+  },
+  {
+    number: "04",
+    title: "Operations & Quality",
+    description:
+      "Operations and Quality Assurance teams support effective and compliant field activities.",
+  },
+  {
+    number: "05",
+    title: "Community Impact",
+    description:
+      "DAFA contributes to safer land and safer communities across Afghanistan.",
+  },
+];
 
 // =====================================================
 // ANIMATIONS
@@ -27,7 +193,6 @@ const fadeUp = {
     opacity: 0,
     y: 25,
   },
-
   visible: {
     opacity: 1,
     y: 0,
@@ -47,12 +212,10 @@ const accentStyles = {
     icon: "bg-[#087B5A]/10 text-[#087B5A]",
     border: "border-[#087B5A]/20",
   },
-
   blue: {
     icon: "bg-[#2563EB]/10 text-[#2563EB]",
     border: "border-[#2563EB]/20",
   },
-
   orange: {
     icon: "bg-[#F97316]/10 text-[#F97316]",
     border: "border-[#F97316]/20",
@@ -68,24 +231,11 @@ function PositionNode({ title, accent = "green", primary = false }) {
 
   return (
     <motion.div
-      whileHover={{
-        y: -3,
-      }}
-      transition={{
-        duration: 0.25,
-      }}
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.25 }}
       className={`
-        relative
-        z-10
-        w-full
-        rounded-2xl
-        border
-        px-4
-        py-4
-        text-center
-        backdrop-blur-xl
-        transition-all
-        duration-300
+        relative z-10 w-full rounded-2xl border px-4 py-4
+        text-center backdrop-blur-xl transition-all duration-300
         ${styles.border}
         ${
           primary
@@ -100,11 +250,7 @@ function PositionNode({ title, accent = "green", primary = false }) {
 
       <p
         className={`
-          text-[11px]
-          font-black
-          uppercase
-          leading-5
-          tracking-[0.05em]
+          text-[11px] font-black uppercase leading-5 tracking-[0.05em]
           ${primary ? "text-white" : "text-[#0F172A]"}
         `}
       >
@@ -142,8 +288,7 @@ function PositionTree({ node, accent, level = 0 }) {
 
             <div
               className={`
-                grid
-                pt-6
+                grid pt-6
                 ${
                   node.children.length === 1
                     ? "grid-cols-1 gap-6"
@@ -189,13 +334,8 @@ function DepartmentTree({ department, index }) {
       variants={fadeUp}
       initial="hidden"
       whileInView="visible"
-      viewport={{
-        once: true,
-        amount: 0.08,
-      }}
-      transition={{
-        delay: index * 0.08,
-      }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ delay: index * 0.08 }}
       className="relative"
     >
       <div className="relative mx-auto w-full max-w-[390px]">
@@ -224,7 +364,6 @@ function DepartmentTree({ department, index }) {
 
       <div className="mt-7">
         <div className="mx-auto h-7 w-px bg-slate-300" />
-
         <PositionTree node={department.hierarchy} accent={department.accent} />
       </div>
     </motion.article>
@@ -237,7 +376,6 @@ function DepartmentTree({ department, index }) {
 
 function DepartmentDetail({ department, index }) {
   const Icon = department.icon;
-
   const styles = accentStyles[department.accent] || accentStyles.green;
 
   return (
@@ -245,16 +383,9 @@ function DepartmentDetail({ department, index }) {
       variants={fadeUp}
       initial="hidden"
       whileInView="visible"
-      viewport={{
-        once: true,
-        amount: 0.12,
-      }}
-      transition={{
-        delay: index * 0.06,
-      }}
-      whileHover={{
-        y: -5,
-      }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ delay: index * 0.06 }}
+      whileHover={{ y: -5 }}
       className="relative overflow-hidden rounded-[26px] bg-[#F7FBF9] p-[1px] shadow-sm"
     >
       <div className="relative h-full rounded-[25px] bg-white/80 p-6 backdrop-blur-xl sm:p-7">
@@ -263,14 +394,8 @@ function DepartmentDetail({ department, index }) {
         <div className="flex items-center gap-4">
           <div
             className={`
-              flex
-              h-12
-              w-12
-              shrink-0
-              items-center
-              justify-center
-              rounded-xl
-              ${styles.icon}
+              flex h-12 w-12 shrink-0 items-center justify-center
+              rounded-xl ${styles.icon}
             `}
           >
             <Icon size={20} />
@@ -323,24 +448,11 @@ function DepartmentDetail({ department, index }) {
 export default function OrganizationChart() {
   return (
     <main className="overflow-hidden bg-[#F4FAF7]">
-      {/* =================================================
-          HERO — FULL WIDTH
-      ================================================= */}
+      {/* HERO */}
 
       <section className="relative w-full overflow-hidden bg-[#06281E]">
-        {/* Green Glow */}
         <motion.div
-          className="
-            pointer-events-none
-            absolute
-            -right-40
-            -top-40
-            h-[500px]
-            w-[500px]
-            rounded-full
-            bg-[#087B5A]/20
-            blur-3xl
-          "
+          className="pointer-events-none absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full bg-[#087B5A]/20 blur-3xl"
           animate={{
             scale: [1, 1.12, 1],
             opacity: [0.3, 0.55, 0.3],
@@ -352,19 +464,8 @@ export default function OrganizationChart() {
           }}
         />
 
-        {/* Blue Glow */}
         <motion.div
-          className="
-            pointer-events-none
-            absolute
-            -bottom-40
-            -left-40
-            h-[500px]
-            w-[500px]
-            rounded-full
-            bg-[#2563EB]/15
-            blur-3xl
-          "
+          className="pointer-events-none absolute -bottom-40 -left-40 h-[500px] w-[500px] rounded-full bg-[#2563EB]/15 blur-3xl"
           animate={{
             scale: [1, 1.1, 1],
             opacity: [0.2, 0.4, 0.2],
@@ -376,23 +477,8 @@ export default function OrganizationChart() {
           }}
         />
 
-        {/* Orange Glow */}
-        <div
-          className="
-            pointer-events-none
-            absolute
-            left-1/2
-            top-1/3
-            h-48
-            w-48
-            -translate-x-1/2
-            rounded-full
-            bg-[#F97316]/10
-            blur-3xl
-          "
-        />
+        <div className="pointer-events-none absolute left-1/2 top-1/3 h-48 w-48 -translate-x-1/2 rounded-full bg-[#F97316]/10 blur-3xl" />
 
-        {/* Subtle Grid */}
         <div className="pointer-events-none absolute inset-0 opacity-[0.035]">
           <div
             className="h-full w-full"
@@ -404,29 +490,13 @@ export default function OrganizationChart() {
           />
         </div>
 
-        {/* Full Width Content */}
-        <div
-          className="
-            relative
-            z-10
-            w-full
-            px-5
-            py-20
-            sm:px-8
-            sm:py-24
-            lg:px-12
-            lg:py-28
-            xl:px-16
-            2xl:px-20
-          "
-        >
+        <div className="relative z-10 w-full px-5 py-20 sm:px-8 sm:py-24 lg:px-12 lg:py-28 xl:px-16 2xl:px-20">
           <motion.div
             variants={fadeUp}
             initial="hidden"
             animate="visible"
             className="mx-auto w-full max-w-5xl text-center"
           >
-            {/* Eyebrow */}
             <div className="mb-6 flex items-center justify-center gap-3">
               <span className="h-px w-8 bg-[#F97316] sm:w-10" />
 
@@ -437,24 +507,20 @@ export default function OrganizationChart() {
               <span className="h-px w-8 bg-[#F97316] sm:w-10" />
             </div>
 
-            {/* Heading */}
             <h1 className="text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
               {organizationPageData.title}
             </h1>
 
-            {/* Description */}
             <p className="mx-auto mt-7 max-w-3xl text-sm leading-7 text-green-50/75 sm:text-base sm:leading-8 lg:text-lg">
               {organizationPageData.description}
             </p>
 
-            {/* Organizational Areas */}
             <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#A7F3D0]/70 sm:text-sm">
               {organizationPageData.supportingText
                 .split("•")
                 .map((item, index) => (
                   <React.Fragment key={`${item}-${index}`}>
                     {index > 0 && <span className="text-[#F97316]">•</span>}
-
                     <span>{item.trim()}</span>
                   </React.Fragment>
                 ))}
@@ -463,27 +529,19 @@ export default function OrganizationChart() {
         </div>
       </section>
 
-      {/* =================================================
-          ORGANIZATION CHART
-      ================================================= */}
+      {/* ORGANIZATION CHART */}
 
       <section className="relative overflow-hidden bg-gradient-to-br from-[#E8F5EF] via-[#F7FBF9] to-[#EAF4F8] py-20 sm:py-24 lg:py-28">
         <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#087B5A]/10 blur-3xl" />
-
         <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-[#2563EB]/10 blur-3xl" />
-
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-[#F97316]/5 blur-3xl" />
 
         <div className="relative mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-10">
-          {/* Section Header */}
           <motion.div
             variants={fadeUp}
             initial="hidden"
             whileInView="visible"
-            viewport={{
-              once: true,
-              amount: 0.2,
-            }}
+            viewport={{ once: true, amount: 0.2 }}
             className="mx-auto max-w-3xl text-center"
           >
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#087B5A]/10 text-[#087B5A]">
@@ -504,15 +562,14 @@ export default function OrganizationChart() {
             </p>
           </motion.div>
 
-          {/* Director */}
+          {/* DIRECTOR */}
+
           <div className="mt-16 flex flex-col items-center">
             <motion.div
               variants={fadeUp}
               initial="hidden"
               whileInView="visible"
-              viewport={{
-                once: true,
-              }}
+              viewport={{ once: true }}
               className="relative"
             >
               <div className="absolute -inset-5 rounded-full bg-[#087B5A]/15 blur-xl" />
@@ -526,9 +583,7 @@ export default function OrganizationChart() {
               variants={fadeUp}
               initial="hidden"
               whileInView="visible"
-              viewport={{
-                once: true,
-              }}
+              viewport={{ once: true }}
               className="mt-6 w-full max-w-sm"
             >
               <div className="rounded-[23px] bg-gradient-to-r from-[#087B5A] via-[#2563EB] to-[#F97316] p-[1px] shadow-[0_18px_40px_rgba(11,61,46,0.16)]">
@@ -555,7 +610,8 @@ export default function OrganizationChart() {
             </div>
           </div>
 
-          {/* Department Connection Line */}
+          {/* DEPARTMENT CONNECTION LINE */}
+
           <div className="relative hidden lg:block">
             <div className="absolute left-[8%] right-[8%] top-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#087B5A]/35 to-transparent" />
 
@@ -569,15 +625,14 @@ export default function OrganizationChart() {
                 <div
                   key={department.id}
                   className="absolute top-0 h-8 w-px bg-[#087B5A]/30"
-                  style={{
-                    left: `${left}%`,
-                  }}
+                  style={{ left: `${left}%` }}
                 />
               );
             })}
           </div>
 
-          {/* Department Trees */}
+          {/* DEPARTMENT TREES */}
+
           <div className="mt-8 grid gap-16 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-20">
             {departments.map((department, index) => (
               <DepartmentTree
@@ -590,20 +645,15 @@ export default function OrganizationChart() {
         </div>
       </section>
 
-      {/* =================================================
-          DEPARTMENT DETAILS
-      ================================================= */}
+      {/* DEPARTMENT DETAILS */}
 
       <section className="relative bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          {/* Section Header */}
           <motion.div
             variants={fadeUp}
             initial="hidden"
             whileInView="visible"
-            viewport={{
-              once: true,
-            }}
+            viewport={{ once: true }}
             className="mx-auto max-w-3xl text-center"
           >
             <p className="text-xs font-black uppercase tracking-[0.2em] text-[#087B5A]">
@@ -620,7 +670,6 @@ export default function OrganizationChart() {
             </p>
           </motion.div>
 
-          {/* Department Cards */}
           <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {departments.map((department, index) => (
               <DepartmentDetail

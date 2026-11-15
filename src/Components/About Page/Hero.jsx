@@ -1,14 +1,79 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import aboutHeroData from "../../Components/Data File/About Page Data/HeroData";
+
+// =====================================================
+// ABOUT DAFA — HERO DATA
+// =====================================================
+
+const aboutHeroData = {
+  eyebrow: "About DAFA",
+
+  title: {
+    normal: "About the",
+    highlight: "Demining Agency",
+    ending: "for Afghanistan",
+  },
+
+  description:
+    "The Demining Agency for Afghanistan works to protect communities from explosive hazards and contribute to a safer, more secure future across Afghanistan.",
+
+  supportText: "Humanitarian Mine Action • Afghanistan",
+
+  breadcrumb: [
+    {
+      label: "Home",
+      path: "/",
+    },
+    {
+      label: "About DAFA",
+      path: "/about",
+    },
+  ],
+
+  images: [
+    {
+      src: "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1400&q=85",
+      alt: "Humanitarian community support and field activity",
+    },
+    {
+      src: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1400&q=85",
+      alt: "Humanitarian field activity and community support",
+    },
+    {
+      src: "https://images.unsplash.com/photo-1489493585363-d69421e0edd3?auto=format&fit=crop&w=1400&q=85",
+      alt: "Community development and humanitarian support",
+    },
+  ],
+
+  visualLabel: "Humanitarian Mine Action",
+
+  visualTitle: "Protecting communities through safer environments.",
+
+  organizationLabel: "Organization",
+
+  organizationName: "Demining Agency for Afghanistan",
+
+  visualLink: {
+    label: "Learn more about DAFA",
+    path: "/about",
+  },
+};
+
+// =====================================================
+// MAIN HERO COMPONENT
+// =====================================================
 
 export default function Hero() {
   const shouldReduceMotion = useReducedMotion();
+
   const [currentImage, setCurrentImage] = useState(0);
 
   const images = aboutHeroData.images || [];
 
-  // Auto Slider
+  // ===================================================
+  // AUTO IMAGE SLIDER
+  // ===================================================
+
   useEffect(() => {
     if (shouldReduceMotion || images.length <= 1) return;
 
@@ -18,6 +83,10 @@ export default function Hero() {
 
     return () => clearInterval(interval);
   }, [images.length, shouldReduceMotion]);
+
+  // ===================================================
+  // HERO SECTION
+  // ===================================================
 
   return (
     <section
@@ -32,7 +101,10 @@ export default function Hero() {
         lg:min-h-[740px]
       "
     >
-      {/* BACKGROUND IMAGE SLIDER */}
+      {/* ===============================================
+          BACKGROUND IMAGE SLIDER
+      =============================================== */}
+
       <div className="absolute inset-0">
         <AnimatePresence mode="sync">
           {images.length > 0 && (
@@ -69,7 +141,10 @@ export default function Hero() {
         </AnimatePresence>
       </div>
 
-      {/* INSTITUTIONAL GREEN OVERLAY */}
+      {/* ===============================================
+          INSTITUTIONAL GREEN OVERLAY
+      =============================================== */}
+
       <div
         aria-hidden="true"
         className="
@@ -82,7 +157,10 @@ export default function Hero() {
         "
       />
 
-      {/* SUBTLE IMAGE DEPTH */}
+      {/* ===============================================
+          SUBTLE IMAGE DEPTH
+      =============================================== */}
+
       <div
         aria-hidden="true"
         className="
@@ -92,7 +170,10 @@ export default function Hero() {
         "
       />
 
-      {/* HERO CONTENT */}
+      {/* ===============================================
+          HERO CONTENT
+      =============================================== */}
+
       <div
         className="
           relative
@@ -117,7 +198,10 @@ export default function Hero() {
         "
       >
         <div className="mx-auto w-full max-w-5xl">
-          {/* EYEBROW */}
+          {/* =========================================
+              EYEBROW
+          ========================================= */}
+
           <motion.div
             initial={{
               opacity: 0,
@@ -153,15 +237,15 @@ export default function Hero() {
 
             <span
               className="
-                text-[11px]
-                font-bold
-                uppercase
-                tracking-[0.2em]
-                text-[#C5E8DB]
-                sm:text-xs
-                sm:tracking-[0.22em]
-                lg:text-sm
-              "
+              text-[11px]
+              font-bold
+              uppercase
+              tracking-[0.2em]
+              text-[#C5E8DB]
+              sm:text-xs
+              sm:tracking-[0.22em]
+              lg:text-sm
+            "
             >
               {aboutHeroData.eyebrow}
             </span>
@@ -178,7 +262,10 @@ export default function Hero() {
             />
           </motion.div>
 
-          {/* HEADING */}
+          {/* =========================================
+              MAIN HEADING
+          ========================================= */}
+
           <motion.h1
             id="about-hero-heading"
             initial={{
@@ -214,7 +301,10 @@ export default function Hero() {
             {aboutHeroData.title.ending}
           </motion.h1>
 
-          {/* DESCRIPTION */}
+          {/* =========================================
+              DESCRIPTION
+          ========================================= */}
+
           <motion.p
             initial={{
               opacity: 0,
@@ -244,7 +334,10 @@ export default function Hero() {
             {aboutHeroData.description}
           </motion.p>
 
-          {/* SUPPORT TEXT */}
+          {/* =========================================
+              SUPPORT TEXT
+          ========================================= */}
+
           <motion.p
             initial={{
               opacity: 0,
@@ -272,7 +365,10 @@ export default function Hero() {
             {aboutHeroData.supportText}
           </motion.p>
 
-          {/* ORANGE ACCENT */}
+          {/* =========================================
+              ORANGE ACCENT
+          ========================================= */}
+
           <motion.div
             initial={{
               opacity: 0,
@@ -302,7 +398,10 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* SLIDER INDICATORS */}
+      {/* ===============================================
+          SLIDER INDICATORS
+      =============================================== */}
+
       {images.length > 1 && (
         <div
           className="

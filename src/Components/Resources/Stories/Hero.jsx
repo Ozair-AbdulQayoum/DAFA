@@ -1,7 +1,39 @@
 import React, { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
-import { heroData, heroImages } from "../../Data File/Stories Data/Hero";
+/* =========================================================
+   HERO DATA
+========================================================= */
+
+const heroData = {
+  eyebrow: "REAL PEOPLE. REAL IMPACT.",
+  title: "Stories of Hope, Resilience & Impact",
+  description:
+    "Discover the voices and experiences of people whose lives have been touched by DAFA's humanitarian mine action efforts across Afghanistan.",
+};
+
+/* =========================================================
+   HERO IMAGES
+========================================================= */
+
+const heroImages = [
+  {
+    src: "https://www.unmas.org/sites/default/files/afghanistan_carousel20.jpg",
+    alt: "Humanitarian mine action operations in Afghanistan",
+  },
+  {
+    src: "https://afghanistan.un.org/sites/default/files/styles/hero_header_2xl_1x/public/2020-07/55666837_2682546025105648_6885284835544268800_o.jpg?itok=wJr14ScS",
+    alt: "Female deminer working in Afghanistan",
+  },
+  {
+    src: "https://8am.media/eng/wp-content/uploads/2025/04/afghanistan-landmine-clearance-OCHA.jpg",
+    alt: "Landmine clearance operation in Afghanistan",
+  },
+];
+
+/* =========================================================
+   HERO COMPONENT
+========================================================= */
 
 export default function Hero() {
   const shouldReduceMotion = useReducedMotion();
@@ -12,6 +44,7 @@ export default function Hero() {
   // =========================================================
   // AUTO SLIDER — changes every 6 seconds
   // =========================================================
+
   useEffect(() => {
     if (shouldReduceMotion || isPaused || heroImages.length <= 1) {
       return;
@@ -27,6 +60,7 @@ export default function Hero() {
   // =========================================================
   // MANUAL CONTROLS
   // =========================================================
+
   const goToPrevious = () => {
     setActiveIndex(
       (current) => (current - 1 + heroImages.length) % heroImages.length,
@@ -93,15 +127,10 @@ export default function Hero() {
           DARK GREEN OVERLAY
       ====================================================== */}
 
-      <div
-        aria-hidden="true"
-        className="
-          absolute inset-0
-          bg-[#06281E]/35
-        "
-      />
+      <div aria-hidden="true" className="absolute inset-0 bg-[#06281E]/35" />
 
-      {/* Left readability gradient */}
+      {/* Left Readability Gradient */}
+
       <div
         aria-hidden="true"
         className="
@@ -113,7 +142,8 @@ export default function Hero() {
         "
       />
 
-      {/* Bottom gradient */}
+      {/* Bottom Gradient */}
+
       <div
         aria-hidden="true"
         className="
@@ -156,11 +186,10 @@ export default function Hero() {
             duration: shouldReduceMotion ? 0 : 0.8,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className="
-            w-full max-w-4xl
-          "
+          className="w-full max-w-4xl"
         >
           {/* Eyebrow */}
+
           <div className="mb-5 flex items-center justify-center gap-3 sm:mb-6">
             <span
               aria-hidden="true"
@@ -198,6 +227,7 @@ export default function Hero() {
           </div>
 
           {/* Heading */}
+
           <h1
             id="stories-hero-heading"
             className="
@@ -215,6 +245,7 @@ export default function Hero() {
           </h1>
 
           {/* Description */}
+
           <p
             className="
               mx-auto
@@ -233,6 +264,7 @@ export default function Hero() {
           </p>
 
           {/* Orange Accent */}
+
           <motion.div
             initial={
               shouldReduceMotion

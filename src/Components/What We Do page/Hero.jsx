@@ -2,7 +2,52 @@ import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 
-import whatWeDoHeroData from "../../Components/Data File/What We Do Data/Hero";
+// ============================================================
+// WHAT WE DO HERO DATA
+// ============================================================
+
+const whatWeDoHeroData = {
+  eyebrow: "What We Do",
+  title: "Working Together",
+  highlight: "For Safer Communities",
+  description:
+    "DAFA works to reduce the impact of landmines and explosive remnants of war by delivering humanitarian mine action services across Afghanistan.",
+
+  images: [
+    {
+      id: 1,
+      src: "https://images.unsplash.com/photo-1576765608622-067973a79f53?auto=format&fit=crop&w=1800&q=85",
+      alt: "Humanitarian field work",
+      category: "Humanitarian Action",
+      title: "Working together to create safer communities",
+    },
+    {
+      id: 2,
+      src: "https://images.unsplash.com/photo-1542810634-71277d95dcbb?auto=format&fit=crop&w=1800&q=85",
+      alt: "Community humanitarian work",
+      category: "Community Engagement",
+      title: "Supporting communities across Afghanistan",
+    },
+    {
+      id: 3,
+      src: "https://images.unsplash.com/photo-1518391846015-55a9cc003b25?auto=format&fit=crop&w=1800&q=85",
+      alt: "Field humanitarian operation",
+      category: "Field Operations",
+      title: "Delivering humanitarian action in the field",
+    },
+    {
+      id: 4,
+      src: "https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=1800&q=85",
+      alt: "Humanitarian community support",
+      category: "Safer Communities",
+      title: "Building safer futures for affected communities",
+    },
+  ],
+};
+
+// ============================================================
+// HERO COMPONENT
+// ============================================================
 
 export default function Hero() {
   const {
@@ -21,10 +66,10 @@ export default function Hero() {
   const totalImages = images.length;
   const activeImage = images[currentImage];
 
-  /* =========================================
-     AUTOMATIC SLIDER
-     Changes every 6 seconds
-  ========================================= */
+  // ==========================================================
+  // AUTOMATIC SLIDER
+  // Changes every 6 seconds
+  // ==========================================================
 
   useEffect(() => {
     if (shouldReduceMotion || isPaused || totalImages <= 1) {
@@ -34,7 +79,6 @@ export default function Hero() {
     const autoSlide = setInterval(() => {
       setCurrentImage((prev) => {
         const next = prev + 1;
-
         return next >= totalImages ? 0 : next;
       });
     }, 6000);
@@ -42,9 +86,9 @@ export default function Hero() {
     return () => clearInterval(autoSlide);
   }, [shouldReduceMotion, isPaused, totalImages]);
 
-  /* =========================================
-     NEXT / PREVIOUS
-  ========================================= */
+  // ==========================================================
+  // NEXT / PREVIOUS
+  // ==========================================================
 
   const goToNext = () => {
     if (totalImages <= 1) return;
@@ -74,9 +118,9 @@ export default function Hero() {
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}
     >
-      {/* =========================================
+      {/* ======================================================
           BACKGROUND IMAGE
-      ========================================= */}
+      ====================================================== */}
 
       <div className="absolute inset-0 overflow-hidden">
         <AnimatePresence initial={false} mode="sync">
@@ -120,9 +164,9 @@ export default function Hero() {
         </AnimatePresence>
       </div>
 
-      {/* =========================================
+      {/* ======================================================
           DARK GREEN OVERLAY
-      ========================================= */}
+      ====================================================== */}
 
       <div
         className="
@@ -133,9 +177,9 @@ export default function Hero() {
         "
       />
 
-      {/* =========================================
+      {/* ======================================================
           GREEN GRADIENT
-      ========================================= */}
+      ====================================================== */}
 
       <div
         className="
@@ -149,9 +193,9 @@ export default function Hero() {
         "
       />
 
-      {/* =========================================
+      {/* ======================================================
           BOTTOM DEPTH
-      ========================================= */}
+      ====================================================== */}
 
       <div
         className="
@@ -167,9 +211,9 @@ export default function Hero() {
         "
       />
 
-      {/* =========================================
+      {/* ======================================================
           MOBILE READABILITY
-      ========================================= */}
+      ====================================================== */}
 
       <div
         className="
@@ -184,9 +228,9 @@ export default function Hero() {
         "
       />
 
-      {/* =========================================
+      {/* ======================================================
           HERO CONTENT
-      ========================================= */}
+      ====================================================== */}
 
       <div
         className="
@@ -269,7 +313,6 @@ export default function Hero() {
 
           <div className="mt-7 flex items-center gap-3">
             <span className="h-1 w-14 rounded-full bg-[#F97316]" />
-
             <span className="h-px w-20 bg-white/30" />
           </div>
 
@@ -319,9 +362,9 @@ export default function Hero() {
         </motion.div>
       </div>
 
-      {/* =========================================
+      {/* ======================================================
           SLIDER INFORMATION
-      ========================================= */}
+      ====================================================== */}
 
       {totalImages > 1 && (
         <div

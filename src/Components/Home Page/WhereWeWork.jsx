@@ -3,11 +3,157 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { FaCheck, FaMapMarkerAlt, FaTimes } from "react-icons/fa";
 import { geoMercator, geoPath } from "d3-geo";
 
-import {
-  coveredProvinces,
-  getProvinceFromGeoJSON,
-} from "../../Components/Data File/Main Page Data/CoverageData";
+// Afghanistan province coverage defaults and lookup helpers.
+const provinceRows = [
+  ["badakhshan", "Badakhshan", "8.2M m²"],
+  ["badghis", "Badghis", "7.6M m²"],
+  ["baghlan", "Baghlan", "11.4M m²"],
+  ["balkh", "Balkh", "13.8M m²"],
+  ["bamyan", "Bamyan", "5.1M m²"],
+  ["daykundi", "Daykundi", "—"],
+  ["farah", "Farah", "10.3M m²"],
+  ["faryab", "Faryab", "9.7M m²"],
+  ["ghazni", "Ghazni", "12.1M m²"],
+  ["ghor", "Ghor", "—"],
+  ["helmand", "Helmand", "21.6M m²"],
+  ["herat", "Herat", "18.9M m²"],
+  ["jowzjan", "Jowzjan", "6.8M m²"],
+  ["kabul", "Kabul", "7.4M m²"],
+  ["kandahar", "Kandahar", "19.5M m²"],
+  ["kapisa", "Kapisa", "3.2M m²"],
+  ["khost", "Khost", "8.6M m²"],
+  ["kunar", "Kunar", "7.1M m²"],
+  ["kunduz", "Kunduz", "10.8M m²"],
+  ["laghman", "Laghman", "5.9M m²"],
+  ["logar", "Logar", "4.7M m²"],
+  ["nangarhar", "Nangarhar", "16.2M m²"],
+  ["nimroz", "Nimroz", "9.1M m²"],
+  ["nuristan", "Nuristan", "2.8M m²"],
+  ["paktia", "Paktia", "8.9M m²"],
+  ["paktika", "Paktika", "10.7M m²"],
+  ["panjshir", "Panjshir", "2.1M m²"],
+  ["parwan", "Parwan", "4.5M m²"],
+  ["samangan", "Samangan", "6.3M m²"],
+  ["sar-e-pol", "Sar-e Pol", "7.9M m²"],
+  ["takhar", "Takhar", "9.4M m²"],
+  ["uruzgan", "Uruzgan", "8.1M m²"],
+  ["wardak", "Maidan Wardak", "6.7M m²"],
+  ["zabul", "Zabul", "8.8M m²"],
+];
 
+const provinces = provinceRows.map(([id, name, areasCleared]) => {
+  const dafaWork = id !== "daykundi" && id !== "ghor";
+  return {
+    id,
+    name,
+    areasCleared,
+    dafaWork,
+    currentProject: "—",
+    currentDonor: "—",
+    projectFocus: dafaWork ? "Mine Action" : "—",
+    projectStatus: dafaWork ? "Active" : "No Current Coverage",
+  };
+});
+
+const normalizeProvinceName = (name = "") =>
+  name
+    .toString()
+    .toLowerCase()
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’'`]/g, "")
+    .replace(/province/g, "")
+    .replace(/wilayat/g, "")
+    .replace(/ ولایت/g, "")
+    .replace(/[-_]/g, " ")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const compactProvinceName = (name = "") =>
+  normalizeProvinceName(name).replace(/\s+/g, "");
+
+const provinceAliases = {
+  badakshan: "badakhshan",
+  badahkshan: "badakhshan",
+  badgis: "badghis",
+  baglan: "baghlan",
+  bamian: "bamyan",
+  bamiyan: "bamyan",
+  daikundi: "daykundi",
+  daikondi: "daykundi",
+  daykandi: "daykundi",
+  fariab: "faryab",
+  ghazna: "ghazni",
+  gour: "ghor",
+  ghur: "ghor",
+  hilmand: "helmand",
+  helmnd: "helmand",
+  hirat: "herat",
+  jowzjan: "jowzjan",
+  jawzjan: "jowzjan",
+  jozjan: "jowzjan",
+  kandhar: "kandahar",
+  qandahar: "kandahar",
+  konar: "kunar",
+  qunduz: "kunduz",
+  lagman: "laghman",
+  loghar: "logar",
+  nangrahar: "nangarhar",
+  nimruz: "nimroz",
+  nooristan: "nuristan",
+  paktya: "paktia",
+  paktiya: "paktia",
+  paktyah: "paktia",
+  paktyka: "paktika",
+  paktiqa: "paktika",
+  panjsher: "panjshir",
+  panjsheer: "panjshir",
+  parvan: "parwan",
+  sarepol: "sar-e-pol",
+  sarepul: "sar-e-pol",
+  sarpol: "sar-e-pol",
+  sarpul: "sar-e-pol",
+  takhar: "takhar",
+  oruzgan: "uruzgan",
+  urzgan: "uruzgan",
+  maidanwardak: "wardak",
+  maidan: "wardak",
+};
+
+const getProvinceById = (id) =>
+  provinces.find((province) => province.id === id) || null;
+
+const getProvinceFromGeoJSON = (name = "") => {
+  const normalized = normalizeProvinceName(name);
+  const compact = compactProvinceName(name);
+
+  if (compact.includes("herat") || compact.includes("hirat"))
+    return getProvinceById("herat");
+  if (
+    ["sarepol", "sarepul", "sarpol", "sarpul", "saripol", "saripul"].some(
+      (part) => compact.includes(part),
+    )
+  )
+    return getProvinceById("sar-e-pol");
+  if (compact.includes("wardak")) return getProvinceById("wardak");
+
+  const alias = provinceAliases[normalized] || provinceAliases[compact];
+  if (alias) return getProvinceById(alias);
+
+  return (
+    provinces.find(
+      (province) =>
+        normalizeProvinceName(province.id) === normalized ||
+        normalizeProvinceName(province.name) === normalized,
+    ) || null
+  );
+};
+
+const coveredProvinces = provinces.filter(
+  (province) => province.dafaWork,
+).length;
 export default function WhereWeWork() {
   const shouldReduceMotion = useReducedMotion();
 
