@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+
 import {
   BrowserRouter,
   Link,
@@ -7,64 +8,101 @@ import {
   useLocation,
 } from "react-router-dom";
 
-// Global
+// ============================================
+// GLOBAL COMPONENTS
+// ============================================
+
 import Navbar from "./Components/Navbar";
 import Footer from "./Components/Footer";
-import Preloader from "./Components/Preloader";
+import PreloaderGate from "./Components/Preloader";
+import WhatsAppButton from "./Components/WhatsAppButton";
 
-// Home
+// ============================================
+// HOME
+// ============================================
+
 import Mainpage from "./Components/Home Page/Mainpage";
 
-// About
+// ============================================
+// ABOUT
+// ============================================
+
 import AboutPage from "./Components/About Page/AboutDAFA";
 import OrganizationChart from "./Components/Organization Chart Page/OrganizationChart";
 
-// What We Do
+// ============================================
+// WHAT WE DO
+// ============================================
+
 import WhatWeDo from "./Components/What We Do page/WhatWeDo";
 import ActivityDetails from "./Components/What We Do page/ActivityDetails";
 
-// Humanitarian Support
+// ============================================
+// HUMANITARIAN SUPPORT
+// ============================================
+
 import BeyondDemining from "./Components/What We Do page/BeyondDemining";
 import BeyondDeminingDetails from "./Components/What We Do page/BeyondDeminingDetails";
 
-// Members
+// ============================================
+// MEMBERS
+// ============================================
+
 import Members from "./Components/Members Page/Members";
 import MemberProfile from "./Components/Members Page/MemberProfile";
 
-// Projects
+// ============================================
+// PROJECTS
+// ============================================
+
 import Projects from "./Components/Projects Page/Projects";
 import ProjectDetails from "./Components/Projects Page/ProjectDetails";
 
-// Achievements
+// ============================================
+// ACHIEVEMENTS
+// ============================================
+
 import Achievements from "./Components/Achievements Page/Achievements";
 
-// Resources
+// ============================================
+// RESOURCES
+// ============================================
+
 import Stories from "./Components/Resources/Stories/Stories";
 import StoriesDetails from "./Components/Resources/Stories/StoriesDetails";
+
 import NewsUpdate from "./Components/Resources/News-Update Page/NewsUpdate";
 import NewsUpdateDetails from "./Components/Resources/News-Update Page/NewsUpdateDetails";
+
 import Certificates from "./Components/Resources/Certificate/Certificates";
 
-// Contact
+// ============================================
+// CONTACT
+// ============================================
+
 import Contact from "./Components/Contact";
 
-/* =====================================================
-   SCROLL TO TOP ON ROUTE CHANGE
-===================================================== */
+// ============================================
+// SCROLL TO TOP ON ROUTE CHANGE
+// ============================================
 
 function ScrollToTop() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "instant",
+    });
   }, [pathname]);
 
   return null;
 }
 
-/* =====================================================
-   404 PAGE
-===================================================== */
+// ============================================
+// 404 PAGE
+// ============================================
 
 function NotFound() {
   return (
@@ -89,21 +127,20 @@ function NotFound() {
   );
 }
 
-/* =====================================================
-   APP
-===================================================== */
+// ============================================
+// MAIN APP CONTENT
+// ============================================
 
-export default function App() {
+function AppContent() {
   return (
-    <BrowserRouter>
-      {/* Must live inside the router: it reads the current route
-          and shows for 10 seconds on every navigation */}
-      <Preloader />
+    <PreloaderGate>
+      {/* SCROLL MANAGEMENT */}
       <ScrollToTop />
 
-      {/* Global Navbar */}
+      {/* GLOBAL NAVBAR */}
       <Navbar />
 
+      {/* WEBSITE ROUTES */}
       <Routes>
         {/* HOME */}
         <Route path="/" element={<Mainpage />} />
@@ -137,11 +174,13 @@ export default function App() {
         {/* RESOURCES */}
         <Route path="/resources/stories" element={<Stories />} />
         <Route path="/resources/stories/:slug" element={<StoriesDetails />} />
+
         <Route path="/resources/news-updates" element={<NewsUpdate />} />
         <Route
           path="/resources/news-updates/:slug"
           element={<NewsUpdateDetails />}
         />
+
         <Route path="/resources/certificates" element={<Certificates />} />
 
         {/* CONTACT */}
@@ -151,8 +190,23 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
 
-      {/* Global Footer */}
+      {/* GLOBAL FOOTER */}
       <Footer />
+
+      {/* GLOBAL WHATSAPP BUTTON */}
+      <WhatsAppButton />
+    </PreloaderGate>
+  );
+}
+
+// ============================================
+// ROOT APP
+// ============================================
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
     </BrowserRouter>
   );
 }

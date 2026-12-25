@@ -1,312 +1,692 @@
-import { useEffect, useLayoutEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+
 import {
   AnimatePresence,
-  animate,
   motion,
+  useAnimate,
   useReducedMotion,
 } from "framer-motion";
 
-import Logo from "../assets/DAFA-New-Logo.jpg";
+import { useLocation } from "react-router-dom";
+import LOGO from "../assets/DAFA-New-Logo.jpg";
 
-/* =====================================================
-   SETTINGS
-===================================================== */
+// ============================================
+// CONFIGURATION
+// ============================================
 
-const DURATION_MS = 5000; // preloader stays for exactly 5 seconds
-const CURTAIN_S = 1.1; // curtain slide-up duration (seconds)
-const CURTAIN_EASE = [0.76, 0, 0.24, 1]; // smooth in-out
+const API = import.meta.env.VITE_API_URL;
 
-const BG = "#0F3D32";
+const HEALTH_URL = API ? `${API.replace(/\/$/, "")}/api/health` : "/index.html";
 
-// Sequence timeline (seconds from mount) - everything fits inside 5 s
-const T_LOGO = 0.1;
-const T_TYPING = 0.5;
-const T_AGENCY = 1.2;
-const T_COUNTER = 1.6; // counter block appears
-const T_COUNT_START = 1.8; // number starts counting
-const COUNT_DURATION = 1.9; // count-up length (ends at 3.7 s)
+const TIMEOUT_MS = 6000;
+const RETRY_MS = 3000;
+const CHECK_INTERVAL = 10000;
+const SLOW_CONNECTION_MS = 1800;
 
-/* =====================================================
-   TYPING TEXT (letter by letter + blinking cursor)
-===================================================== */
+const EASE = [0.22, 1, 0.36, 1];
 
-function TypedText({ text, delayMs, speedMs = 120, instant }) {
-  const [count, setCount] = useState(instant ? text.length : 0);
+// ============================================
+// BROWSER LOAD CHECK
+// ============================================
+
+function usePageLoaded() {
+  const [loaded, setLoaded] = useState(
+    () => document.readyState === "complete",
+  );
 
   useEffect(() => {
-    if (instant) return;
+    const handleLoad = () => setLoaded(true);
 
-    let interval;
-    const start = setTimeout(() => {
-      interval = setInterval(() => {
-        setCount((c) => {
-          if (c + 1 >= text.length) clearInterval(interval);
-          return Math.min(c + 1, text.length);
-        });
-      }, speedMs);
-    }, delayMs);
+    if (document.readyState === "complete") {
+      setLoaded(true);
+    } else {
+      window.addEventListener("load", handleLoad, { once: true });
+    }
 
     return () => {
-      clearTimeout(start);
-      clearInterval(interval);
+      window.removeEventListener("load", handleLoad);
     };
-  }, [text, delayMs, speedMs, instant]);
+  }, []);
 
-  return (
-    <h1
-      aria-label={text}
-      className="flex items-center text-4xl font-bold tracking-[0.18em] text-white sm:text-5xl md:text-6xl"
-    >
-      <span aria-hidden="true">{text.slice(0, count)}</span>
-      <motion.span
-        aria-hidden="true"
-        className="ml-1 inline-block h-[0.9em] w-[3px] rounded-sm bg-[#4ADE80] sm:w-1"
-        animate={instant ? { opacity: 1 } : { opacity: [1, 0, 1] }}
-        transition={{ duration: 0.9, repeat: Infinity, ease: "linear" }}
-      />
-    </h1>
-  );
+  return loaded;
 }
 
-/* =====================================================
-   YEARS COUNTER (0 -> 36 with a soft finish pulse)
-===================================================== */
+// ============================================
+// GLOBAL SERVER CONNECTION MONITOR
+// ============================================
 
-function YearsCounter({ target, label, instant }) {
-  const [value, setValue] = useState(instant ? target : 0);
-  const [done, setDone] = useState(instant);
+function useServerConnection() {
+  const [status, setStatus] = useState(() =>
+    navigator.onLine ? "checking" : "offline",
+  );
 
   useEffect(() => {
-    if (instant) return;
+    let active = true;
+    let retryTimer;
+    let slowTimer;
+    let timeoutTimer;
+    let controller = null;
 
-    const controls = animate(0, target, {
-      delay: T_COUNT_START,
-      duration: COUNT_DURATION,
-      ease: [0.16, 1, 0.3, 1], // easeOutExpo: fast start, gentle landing
-      onUpdate: (v) => setValue(Math.round(v)),
-      onComplete: () => setDone(true),
-    });
+    const clearTimers = () => {
+      clearTimeout(retryTimer);
+      clearTimeout(slowTimer);
+      clearTimeout(timeoutTimer);
+    };
 
-    return () => controls.stop();
-  }, [target, instant]);
+    const scheduleCheck = (delay) => {
+      clearTimeout(retryTimer);
 
-  const fade = instant
-    ? { initial: false }
-    : {
-        initial: { opacity: 0, y: 14 },
-        animate: { opacity: 1, y: 0 },
-        transition: { duration: 0.7, delay: T_COUNTER, ease: "easeOut" },
-      };
+      if (active) {
+        retryTimer = setTimeout(checkConnection, delay);
+      }
+    };
+
+    const checkConnection = async () => {
+      clearTimers();
+      controller?.abort();
+
+      if (!active) return;
+
+      if (!navigator.onLine) {
+        setStatus("offline");
+        scheduleCheck(RETRY_MS);
+        return;
+      }
+
+      setStatus("checking");
+
+      const requestController = new AbortController();
+      controller = requestController;
+
+      slowTimer = setTimeout(() => {
+        if (active && controller === requestController) {
+          setStatus("slow");
+        }
+      }, SLOW_CONNECTION_MS);
+
+      timeoutTimer = setTimeout(() => {
+        requestController.abort();
+      }, TIMEOUT_MS);
+
+      try {
+        const response = await fetch(`${HEALTH_URL}?t=${Date.now()}`, {
+          method: "GET",
+          cache: "no-store",
+          signal: requestController.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error(`Server response: ${response.status}`);
+        }
+
+        if (active && controller === requestController) {
+          setStatus("connected");
+          scheduleCheck(CHECK_INTERVAL);
+        }
+      } catch {
+        if (active && controller === requestController) {
+          setStatus(navigator.onLine ? "slow" : "offline");
+          scheduleCheck(RETRY_MS);
+        }
+      } finally {
+        clearTimeout(slowTimer);
+        clearTimeout(timeoutTimer);
+      }
+    };
+
+    const handleOnline = () => {
+      clearTimers();
+      checkConnection();
+    };
+
+    const handleOffline = () => {
+      controller?.abort();
+      clearTimers();
+
+      setStatus("offline");
+      scheduleCheck(RETRY_MS);
+    };
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    checkConnection();
+
+    return () => {
+      active = false;
+
+      clearTimers();
+      controller?.abort();
+
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
+
+  return {
+    status,
+    ready: status === "connected",
+  };
+}
+
+// ============================================
+// PRELOADER CONNECTION MESSAGE
+// ============================================
+
+function ConnectionMessage({ status }) {
+  if (status !== "slow" && status !== "offline") {
+    return null;
+  }
+
+  const offline = status === "offline";
 
   return (
-    <motion.div {...fade} className="mt-7 flex flex-col items-center sm:mt-9">
-      {/* Screen readers get the final sentence; the animation is decorative */}
-      <span className="sr-only">
-        {target} {label}
+    <motion.div
+      key={status}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.4 }}
+      role="status"
+      aria-live="polite"
+      className="mt-9 flex flex-col items-center text-center"
+    >
+      <span className="relative mb-3 flex h-2.5 w-2.5">
+        {!offline && (
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-50" />
+        )}
+
+        <span
+          className={`relative h-2.5 w-2.5 rounded-full ${
+            offline ? "bg-red-400" : "bg-amber-400"
+          }`}
+        />
       </span>
 
-      <div
-        aria-hidden="true"
-        className="relative flex items-center justify-center"
-      >
-        {/* Soft glow behind the number, pulses once when the count lands */}
-        <motion.span
-          className="absolute h-24 w-24 rounded-full bg-[#4ADE80]/20 blur-2xl sm:h-28 sm:w-28"
-          animate={
-            done && !instant
-              ? { scale: [1, 1.5, 1.15], opacity: [0.5, 1, 0.6] }
-              : { scale: 1, opacity: 0.4 }
-          }
-          transition={{ duration: 0.9, ease: "easeOut" }}
-        />
+      <h3 className="text-sm font-semibold tracking-wide text-white">
+        {offline ? "Connection Lost" : "Connection Is Taking Longer"}
+      </h3>
 
-        <motion.div
-          className="relative flex items-baseline bg-gradient-to-b from-white to-[#86EFAC] bg-clip-text font-extrabold leading-none tabular-nums text-transparent"
-          animate={done && !instant ? { scale: [1, 1.1, 1] } : { scale: 1 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-        >
-          <span className="inline-block min-w-[2ch] text-center text-6xl sm:text-7xl">
-            {value}
-          </span>
-          <span className="ml-1 text-3xl text-[#4ADE80] sm:text-4xl">+</span>
-        </motion.div>
-      </div>
+      <p className="mt-2 max-w-xs text-xs leading-6 text-white/60 sm:text-sm">
+        {offline
+          ? "Please check your internet connection. DAFA will automatically reconnect when your connection returns."
+          : "We're having trouble reaching the website server. Please wait while we try again."}
+      </p>
 
-      {/* Label flanked by growing lines */}
-      <div aria-hidden="true" className="mt-4 flex items-center gap-3">
-        <motion.span
-          className="h-px w-8 origin-right bg-gradient-to-l from-white/50 to-transparent sm:w-12"
-          initial={instant ? false : { scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{
-            duration: 0.8,
-            delay: T_COUNTER + 0.2,
-            ease: "easeOut",
-          }}
-        />
-        <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-white/80 sm:text-xs">
-          {label}
-        </span>
-        <motion.span
-          className="h-px w-8 origin-left bg-gradient-to-r from-white/50 to-transparent sm:w-12"
-          initial={instant ? false : { scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{
-            duration: 0.8,
-            delay: T_COUNTER + 0.2,
-            ease: "easeOut",
-          }}
-        />
-      </div>
+      <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#4ADE80]">
+        {offline ? "Waiting for network" : "Reconnecting automatically"}
+      </p>
     </motion.div>
   );
 }
 
-/* =====================================================
-   COMPONENT
-   Place once, inside <BrowserRouter>, above <Routes>.
-===================================================== */
+// ============================================
+// GLOBAL CONNECTION NOTIFICATION
+// BOTTOM-RIGHT CORNER CARD
+// ============================================
 
-export default function Preloader({
-  name = "DAFA",
-  agency = "Demining Agency of Afghanistan",
-  years = 36,
-  yearsLabel = "Years of Experience in Demining",
-  logo = Logo,
-  duration = DURATION_MS,
-}) {
-  const { pathname } = useLocation();
-  const reduceMotion = useReducedMotion();
-
-  const [visible, setVisible] = useState(true); // true on first paint: no flash
-  const [run, setRun] = useState(1); // new key = animations restart
-
-  /* Runs on first load AND every route change (links, back, forward).
-     useLayoutEffect covers the page before the browser paints it, so the
-     new page never flashes. The cleanup clears the previous timer, so two
-     timers can never run at once. */
-  useLayoutEffect(() => {
-    setVisible(true);
-    setRun((r) => r + 1);
-
-    const timer = setTimeout(() => setVisible(false), duration);
-    return () => clearTimeout(timer);
-  }, [pathname, duration]);
-
-  /* Lock page scroll while the preloader is visible */
-  useEffect(() => {
-    if (!visible) return;
-
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [visible]);
-
-  const fade = (delay) =>
-    reduceMotion
-      ? { initial: false }
-      : {
-          initial: { opacity: 0, y: 14 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.7, delay, ease: "easeOut" },
-        };
+function GlobalConnectionMessage({ status }) {
+  const offline = status === "offline";
+  const visible = status === "slow" || offline;
 
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
-          key={run}
-          role="status"
-          aria-live="polite"
-          aria-busy="true"
-          initial={{ y: 0 }}
-          animate={{ y: 0 }}
-          exit={{
-            y: "-100%",
-            transition: {
-              duration: reduceMotion ? 0.01 : CURTAIN_S,
-              ease: CURTAIN_EASE,
-            },
+          key={status}
+          initial={{ opacity: 0, y: 25, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 15, scale: 0.95 }}
+          transition={{
+            duration: 0.3,
+            ease: "easeOut",
           }}
-          style={{ backgroundColor: BG }}
-          className="fixed inset-0 z-[9999] font-[Poppins] will-change-transform"
+          role="alert"
+          aria-live="assertive"
+          className="fixed bottom-6 right-6 z-[10000] w-[320px] max-w-[calc(100vw-32px)] rounded-xl border border-white/10 bg-[#0B3028] p-4 text-white shadow-2xl backdrop-blur-md"
         >
-          <span className="sr-only">Loading {name} website…</span>
+          <div className="flex items-start gap-3">
+            {/* STATUS INDICATOR */}
 
-          {/* Curved bottom edge: travels with the curtain for a premium reveal */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 100 10"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute left-0 top-full h-[6vh] w-full"
-            style={{ marginTop: "-1px" }}
-          >
-            <path d="M0 0 H100 V0 Q50 10 0 0 Z" fill={BG} />
-          </svg>
+            <span className="relative mt-1 flex h-2.5 w-2.5 shrink-0">
+              {!offline && (
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-60" />
+              )}
 
-          {/* Soft green accents */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden"
-          >
-            <motion.span
-              className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#16A34A]/15 blur-3xl sm:h-96 sm:w-96"
-              animate={
-                reduceMotion ? undefined : { x: [0, 40, 0], y: [0, 30, 0] }
-              }
-              transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <motion.span
-              className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-[#4ADE80]/10 blur-3xl sm:h-96 sm:w-96"
-              animate={
-                reduceMotion ? undefined : { x: [0, -40, 0], y: [0, -30, 0] }
-              }
-              transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
-            />
-          </div>
-
-          {/* Content, centered both ways */}
-          <div className="relative flex h-full w-full flex-col items-center justify-center px-6 text-center">
-            {/* 1. Logo */}
-            <motion.div {...fade(T_LOGO)}>
-              <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-white p-1 shadow-2xl shadow-black/30 sm:h-28 sm:w-28 md:h-32 md:w-32">
-                <img
-                  src={logo}
-                  alt=""
-                  className="h-full w-full rounded-xl object-cover"
-                />
-              </div>
-            </motion.div>
-
-            {/* 2. DAFA typing */}
-            <div className="mt-7 flex h-12 items-center sm:mt-9 sm:h-16">
-              <TypedText
-                text={name}
-                delayMs={T_TYPING * 1000}
-                instant={reduceMotion}
+              <span
+                className={`relative h-2.5 w-2.5 rounded-full ${
+                  offline ? "bg-red-400" : "bg-amber-400"
+                }`}
               />
+            </span>
+
+            {/* MESSAGE */}
+
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-white">
+                {offline ? "Connection Lost" : "Website Server Unavailable"}
+              </p>
+
+              <p className="mt-1 text-xs leading-5 text-white/65">
+                {offline
+                  ? "Check your internet connection. Reconnecting automatically..."
+                  : "The server is not responding. We are trying again..."}
+              </p>
+
+              <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-[#4ADE80]">
+                Reconnecting automatically
+              </p>
             </div>
-
-            {/* 3. Agency name */}
-            <motion.p
-              {...fade(T_AGENCY)}
-              className="mt-2 max-w-md text-sm font-medium tracking-wide text-white sm:text-base md:text-lg"
-            >
-              {agency}
-            </motion.p>
-
-            {/* 4. 36 counter + label */}
-            <YearsCounter
-              target={years}
-              label={yearsLabel}
-              instant={reduceMotion}
-            />
           </div>
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+// ============================================
+// MAIN PRELOADER
+// ============================================
+
+function Preloader({ isFirst, onDone, connectionStatus, serverReady }) {
+  const [scope, animate] = useAnimate();
+
+  const countRef = useRef(null);
+  const frameRef = useRef(null);
+
+  const reduce = Boolean(useReducedMotion());
+
+  const [animated, setAnimated] = useState(false);
+
+  const pageLoaded = usePageLoaded();
+
+  // ==========================================
+  // ANIMATION SEQUENCE
+  // ==========================================
+
+  useEffect(() => {
+    let cancelled = false;
+    const running = [];
+
+    const play = (target, keyframes, duration, delay = 0) => {
+      const controls = animate(target, keyframes, {
+        duration: reduce ? 0 : duration,
+        delay: reduce ? 0 : delay,
+        ease: EASE,
+      });
+
+      running.push(controls);
+
+      return controls;
+    };
+
+    const animateCounter = () => {
+      return new Promise((resolve) => {
+        if (reduce) {
+          if (countRef.current) {
+            countRef.current.textContent = "36";
+          }
+
+          resolve();
+          return;
+        }
+
+        const duration = 1000;
+        let startTime = null;
+
+        const update = (timestamp) => {
+          if (cancelled) {
+            resolve();
+            return;
+          }
+
+          if (!startTime) startTime = timestamp;
+
+          const progress = Math.min((timestamp - startTime) / duration, 1);
+
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const value = Math.round(eased * 36);
+
+          if (countRef.current) {
+            countRef.current.textContent = String(value);
+          }
+
+          if (progress < 1) {
+            frameRef.current = requestAnimationFrame(update);
+          } else {
+            resolve();
+          }
+        };
+
+        frameRef.current = requestAnimationFrame(update);
+      });
+    };
+
+    const startAnimation = async () => {
+      await Promise.all([
+        play(
+          "[data-a=logo]",
+          {
+            opacity: [isFirst ? 1 : 0, 1],
+            scale: reduce ? 1 : [0.92, 1],
+          },
+          0.7,
+        ),
+
+        play(
+          "[data-a=name]",
+          {
+            opacity: [0, 1],
+            y: reduce ? 0 : ["100%", "0%"],
+          },
+          0.5,
+          0.15,
+        ),
+
+        play(
+          "[data-a=full]",
+          {
+            opacity: [0, 1],
+            y: [8, 0],
+          },
+          0.4,
+          0.3,
+        ),
+
+        play(
+          "[data-a=line]",
+          {
+            opacity: [0, 1],
+            scaleX: reduce ? 1 : [0, 1],
+          },
+          0.5,
+          0.35,
+        ),
+
+        play(
+          "[data-a=years]",
+          {
+            opacity: [0, 1],
+            y: [8, 0],
+          },
+          0.3,
+          0.45,
+        ),
+
+        play(
+          "[data-a=tagline]",
+          {
+            opacity: [0, 1],
+            y: [8, 0],
+          },
+          0.5,
+          0.9,
+        ),
+
+        animateCounter(),
+      ]);
+
+      if (cancelled) return;
+
+      if (countRef.current) {
+        countRef.current.textContent = "36";
+      }
+
+      setAnimated(true);
+    };
+
+    startAnimation();
+
+    return () => {
+      cancelled = true;
+
+      if (frameRef.current) {
+        cancelAnimationFrame(frameRef.current);
+      }
+
+      running.forEach((animation) => animation.stop());
+    };
+  }, [animate, isFirst, reduce]);
+
+  // ==========================================
+  // LOADING CONDITIONS
+  // ==========================================
+
+  useEffect(() => {
+    if (animated && pageLoaded && serverReady) {
+      onDone();
+    }
+  }, [animated, pageLoaded, serverReady, onDone]);
+
+  const hidden = { opacity: 0 };
+
+  // ==========================================
+  // PRELOADER UI
+  // ==========================================
+
+  return (
+    <motion.div
+      ref={scope}
+      role="status"
+      aria-label="Loading the DAFA website"
+      initial={false}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{
+        duration: reduce ? 0 : 0.5,
+        ease: "easeInOut",
+      }}
+      className="fixed inset-0 z-[9999] flex flex-col items-center overflow-hidden bg-[#0B3028] text-center text-white"
+      style={{
+        backgroundImage:
+          "radial-gradient(circle at 50% 36%, rgba(74,222,128,.16), transparent 55%), linear-gradient(180deg, transparent 55%, rgba(0,0,0,.28))",
+      }}
+    >
+      {/* BACKGROUND DECORATION */}
+
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        {[320, 500, 700].map((size) => (
+          <span
+            key={size}
+            className="absolute left-1/2 top-[36%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#4ADE80]/[0.07]"
+            style={{
+              width: size,
+              height: size,
+            }}
+          />
+        ))}
+      </div>
+
+      {/* MAIN CONTENT */}
+
+      <div className="relative flex flex-1 flex-col items-center justify-center px-6 pb-16">
+        {/* LOGO */}
+
+        <div
+          data-a="logo"
+          style={{
+            opacity: isFirst ? 1 : 0,
+            width: "min(128px, 22vh)",
+            height: "min(128px, 22vh)",
+          }}
+        >
+          <motion.img
+            src={LOGO}
+            alt="DAFA logo"
+            animate={reduce ? undefined : { y: [0, -6, 0] }}
+            transition={{
+              duration: 3.6,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="h-full w-full rounded-full bg-white object-contain p-2 shadow-[0_0_50px_rgba(74,222,128,.22)]"
+          />
+        </div>
+
+        {/* AGENCY NAME */}
+
+        <div className="mt-6 overflow-hidden">
+          <h1
+            data-a="name"
+            style={hidden}
+            className="pl-[0.2em] text-4xl font-bold tracking-[0.2em] sm:text-6xl"
+          >
+            DAFA
+          </h1>
+        </div>
+
+        {/* FULL NAME */}
+
+        <p
+          data-a="full"
+          style={hidden}
+          className="mt-2 text-sm text-[#D5F5E0] sm:text-lg"
+        >
+          Demining Agency of Afghanistan
+        </p>
+
+        {/* ACCENT LINE */}
+
+        <span
+          data-a="line"
+          style={hidden}
+          className="my-5 block h-px w-48 origin-center bg-gradient-to-r from-transparent via-[#4ADE80] to-transparent sm:w-72"
+        />
+
+        {/* EXPERIENCE COUNTER */}
+
+        <p
+          data-a="years"
+          style={hidden}
+          className="text-sm text-white/80 sm:text-base"
+        >
+          <span
+            ref={countRef}
+            className="text-3xl font-semibold tabular-nums text-[#4ADE80] sm:text-4xl"
+          >
+            0
+          </span>
+          <span className="text-2xl font-semibold text-[#4ADE80]">+</span> Years
+          of Experience
+        </p>
+
+        {/* CONNECTION MESSAGE */}
+
+        <AnimatePresence mode="wait">
+          <ConnectionMessage status={connectionStatus} />
+        </AnimatePresence>
+      </div>
+
+      {/* TAGLINE */}
+
+      <p
+        data-a="tagline"
+        style={hidden}
+        className="absolute inset-x-0 bottom-0 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-xs tracking-wide text-white/65 sm:text-sm"
+      >
+        Building a Mine-Free Afghanistan.
+      </p>
+    </motion.div>
+  );
+}
+
+// ============================================
+// PRELOADER GATE
+// GLOBAL CONNECTION MONITORING
+// ============================================
+
+export default function PreloaderGate({ children }) {
+  const { pathname } = useLocation();
+
+  const [visit, setVisit] = useState({
+    id: 0,
+    pathname,
+    done: false,
+  });
+
+  const siteRef = useRef(null);
+
+  // ==========================================
+  // GLOBAL CONNECTION CHECKER
+  // ==========================================
+
+  const { status: connectionStatus, ready: serverReady } =
+    useServerConnection();
+
+  // ==========================================
+  // RESTART PRELOADER ON ROUTE CHANGE
+  // ==========================================
+
+  if (visit.pathname !== pathname) {
+    setVisit((current) => ({
+      id: current.id + 1,
+      pathname,
+      done: false,
+    }));
+  }
+
+  const { id, done } = visit;
+
+  const finish = useCallback(() => {
+    setVisit((current) =>
+      current.id === id ? { ...current, done: true } : current,
+    );
+  }, [id]);
+
+  // ==========================================
+  // BLOCK WEBSITE DURING PRELOADER
+  // ==========================================
+
+  useLayoutEffect(() => {
+    const site = siteRef.current;
+
+    if (!site) return;
+
+    const previousOverflow = document.body.style.overflow;
+
+    site.inert = !done;
+
+    document.body.style.overflow = done ? previousOverflow : "hidden";
+
+    return () => {
+      site.inert = false;
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [done]);
+
+  // ==========================================
+  // MAIN RENDER
+  // ==========================================
+
+  return (
+    <>
+      {/* WEBSITE CONTENT */}
+
+      <div ref={siteRef}>{children}</div>
+
+      {/* PRELOADER */}
+
+      <AnimatePresence>
+        {!done && (
+          <Preloader
+            key={id}
+            isFirst={id === 0}
+            onDone={finish}
+            connectionStatus={connectionStatus}
+            serverReady={serverReady}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* GLOBAL BOTTOM-RIGHT NOTIFICATION */}
+
+      {done && <GlobalConnectionMessage status={connectionStatus} />}
+    </>
   );
 }
