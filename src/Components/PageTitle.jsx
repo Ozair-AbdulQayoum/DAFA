@@ -1,18 +1,74 @@
 import { useEffect } from "react";
 import logo from "../assets/DAFA-New-Logo.jpg";
 
-export default function PageTitle({ title }) {
+const pageTitles = {
+  en: {
+    brand: "DAFA",
+    agency: "Demining Agency for Afghanistan",
+  },
+  fa: {
+    brand: "دافا",
+    agency: "مؤسسه ماین‌پاکی برای افغانستان",
+  },
+  ps: {
+    brand: "دافا",
+    agency: "د افغانستان د ماین پاکۍ مؤسسه",
+  },
+};
+
+export default function PageTitle({ title = "DAFA" }) {
   useEffect(() => {
-    document.title = `${title} - Demining Agency for Afghanistan`;
+    const updatePageTitle = () => {
+      let language = "en";
 
-    const favicon =
-      document.querySelector("link[rel='icon']") ||
-      document.createElement("link");
+      try {
+        language =
+          document.documentElement.lang ||
+          localStorage.getItem("dafa:language") ||
+          "en";
+      } catch {
+        language = document.documentElement.lang || "en";
+      }
 
-    favicon.rel = "icon";
+      if (!["en", "fa", "ps"].includes(language)) {
+        language = "en";
+      }
+
+      const translation = pageTitles[language];
+
+      const translatedTitle = title === "DAFA" ? translation.brand : title;
+
+      document.title = `${translatedTitle} | ${translation.agency}`;
+    };
+
+    updatePageTitle();
+
+    // DAFA favicon
+    let favicon = document.querySelector("link[rel~='icon']");
+
+    if (!favicon) {
+      favicon = document.createElement("link");
+      favicon.rel = "icon";
+      document.head.appendChild(favicon);
+    }
+
+    favicon.type = "image/jpeg";
     favicon.href = logo;
 
-    document.head.appendChild(favicon);
+    // Detect language changes
+    const observer = new MutationObserver(updatePageTitle);
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang"],
+    });
+
+    window.addEventListener("storage", updatePageTitle);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("storage", updatePageTitle);
+    };
   }, [title]);
 
   return null;

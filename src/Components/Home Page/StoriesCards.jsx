@@ -4,7 +4,7 @@ import { FaArrowRight, FaCalendarAlt, FaMapMarkerAlt } from "react-icons/fa";
 import { Link } from "react-router-dom";
 
 /* =========================================================
-   STORIES DATA — INLINE
+   STORIES DATA — INLINE, NO API
 ========================================================= */
 
 const storiesCardsData = [
@@ -18,12 +18,34 @@ const storiesCardsData = [
       "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=1600&q=85",
     ],
-    category: "Community Impact",
-    title: "A Safer Future for a Rural Community",
-    description:
-      "After years of living with the threat of landmines, a community can finally use its land safely again.",
-    location: "Kabul, Afghanistan",
+    dateValue: "2026-06-01",
     date: "June 2026",
+    translations: {
+      en: {
+        category: "Community Impact",
+        title: "A Safer Future for a Rural Community",
+        description:
+          "After years of living with the threat of landmines, a community can finally use its land safely again.",
+        location: "Kabul, Afghanistan",
+        date: "June 2026",
+      },
+      fa: {
+        category: "تأثیر بر جامعه",
+        title: "آینده‌ای مصون‌تر برای یک جامعه روستایی",
+        description:
+          "پس از سال‌ها زندگی با تهدید ماین‌ها، یک جامعه اکنون می‌تواند دوباره از زمین‌های خود به‌گونه مصون استفاده کند.",
+        location: "کابل، افغانستان",
+        date: "جون ۲۰۲۶",
+      },
+      ps: {
+        category: "پر ټولنه اغېز",
+        title: "د یوې کلیوالي ټولنې لپاره خوندي راتلونکی",
+        description:
+          "د ماینونو د ګواښ تر سیوري لاندې له کلونو ژوند وروسته، یوه ټولنه اوس کولای شي له خپلو ځمکو څخه په خوندي ډول ګټه واخلي.",
+        location: "کابل، افغانستان",
+        date: "جون ۲۰۲۶",
+      },
+    },
   },
   {
     id: 2,
@@ -35,12 +57,34 @@ const storiesCardsData = [
       "https://images.unsplash.com/photo-1494386346843-e12284507169?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=1600&q=85",
     ],
-    category: "Mine Clearance",
-    title: "Clearing the Path to a Better Life",
-    description:
-      "DAFA teams worked carefully to clear dangerous areas and make everyday life safer for local families.",
-    location: "Nangarhar, Afghanistan",
+    dateValue: "2026-05-01",
     date: "May 2026",
+    translations: {
+      en: {
+        category: "Mine Clearance",
+        title: "Clearing the Path to a Better Life",
+        description:
+          "DAFA teams worked carefully to clear dangerous areas and make everyday life safer for local families.",
+        location: "Nangarhar, Afghanistan",
+        date: "May 2026",
+      },
+      fa: {
+        category: "ماین‌پاکی",
+        title: "هموارسازی راه برای زندگی بهتر",
+        description:
+          "تیم‌های دافا با دقت مناطق خطرناک را پاک‌سازی کردند تا زندگی روزمره برای خانواده‌های محلی مصون‌تر شود.",
+        location: "ننگرهار، افغانستان",
+        date: "می ۲۰۲۶",
+      },
+      ps: {
+        category: "ماین پاکي",
+        title: "د ښه ژوند لپاره د لارې پاکول",
+        description:
+          "د دافا ټیمونو په ډېر احتیاط خطرناکې سیمې پاکې کړې، ترڅو د سیمه‌ییزو کورنیو ورځنی ژوند خوندي شي.",
+        location: "ننګرهار، افغانستان",
+        date: "مې ۲۰۲۶",
+      },
+    },
   },
   {
     id: 3,
@@ -52,12 +96,34 @@ const storiesCardsData = [
       "https://images.unsplash.com/photo-1489392191049-fc10c97e64b6?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1600&q=85",
     ],
-    category: "Community",
-    title: "Returning Safe Land to Families",
-    description:
-      "Safe land means more opportunities for families, farmers, and communities to rebuild their future.",
-    location: "Kandahar, Afghanistan",
+    dateValue: "2026-04-01",
     date: "April 2026",
+    translations: {
+      en: {
+        category: "Community",
+        title: "Returning Safe Land to Families",
+        description:
+          "Safe land means more opportunities for families, farmers, and communities to rebuild their future.",
+        location: "Kandahar, Afghanistan",
+        date: "April 2026",
+      },
+      fa: {
+        category: "جامعه",
+        title: "بازگرداندن زمین‌های مصون به خانواده‌ها",
+        description:
+          "زمین مصون فرصت‌های بیشتری را برای خانواده‌ها، کشاورزان و جوامع فراهم می‌کند تا آینده خود را دوباره بسازند.",
+        location: "کندهار، افغانستان",
+        date: "اپریل ۲۰۲۶",
+      },
+      ps: {
+        category: "ټولنه",
+        title: "کورنيو ته د خوندي ځمکو بېرته سپارل",
+        description:
+          "خوندي ځمکې کورنیو، بزګرانو او ټولنو ته ډېر فرصتونه برابروي، ترڅو خپل راتلونکی بېرته جوړ کړي.",
+        location: "کندهار، افغانستان",
+        date: "اپرېل ۲۰۲۶",
+      },
+    },
   },
   {
     id: 4,
@@ -69,12 +135,34 @@ const storiesCardsData = [
       "https://images.unsplash.com/photo-1494386346843-e12284507169?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=1600&q=85",
     ],
-    category: "Human Impact",
-    title: "Living Without the Fear of Mines",
-    description:
-      "For families living near contaminated areas, mine action creates hope and a safer environment for everyone.",
-    location: "Herat, Afghanistan",
+    dateValue: "2026-03-01",
     date: "March 2026",
+    translations: {
+      en: {
+        category: "Human Impact",
+        title: "Living Without the Fear of Mines",
+        description:
+          "For families living near contaminated areas, mine action creates hope and a safer environment for everyone.",
+        location: "Herat, Afghanistan",
+        date: "March 2026",
+      },
+      fa: {
+        category: "تأثیر انسانی",
+        title: "زندگی بدون ترس از ماین‌ها",
+        description:
+          "برای خانواده‌هایی که در نزدیکی مناطق آلوده زندگی می‌کنند، فعالیت‌های ماین‌پاکی امید و محیطی مصون‌تر ایجاد می‌کند.",
+        location: "هرات، افغانستان",
+        date: "مارچ ۲۰۲۶",
+      },
+      ps: {
+        category: "بشري اغېز",
+        title: "د ماینونو له وېرې پرته ژوند",
+        description:
+          "د هغو کورنیو لپاره چې ککړو سیمو ته نږدې ژوند کوي، د ماین پاکۍ فعالیتونه هیله او خوندي چاپېریال رامنځته کوي.",
+        location: "هرات، افغانستان",
+        date: "مارچ ۲۰۲۶",
+      },
+    },
   },
   {
     id: 5,
@@ -86,14 +174,129 @@ const storiesCardsData = [
       "https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1600&q=85",
     ],
-    category: "Education",
-    title: "Teaching Communities to Stay Safe",
-    description:
-      "Mine risk education helps children and communities recognize dangerous objects and make safer decisions.",
-    location: "Bamyan, Afghanistan",
+    dateValue: "2026-02-01",
     date: "February 2026",
+    translations: {
+      en: {
+        category: "Education",
+        title: "Teaching Communities to Stay Safe",
+        description:
+          "Mine risk education helps children and communities recognize dangerous objects and make safer decisions.",
+        location: "Bamyan, Afghanistan",
+        date: "February 2026",
+      },
+      fa: {
+        category: "آموزش",
+        title: "آموزش جوامع برای حفظ مصونیت",
+        description:
+          "آموزش خطرات ماین به کودکان و جوامع کمک می‌کند تا اشیای خطرناک را شناسایی کرده و تصمیم‌های مصون‌تری بگیرند.",
+        location: "بامیان، افغانستان",
+        date: "فبروری ۲۰۲۶",
+      },
+      ps: {
+        category: "ښوونه او روزنه",
+        title: "د ټولنو د خوندیتوب لپاره پوهاوی",
+        description:
+          "د ماینونو د خطرونو په اړه پوهاوی له ماشومانو او ټولنو سره مرسته کوي، ترڅو خطرناک توکي وپېژني او خوندي پرېکړې وکړي.",
+        location: "بامیان، افغانستان",
+        date: "فبروري ۲۰۲۶",
+      },
+    },
   },
 ];
+
+/* =========================================================
+   SECTION TRANSLATIONS
+========================================================= */
+
+const translations = {
+  en: {
+    eyebrow: "Human Stories",
+    title: "Real People. Safer Communities.",
+    description:
+      "Behind every cleared area is a person, a family, and a community with the opportunity to move forward safely.",
+    latest: "Latest Story",
+    previous: "Previous story image",
+    next: "Next story image",
+    showImage: "Show story image",
+    readStory: "Read Full Story",
+    viewAll: "View All Stories",
+  },
+  fa: {
+    eyebrow: "داستان‌های انسانی",
+    title: "مردم واقعی؛ جوامع مصون‌تر",
+    description:
+      "در پشت هر منطقه پاک‌سازی‌شده، یک انسان، یک خانواده و یک جامعه قرار دارد که فرصت حرکت به سوی آینده‌ای مصون‌تر را به دست می‌آورد.",
+    latest: "تازه‌ترین داستان",
+    previous: "تصویر قبلی داستان",
+    next: "تصویر بعدی داستان",
+    showImage: "نمایش تصویر داستان",
+    readStory: "خواندن داستان کامل",
+    viewAll: "مشاهده همه داستان‌ها",
+  },
+  ps: {
+    eyebrow: "بشري کیسې",
+    title: "ریښتیني خلک؛ خوندي ټولنې",
+    description:
+      "د هرې پاکې شوې سیمې تر شا یو انسان، یوه کورنۍ او یوه ټولنه ده چې د خوندي راتلونکي پر لور د پرمختګ فرصت ترلاسه کوي.",
+    latest: "تازه کیسه",
+    previous: "د کیسې پخوانی انځور",
+    next: "د کیسې راتلونکی انځور",
+    showImage: "د کیسې انځور ښکاره کړئ",
+    readStory: "بشپړه کیسه ولولئ",
+    viewAll: "ټولې کیسې وګورئ",
+  },
+};
+
+/* =========================================================
+   LANGUAGE HOOK — NAVBAR INTEGRATION
+========================================================= */
+
+function useStoriesLanguage() {
+  const [language, setLanguage] = useState(() => {
+    try {
+      const saved = localStorage.getItem("dafa:language");
+      return translations[saved] ? saved : "en";
+    } catch {
+      return "en";
+    }
+  });
+
+  useEffect(() => {
+    const updateLanguage = () => {
+      let currentLanguage = "en";
+
+      try {
+        currentLanguage =
+          document.documentElement.lang ||
+          localStorage.getItem("dafa:language") ||
+          "en";
+      } catch {
+        currentLanguage = document.documentElement.lang || "en";
+      }
+
+      setLanguage(translations[currentLanguage] ? currentLanguage : "en");
+    };
+
+    updateLanguage();
+
+    const observer = new MutationObserver(updateLanguage);
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang", "dir"],
+    });
+
+    window.addEventListener("storage", updateLanguage);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("storage", updateLanguage);
+    };
+  }, []);
+
+  return language;
+}
 
 /* =========================================================
    STORIES SECTION — HOMEPAGE
@@ -101,13 +304,20 @@ const storiesCardsData = [
 
 export default function StoriesCards() {
   const shouldReduceMotion = useReducedMotion();
+  const language = useStoriesLanguage();
 
-  // Automatically select the newest story by date.
+  const t = translations[language] || translations.en;
+  const isRTL = language === "fa" || language === "ps";
+
+  // Automatically select the newest story.
   const latestStory = useMemo(() => {
     return [...storiesCardsData].sort(
-      (a, b) => new Date(b.date) - new Date(a.date),
+      (a, b) => new Date(b.dateValue) - new Date(a.dateValue),
     )[0];
   }, []);
+
+  const storyContent =
+    latestStory?.translations?.[language] || latestStory?.translations?.en;
 
   const gallery =
     latestStory?.gallery?.length > 0
@@ -119,7 +329,7 @@ export default function StoriesCards() {
   const [currentImage, setCurrentImage] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  // Reset slider when the story changes.
+  // Reset slider when story changes.
   useEffect(() => {
     setCurrentImage(0);
   }, [latestStory?.id]);
@@ -130,14 +340,14 @@ export default function StoriesCards() {
       return;
     }
 
-    const interval = setInterval(() => {
+    const interval = window.setInterval(() => {
       setCurrentImage((previous) => (previous + 1) % gallery.length);
     }, 5000);
 
-    return () => clearInterval(interval);
+    return () => window.clearInterval(interval);
   }, [gallery.length, shouldReduceMotion, isPaused]);
 
-  if (!latestStory) return null;
+  if (!latestStory || !storyContent) return null;
 
   const goToPrevious = () => {
     setCurrentImage(
@@ -153,23 +363,31 @@ export default function StoriesCards() {
     <section
       id="success-stories"
       aria-labelledby="success-stories-heading"
+      dir={isRTL ? "rtl" : "ltr"}
+      lang={language}
       className="bg-[#F7FBF8] px-5 py-12 sm:px-8 lg:px-10 lg:py-16 xl:px-12"
+      style={{
+        fontFamily: isRTL
+          ? "'Noto Naskh Arabic', serif"
+          : "Poppins, sans-serif",
+      }}
     >
       <div className="mx-auto max-w-7xl">
         {/* SECTION HEADER */}
-
         <motion.div
           initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: shouldReduceMotion ? 0 : 0.55 }}
+          transition={{
+            duration: shouldReduceMotion ? 0 : 0.55,
+          }}
           className="mx-auto mb-9 max-w-3xl text-center"
         >
           <div className="mb-3 flex items-center justify-center gap-3">
             <span className="h-[2px] w-8 rounded-full bg-[#F97316]" />
 
             <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#0B3D2E] sm:text-xs">
-              Human Stories
+              {t.eyebrow}
             </span>
 
             <span className="h-[2px] w-8 rounded-full bg-[#F97316]" />
@@ -177,26 +395,32 @@ export default function StoriesCards() {
 
           <h2
             id="success-stories-heading"
-            className="text-2xl font-extrabold leading-tight tracking-[-0.04em] text-[#0F172A] sm:text-3xl lg:text-[2.7rem]"
+            className="text-2xl font-extrabold leading-[1.3] tracking-[-0.035em] text-[#0F172A] sm:text-3xl lg:text-[2.7rem]"
           >
-            Real People. Safer Communities.
+            {t.title}
           </h2>
 
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-500 sm:text-base">
-            Behind every cleared area is a person, a family, and a community
-            with the opportunity to move forward safely.
+            {t.description}
           </p>
         </motion.div>
 
-        {/* LATEST STORY — ONE FEATURED CARD */}
-
+        {/* FEATURED LATEST STORY */}
         <motion.article
           initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: shouldReduceMotion ? 0 : 0.65 }}
+          transition={{
+            duration: shouldReduceMotion ? 0 : 0.65,
+          }}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
+          onFocusCapture={() => setIsPaused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              setIsPaused(false);
+            }
+          }}
           className="
             group relative h-[480px] overflow-hidden
             rounded-2xl border border-[#0B3D2E]/10
@@ -210,16 +434,19 @@ export default function StoriesCards() {
           "
         >
           {/* IMAGE SLIDER */}
-
           <div className="absolute inset-0 overflow-hidden">
             <AnimatePresence mode="wait">
               {gallery[currentImage] && (
                 <motion.img
                   key={gallery[currentImage]}
                   src={gallery[currentImage]}
-                  alt={`${latestStory.title} — ${latestStory.location}`}
+                  alt={`${storyContent.title} — ${storyContent.location}`}
                   loading="lazy"
-                  initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 1.04 }}
+                  decoding="async"
+                  initial={{
+                    opacity: 0,
+                    scale: shouldReduceMotion ? 1 : 1.04,
+                  }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{
@@ -233,7 +460,6 @@ export default function StoriesCards() {
           </div>
 
           {/* IMAGE OVERLAYS */}
-
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-t from-[#031F18] via-[#0B3D2E]/40 to-black/5 opacity-95"
@@ -245,51 +471,56 @@ export default function StoriesCards() {
           />
 
           {/* TOP LABELS */}
-
           <div className="absolute left-5 right-5 top-5 z-10 flex items-start justify-between gap-4 sm:left-8 sm:right-8 sm:top-8">
             <span className="rounded-full border border-white/20 bg-[#031F18]/50 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.16em] text-white backdrop-blur-md">
-              Latest Story
+              {t.latest}
             </span>
 
             <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.14em] text-white backdrop-blur-md">
-              {latestStory.category}
+              {storyContent.category}
             </span>
           </div>
 
           {/* PREVIOUS / NEXT */}
-
           {!shouldReduceMotion && gallery.length > 1 && (
             <>
               <button
                 type="button"
                 onClick={goToPrevious}
-                aria-label="Previous story image"
-                className="absolute left-4 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#031F18]/50 text-xl text-white backdrop-blur-md transition hover:border-[#F97316] hover:text-[#F97316] sm:left-7"
+                aria-label={t.previous}
+                className={`absolute top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#031F18]/50 text-xl text-white backdrop-blur-md transition hover:border-[#F97316] hover:text-[#F97316] ${
+                  isRTL ? "right-4 sm:right-7" : "left-4 sm:left-7"
+                }`}
               >
-                ‹
+                {isRTL ? "›" : "‹"}
               </button>
 
               <button
                 type="button"
                 onClick={goToNext}
-                aria-label="Next story image"
-                className="absolute right-4 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#031F18]/50 text-xl text-white backdrop-blur-md transition hover:border-[#F97316] hover:text-[#F97316] sm:right-7"
+                aria-label={t.next}
+                className={`absolute top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#031F18]/50 text-xl text-white backdrop-blur-md transition hover:border-[#F97316] hover:text-[#F97316] ${
+                  isRTL ? "left-4 sm:left-7" : "right-4 sm:right-7"
+                }`}
               >
-                ›
+                {isRTL ? "‹" : "›"}
               </button>
             </>
           )}
 
           {/* SLIDER INDICATORS */}
-
           {gallery.length > 1 && (
-            <div className="absolute bottom-7 right-6 z-20 flex items-center gap-2 sm:right-8">
+            <div
+              className={`absolute bottom-7 z-20 flex items-center gap-2 ${
+                isRTL ? "left-6 sm:left-8" : "right-6 sm:right-8"
+              }`}
+            >
               {gallery.map((image, index) => (
                 <button
                   key={image}
                   type="button"
                   onClick={() => setCurrentImage(index)}
-                  aria-label={`Show story image ${index + 1}`}
+                  aria-label={`${t.showImage} ${index + 1}`}
                   aria-current={currentImage === index ? "true" : undefined}
                   className="flex h-8 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]"
                 >
@@ -306,28 +537,35 @@ export default function StoriesCards() {
           )}
 
           {/* STORY CONTENT */}
-
-          <div className="absolute inset-x-0 bottom-0 z-10 p-6 sm:p-8 lg:p-10">
-            <div className="mb-4 h-[3px] w-8 rounded-full bg-[#F97316] transition-all duration-500 group-hover:w-14" />
+          <div
+            className={`absolute inset-x-0 bottom-0 z-10 p-6 sm:p-8 lg:p-10 ${
+              isRTL ? "text-right" : "text-left"
+            }`}
+          >
+            <div
+              className={`mb-4 h-[3px] w-8 rounded-full bg-[#F97316] transition-all duration-500 group-hover:w-14 ${
+                isRTL ? "mr-0 ml-auto" : ""
+              }`}
+            />
 
             <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-bold uppercase tracking-[0.13em] text-white/65">
               <span className="inline-flex items-center gap-2">
                 <FaMapMarkerAlt className="text-[#F97316]" />
-                {latestStory.location}
+                {storyContent.location}
               </span>
 
               <span className="inline-flex items-center gap-2">
                 <FaCalendarAlt className="text-[#F97316]" />
-                {latestStory.date}
+                {storyContent.date}
               </span>
             </div>
 
-            <h3 className="max-w-3xl text-2xl font-extrabold leading-tight tracking-[-0.025em] text-white sm:text-3xl lg:text-4xl">
-              {latestStory.title}
+            <h3 className="max-w-3xl text-2xl font-extrabold leading-[1.3] tracking-[-0.025em] text-white sm:text-3xl lg:text-4xl">
+              {storyContent.title}
             </h3>
 
-            <p className="mt-3 max-w-2xl line-clamp-2 text-sm leading-6 text-white/75 sm:text-base sm:leading-7">
-              {latestStory.description}
+            <p className="mt-3 max-w-2xl line-clamp-2 text-sm leading-7 text-white/75 sm:text-base">
+              {storyContent.description}
             </p>
 
             {latestStory.slug && (
@@ -335,22 +573,31 @@ export default function StoriesCards() {
                 to={`/resources/stories/${latestStory.slug}`}
                 className="group/link mt-5 inline-flex min-h-10 items-center gap-3 border-b border-white/30 pb-1 text-xs font-bold text-white transition-all duration-300 hover:gap-4 hover:border-[#F97316] hover:text-[#F97316]"
               >
-                Read Full Story
-                <FaArrowRight className="text-[10px] transition-transform duration-300 group-hover/link:translate-x-1" />
+                <span>{t.readStory}</span>
+
+                <FaArrowRight
+                  className={`text-[10px] transition-transform duration-300 group-hover/link:translate-x-1 ${
+                    isRTL ? "rotate-180 group-hover/link:-translate-x-1" : ""
+                  }`}
+                />
               </Link>
             )}
           </div>
         </motion.article>
 
         {/* VIEW ALL STORIES */}
-
         <div className="mt-8 flex justify-center sm:mt-10">
           <Link
             to="/resources/stories"
             className="group inline-flex min-h-[50px] items-center justify-center gap-3 rounded-xl bg-[#0B3D2E] px-6 text-sm font-bold text-white shadow-[0_8px_22px_rgba(11,61,46,0.12)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#0A5A42] hover:shadow-[0_12px_28px_rgba(11,61,46,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] focus-visible:ring-offset-2"
           >
-            <span>View All Stories</span>
-            <FaArrowRight className="text-xs transition-transform duration-300 group-hover:translate-x-1" />
+            <span>{t.viewAll}</span>
+
+            <FaArrowRight
+              className={`text-xs transition-transform duration-300 group-hover:translate-x-1 ${
+                isRTL ? "rotate-180 group-hover:-translate-x-1" : ""
+              }`}
+            />
           </Link>
         </div>
       </div>

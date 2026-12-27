@@ -5,39 +5,23 @@ import { FaArrowRight, FaBars, FaChevronDown, FaTimes } from "react-icons/fa";
 import DefaultLogo from "../assets/DAFA-New-Logo.jpg";
 
 /* =====================================================
-   CONFIG
+   CONFIGURATION
 ===================================================== */
 
-// Vite env var. Change to process.env.REACT_APP_API_URL if you use CRA.
-const API_URL = (import.meta.env?.VITE_API_URL || "").replace(/\/$/, "");
-
-// Must match Tailwind `xl` (1280px)
 const DESKTOP_QUERY = "(min-width: 1280px)";
 const SCROLL_THRESHOLD = 20;
-const CACHE_KEY = "dafa:navbar";
+const LANGUAGE_KEY = "dafa:language";
 
-/**
- * API contract for GET /api/navbar (backend can return it directly or inside `{ data }`):
- * {
- *   brand:    { name, description, logo },
- *   home:     { title, path },
- *   contact:  { title, path },
- *   navItems: [
- *     { _id?, title, path }                          // simple link
- *     { _id?, title, dropdown: true, items: [{ _id?, title, path }] }
- *   ]
- * }
- * `path` may be internal ("/about") or external ("https://...", "mailto:...").
- * `brand.logo` may be a full URL or a path served by the backend ("/uploads/logo.png").
- */
 const DEFAULT_NAVBAR = {
   brand: {
     name: "DAFA",
     description: "Demining Agency for Afghanistan",
     logo: "",
   },
+
   home: { title: "Home", path: "/" },
   contact: { title: "Contact Us", path: "/contact" },
+
   navItems: [
     {
       title: "About",
@@ -64,6 +48,107 @@ const DEFAULT_NAVBAR = {
 };
 
 /* =====================================================
+   LANGUAGES
+===================================================== */
+
+const LANGUAGES = [
+  { code: "en", label: "EN" },
+  { code: "fa", label: "دری" },
+  { code: "ps", label: "پښتو" },
+];
+
+/* =====================================================
+   TRANSLATIONS
+===================================================== */
+
+const translations = {
+  en: {
+    brand: "DAFA",
+    description: "Demining Agency for Afghanistan",
+    home: "Home",
+    contact: "Contact Us",
+    about: "About",
+    aboutDAFA: "About DAFA",
+    organizationChart: "Organization Chart",
+    members: "Members",
+    whatWeDo: "What We Do",
+    projects: "Projects",
+    achievements: "Achievements",
+    resources: "Resources",
+    stories: "Stories",
+    news: "News & Updates",
+    certificates: "Certificates",
+    skip: "Skip to main content",
+    openMenu: "Open navigation menu",
+    closeMenu: "Close navigation menu",
+    mainNavigation: "Main navigation",
+    mobileNavigation: "Mobile navigation",
+  },
+
+  fa: {
+    brand: "دافا",
+    description: "مؤسسه ماین‌پاکی برای افغانستان",
+    home: "صفحه اصلی",
+    contact: "تماس با ما",
+    about: "درباره ما",
+    aboutDAFA: "درباره دافا",
+    organizationChart: "تشکیلات سازمانی",
+    members: "اعضا",
+    whatWeDo: "فعالیت‌های ما",
+    projects: "پروژه‌ها",
+    achievements: "دستاوردها",
+    resources: "منابع",
+    stories: "داستان‌ها",
+    news: "اخبار و تازه‌ها",
+    certificates: "تصدیق‌نامه‌ها",
+    skip: "رفتن به محتوای اصلی",
+    openMenu: "باز کردن منو",
+    closeMenu: "بستن منو",
+    mainNavigation: "منوی اصلی",
+    mobileNavigation: "منوی موبایل",
+  },
+
+  ps: {
+    brand: "دافا",
+    description: "د افغانستان د ماین پاکۍ مؤسسه",
+    home: "کور",
+    contact: "اړیکه",
+    about: "زموږ په اړه",
+    aboutDAFA: "د دافا په اړه",
+    organizationChart: "تشکیلاتي جوړښت",
+    members: "غړي",
+    whatWeDo: "زموږ فعالیتونه",
+    projects: "پروژې",
+    achievements: "لاسته راوړنې",
+    resources: "سرچینې",
+    stories: "کیسې",
+    news: "خبرونه او تازه معلومات",
+    certificates: "سندونه",
+    skip: "اصلي منځپانګې ته لاړ شئ",
+    openMenu: "د نیویګېشن مینو خلاص کړئ",
+    closeMenu: "د نیویګېشن مینو بند کړئ",
+    mainNavigation: "اصلي نیویګېشن",
+    mobileNavigation: "د موبایل نیویګېشن",
+  },
+};
+
+const NAV_TRANSLATION_KEYS = {
+  Home: "home",
+  About: "about",
+  "About DAFA": "aboutDAFA",
+  "Organization Chart": "organizationChart",
+  Members: "members",
+  "What We Do": "whatWeDo",
+  Projects: "projects",
+  Achievements: "achievements",
+  Resources: "resources",
+  Stories: "stories",
+  "News & Updates": "news",
+  Certificates: "certificates",
+  "Contact Us": "contact",
+};
+
+/* =====================================================
    HELPERS
 ===================================================== */
 
@@ -74,12 +159,6 @@ const slugify = (text) =>
 
 const isExternal = (to) => /^(https?:|mailto:|tel:)/i.test(to || "");
 
-const resolveAssetUrl = (src) => {
-  if (!src) return "";
-  if (/^(https?:|data:|blob:)/i.test(src)) return src;
-  return `${API_URL}${src.startsWith("/") ? "" : "/"}${src}`;
-};
-
 const pathMatches = (pathname, path) =>
   path === "/"
     ? pathname === "/"
@@ -87,75 +166,29 @@ const pathMatches = (pathname, path) =>
 
 const isGroupActive = (item, pathname) =>
   Boolean(
-    item.dropdown && item.items?.some((s) => pathMatches(pathname, s.path)),
+    item.dropdown && item.items?.some((sub) => pathMatches(pathname, sub.path)),
   );
 
 const itemKey = (item) => item._id ?? item.id ?? item.path ?? item.title;
 
-function normalizeNavbar(payload) {
-  const navItems = Array.isArray(payload?.navItems)
-    ? payload.navItems.filter((item) => item?.title)
-    : [];
-
-  return {
-    brand: { ...DEFAULT_NAVBAR.brand, ...payload?.brand },
-    home: { ...DEFAULT_NAVBAR.home, ...payload?.home },
-    contact: { ...DEFAULT_NAVBAR.contact, ...payload?.contact },
-    navItems: navItems.length ? navItems : DEFAULT_NAVBAR.navItems,
-  };
-}
-
-const readCache = () => {
+const getSavedLanguage = () => {
   try {
-    const raw = sessionStorage.getItem(CACHE_KEY);
-    return raw ? normalizeNavbar(JSON.parse(raw)) : null;
+    const saved = localStorage.getItem(LANGUAGE_KEY);
+
+    return LANGUAGES.some((language) => language.code === saved) ? saved : "en";
   } catch {
-    return null;
+    return "en";
   }
 };
 
-const writeCache = (data) => {
-  try {
-    sessionStorage.setItem(CACHE_KEY, JSON.stringify(data));
-  } catch {
-    /* storage unavailable – ignore */
-  }
+const translate = (title, language) => {
+  const key = NAV_TRANSLATION_KEYS[title];
+  return key ? translations[language][key] : title;
 };
 
 /* =====================================================
-   HOOKS
+   CUSTOM HOOKS
 ===================================================== */
-
-/** Cached data renders instantly (no flicker); fresh data replaces it when it arrives. */
-function useNavbarData() {
-  const [data, setData] = useState(() => readCache() ?? DEFAULT_NAVBAR);
-
-  useEffect(() => {
-    if (!API_URL) return;
-
-    const controller = new AbortController();
-
-    (async () => {
-      try {
-        const res = await fetch(`${API_URL}/api/navbar`, {
-          signal: controller.signal,
-        });
-        if (!res.ok) throw new Error(`Navbar request failed: ${res.status}`);
-
-        const json = await res.json();
-        const next = normalizeNavbar(json?.data ?? json);
-        setData(next);
-        writeCache(next);
-      } catch (err) {
-        if (err.name !== "AbortError") console.error(err);
-      }
-    })();
-
-    return () => controller.abort();
-  }, []);
-
-  return data;
-}
 
 function useMediaQuery(query) {
   const [matches, setMatches] = useState(
@@ -163,11 +196,13 @@ function useMediaQuery(query) {
   );
 
   useEffect(() => {
-    const mql = window.matchMedia(query);
-    const onChange = (e) => setMatches(e.matches);
-    setMatches(mql.matches);
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
+    const media = window.matchMedia(query);
+    const onChange = (event) => setMatches(event.matches);
+
+    setMatches(media.matches);
+    media.addEventListener("change", onChange);
+
+    return () => media.removeEventListener("change", onChange);
   }, [query]);
 
   return matches;
@@ -178,8 +213,13 @@ function useScrolled(threshold) {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > threshold);
+
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
+
+    window.addEventListener("scroll", onScroll, {
+      passive: true,
+    });
+
     return () => window.removeEventListener("scroll", onScroll);
   }, [threshold]);
 
@@ -189,8 +229,10 @@ function useScrolled(threshold) {
 function useBodyScrollLock(locked) {
   useEffect(() => {
     if (!locked) return;
+
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
     return () => {
       document.body.style.overflow = previous;
     };
@@ -198,7 +240,7 @@ function useBodyScrollLock(locked) {
 }
 
 /* =====================================================
-   STYLE TOKENS
+   STYLES
 ===================================================== */
 
 const focusRing =
@@ -207,32 +249,73 @@ const focusRing =
 const desktopItemBase =
   "group relative flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-[13px] font-medium tracking-[0.01em] transition-colors duration-200 motion-reduce:transition-none";
 
-const desktopItemState = (on) =>
-  on
+const desktopItemState = (active) =>
+  active
     ? "bg-white/[0.10] font-semibold text-white"
     : "text-white/80 hover:bg-white/[0.06] hover:text-white";
 
 const mobileItemBase =
-  "flex min-h-[50px] w-full items-center rounded-lg px-4 text-left text-[15px] transition-colors duration-200 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70";
+  "flex min-h-[50px] w-full items-center rounded-lg px-4 text-left text-[15px] transition-colors duration-200 motion-reduce:transition-none";
 
-const mobileItemState = (on) =>
-  on
+const mobileItemState = (active) =>
+  active
     ? "bg-white/[0.11] font-semibold text-white"
     : "font-medium text-white/85 hover:bg-white/[0.06] hover:text-white";
 
 /* =====================================================
-   SMALL COMPONENTS
+   LANGUAGE SWITCHER
 ===================================================== */
 
-/** Router link for internal paths, plain <a> for external ones (admin can add either). */
+function LanguageSwitcher({ language, onChange, mobile = false }) {
+  return (
+    <div
+      dir="ltr"
+      aria-label="Select language"
+      className={cx(
+        "flex shrink-0 items-center rounded-lg border border-white/15 bg-[#063F30]/50 p-1",
+        mobile ? "w-full justify-center" : "",
+      )}
+    >
+      {LANGUAGES.map((item) => {
+        const active = language === item.code;
+
+        return (
+          <button
+            key={item.code}
+            type="button"
+            onClick={() => onChange(item.code)}
+            aria-pressed={active}
+            className={cx(
+              "min-w-[38px] rounded-md px-2.5 py-2 text-[12px] font-bold transition-all duration-200",
+              active
+                ? "bg-white text-[#087B5A] shadow-sm"
+                : "text-white/75 hover:bg-white/10 hover:text-white",
+            )}
+          >
+            {item.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* =====================================================
+   SMART LINK
+===================================================== */
+
 function SmartLink({ to, end, className, children, onClick }) {
   if (isExternal(to)) {
     const opensTab = /^https?:/i.test(to);
+
     return (
       <a
         href={to}
         onClick={onClick}
-        {...(opensTab && { target: "_blank", rel: "noopener noreferrer" })}
+        {...(opensTab && {
+          target: "_blank",
+          rel: "noopener noreferrer",
+        })}
         className={
           typeof className === "function"
             ? className({ isActive: false })
@@ -252,6 +335,10 @@ function SmartLink({ to, end, className, children, onClick }) {
     </NavLink>
   );
 }
+
+/* =====================================================
+   ACTIVE INDICATOR
+===================================================== */
 
 function ActiveIndicator({ active }) {
   return (
@@ -279,9 +366,11 @@ function Chevron({ open, size }) {
   );
 }
 
-/* ---------- Desktop ---------- */
+/* =====================================================
+   DESKTOP NAVIGATION
+===================================================== */
 
-function DesktopLink({ item, onNavigate }) {
+function DesktopLink({ item, onNavigate, language }) {
   return (
     <SmartLink
       to={item.path}
@@ -293,7 +382,7 @@ function DesktopLink({ item, onNavigate }) {
     >
       {({ isActive }) => (
         <>
-          <span>{item.title}</span>
+          <span>{translate(item.title, language)}</span>
           <ActiveIndicator active={isActive} />
         </>
       )}
@@ -301,14 +390,21 @@ function DesktopLink({ item, onNavigate }) {
   );
 }
 
-function DesktopDropdown({ item, open, active, onToggle, onNavigate }) {
+function DesktopDropdown({
+  item,
+  open,
+  active,
+  onToggle,
+  onNavigate,
+  language,
+}) {
   const id = `dropdown-${slugify(item.title)}`;
 
   return (
     <>
       <button
         type="button"
-        onClick={(e) => onToggle(item.title, e.currentTarget)}
+        onClick={(event) => onToggle(item.title, event.currentTarget)}
         aria-expanded={open}
         aria-controls={id}
         className={cx(
@@ -317,12 +413,11 @@ function DesktopDropdown({ item, open, active, onToggle, onNavigate }) {
           focusRing,
         )}
       >
-        <span>{item.title}</span>
+        <span>{translate(item.title, language)}</span>
         <Chevron open={open} size={8} />
         <ActiveIndicator active={open || active} />
       </button>
 
-      {/* `invisible` when closed removes the links from the tab order */}
       <div
         id={id}
         className={cx(
@@ -350,7 +445,8 @@ function DesktopDropdown({ item, open, active, onToggle, onNavigate }) {
               )
             }
           >
-            <span>{sub.title}</span>
+            <span>{translate(sub.title, language)}</span>
+
             <FaArrowRight
               size={9}
               aria-hidden="true"
@@ -363,9 +459,11 @@ function DesktopDropdown({ item, open, active, onToggle, onNavigate }) {
   );
 }
 
-/* ---------- Mobile ---------- */
+/* =====================================================
+   MOBILE NAVIGATION
+===================================================== */
 
-function MobileLink({ item, onNavigate }) {
+function MobileLink({ item, onNavigate, language }) {
   return (
     <SmartLink
       to={item.path}
@@ -375,19 +473,26 @@ function MobileLink({ item, onNavigate }) {
         cx(mobileItemBase, mobileItemState(isActive))
       }
     >
-      {item.title}
+      {translate(item.title, language)}
     </SmartLink>
   );
 }
 
-function MobileDropdown({ item, open, active, onToggle, onNavigate }) {
+function MobileDropdown({
+  item,
+  open,
+  active,
+  onToggle,
+  onNavigate,
+  language,
+}) {
   const id = `mobile-dropdown-${slugify(item.title)}`;
 
   return (
     <>
       <button
         type="button"
-        onClick={(e) => onToggle(item.title, e.currentTarget)}
+        onClick={(event) => onToggle(item.title, event.currentTarget)}
         aria-expanded={open}
         aria-controls={id}
         className={cx(
@@ -396,7 +501,7 @@ function MobileDropdown({ item, open, active, onToggle, onNavigate }) {
           mobileItemState(open || active),
         )}
       >
-        <span>{item.title}</span>
+        <span>{translate(item.title, language)}</span>
         <Chevron open={open} size={10} />
       </button>
 
@@ -425,7 +530,8 @@ function MobileDropdown({ item, open, active, onToggle, onNavigate }) {
                   )
                 }
               >
-                <span>{sub.title}</span>
+                <span>{translate(sub.title, language)}</span>
+
                 <FaArrowRight
                   size={9}
                   aria-hidden="true"
@@ -441,64 +547,99 @@ function MobileDropdown({ item, open, active, onToggle, onNavigate }) {
 }
 
 /* =====================================================
-   NAVBAR
+   MAIN NAVBAR
 ===================================================== */
 
 export default function Navbar() {
-  const { brand, home, contact, navItems } = useNavbarData();
+  const { home, contact, navItems } = DEFAULT_NAVBAR;
   const { pathname } = useLocation();
 
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const isScrolled = useScrolled(SCROLL_THRESHOLD);
 
+  const [language, setLanguage] = useState(getSavedLanguage);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
 
   const navRef = useRef(null);
   const mobileMenuRef = useRef(null);
   const mobileToggleRef = useRef(null);
-  const lastTriggerRef = useRef(null); // dropdown button to refocus after Escape
+  const lastTriggerRef = useRef(null);
+
+  const t = translations[language];
+  const isRTL = language !== "en";
+
+  /* LANGUAGE CHANGE */
+
+  const changeLanguage = useCallback((nextLanguage) => {
+    if (!translations[nextLanguage]) return;
+
+    setLanguage(nextLanguage);
+
+    try {
+      localStorage.setItem(LANGUAGE_KEY, nextLanguage);
+    } catch {
+      // Storage unavailable
+    }
+
+    setOpenDropdown(null);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = isRTL ? "rtl" : "ltr";
+  }, [language, isRTL]);
+
+  /* MENU CONTROLS */
 
   const closeMenus = useCallback(() => {
     setMobileMenuOpen(false);
     setOpenDropdown(null);
   }, []);
 
-  const closeDropdown = useCallback(() => setOpenDropdown(null), []);
+  const closeDropdown = useCallback(() => {
+    setOpenDropdown(null);
+  }, []);
 
   const toggleDropdown = useCallback((title, trigger) => {
     lastTriggerRef.current = trigger;
-    setOpenDropdown((prev) => (prev === title ? null : title));
+
+    setOpenDropdown((previous) => (previous === title ? null : title));
   }, []);
 
   useBodyScrollLock(mobileMenuOpen);
 
-  /* Close everything on route change */
+  /* CLOSE AFTER NAVIGATION */
+
   useEffect(() => {
     closeMenus();
   }, [pathname, closeMenus]);
 
-  /* Close everything when the viewport grows to desktop
-     (otherwise body scroll could stay locked) */
+  /* CLOSE WHEN DESKTOP VIEW IS ACTIVE */
+
   useEffect(() => {
     if (isDesktop) closeMenus();
   }, [isDesktop, closeMenus]);
 
-  /* Move focus into the mobile menu when it opens */
+  /* FOCUS MOBILE MENU */
+
   useEffect(() => {
     if (!mobileMenuOpen) return;
+
     const frame = requestAnimationFrame(() =>
       mobileMenuRef.current?.querySelector("a, button")?.focus(),
     );
+
     return () => cancelAnimationFrame(frame);
   }, [mobileMenuOpen]);
 
-  /* Escape: close dropdown first, then the mobile menu; restore focus */
+  /* ESCAPE KEY */
+
   useEffect(() => {
     if (!openDropdown && !mobileMenuOpen) return;
 
-    const onKeyDown = (e) => {
-      if (e.key !== "Escape") return;
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
 
       if (openDropdown) {
         setOpenDropdown(null);
@@ -511,39 +652,47 @@ export default function Navbar() {
     };
 
     document.addEventListener("keydown", onKeyDown);
+
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [openDropdown, mobileMenuOpen]);
 
-  /* Outside click / tap closes an open dropdown.
-     The mobile panel lives outside navRef, so it counts as "inside". */
+  /* OUTSIDE CLICK */
+
   useEffect(() => {
     if (!openDropdown) return;
 
-    const onPointerDown = (e) => {
+    const onPointerDown = (event) => {
       const inside =
-        navRef.current?.contains(e.target) ||
-        mobileMenuRef.current?.contains(e.target);
+        navRef.current?.contains(event.target) ||
+        mobileMenuRef.current?.contains(event.target);
+
       if (!inside) setOpenDropdown(null);
     };
 
     document.addEventListener("pointerdown", onPointerDown);
+
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [openDropdown]);
 
-  const logoSrc = resolveAssetUrl(brand.logo) || DefaultLogo;
+  const logoSrc = DEFAULT_NAVBAR.brand.logo || DefaultLogo;
+
+  const brandFont = isRTL
+    ? "'Noto Naskh Arabic', serif"
+    : "Poppins, sans-serif";
 
   return (
     <>
-      {/* Keyboard users can jump past the navigation.
-          Requires <main id="main-content"> in your layout. */}
+      {/* SKIP LINK */}
+
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#087B5A] focus:shadow-lg"
       >
-        Skip to main content
+        {t.skip}
       </a>
 
-      {/* ===================== HEADER ===================== */}
+      {/* HEADER */}
+
       <header
         className={cx(
           "fixed inset-x-0 top-0 z-[100] px-3 font-[Poppins]",
@@ -564,12 +713,13 @@ export default function Navbar() {
           )}
         >
           {/* BRAND */}
+
           <NavLink
             to={home.path}
             onClick={closeMenus}
-            aria-label={`${brand.name} home`}
+            aria-label={`${t.brand} home`}
             className={cx(
-              "group flex min-w-0 shrink items-center gap-2.5 rounded-lg",
+              "group flex min-w-0 shrink items-center gap-3 rounded-lg",
               focusRing,
             )}
           >
@@ -585,33 +735,50 @@ export default function Navbar() {
                 alt=""
                 width={48}
                 height={48}
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = DefaultLogo;
-                }}
                 className="h-full w-full rounded-[6px] object-cover"
               />
             </div>
 
             <div className="min-w-0">
-              <div className="truncate text-[16px] font-extrabold leading-none tracking-tight text-white sm:text-[18px]">
-                {brand.name}
+              <div
+                className={cx(
+                  "truncate font-extrabold leading-tight text-white",
+                  language === "en"
+                    ? "text-[18px] tracking-tight sm:text-[20px]"
+                    : "text-[23px] sm:text-[26px]",
+                )}
+                style={{ fontFamily: brandFont }}
+              >
+                {t.brand}
               </div>
-              {/* Narrower on xl so the desktop menu is never squeezed */}
-              <div className="mt-1 hidden max-w-[180px] truncate text-[10px] font-medium leading-none tracking-wide text-white/60 sm:block md:max-w-[260px] xl:max-w-[150px] 2xl:max-w-[220px]">
-                {brand.description}
+
+              <div
+                className={cx(
+                  "mt-1 max-w-[230px] text-white/80",
+                  language === "en"
+                    ? "truncate text-[10px] leading-none sm:text-[11px]"
+                    : "text-[12px] leading-relaxed sm:text-[14px]",
+                )}
+                style={{ fontFamily: brandFont }}
+              >
+                {t.description}
               </div>
             </div>
           </NavLink>
 
-          {/* DESKTOP NAV */}
+          {/* DESKTOP NAVIGATION */}
+
           <nav
             className="hidden min-w-0 flex-1 justify-center xl:flex"
-            aria-label="Main navigation"
+            aria-label={t.mainNavigation}
           >
             <ul className="flex items-center gap-0.5 rounded-lg border border-white/[0.07] bg-[#063F30]/20 p-1 2xl:gap-1">
               <li>
-                <DesktopLink item={home} onNavigate={closeDropdown} />
+                <DesktopLink
+                  item={home}
+                  onNavigate={closeDropdown}
+                  language={language}
+                />
               </li>
 
               {navItems.map((item) => (
@@ -623,16 +790,28 @@ export default function Navbar() {
                       active={isGroupActive(item, pathname)}
                       onToggle={toggleDropdown}
                       onNavigate={closeDropdown}
+                      language={language}
                     />
                   ) : (
-                    <DesktopLink item={item} onNavigate={closeDropdown} />
+                    <DesktopLink
+                      item={item}
+                      onNavigate={closeDropdown}
+                      language={language}
+                    />
                   )}
                 </li>
               ))}
             </ul>
           </nav>
 
-          {/* DESKTOP CTA */}
+          {/* DESKTOP LANGUAGE SWITCHER */}
+
+          <div className="hidden shrink-0 xl:block">
+            <LanguageSwitcher language={language} onChange={changeLanguage} />
+          </div>
+
+          {/* DESKTOP CONTACT BUTTON */}
+
           <SmartLink
             to={contact.path}
             onClick={closeMenus}
@@ -644,7 +823,8 @@ export default function Navbar() {
               focusRing,
             )}
           >
-            {contact.title}
+            {t.contact}
+
             <FaArrowRight
               size={10}
               aria-hidden="true"
@@ -652,7 +832,8 @@ export default function Navbar() {
             />
           </SmartLink>
 
-          {/* MOBILE TOGGLE */}
+          {/* MOBILE MENU BUTTON */}
+
           <button
             ref={mobileToggleRef}
             type="button"
@@ -660,24 +841,18 @@ export default function Navbar() {
               setMobileMenuOpen((open) => !open);
               setOpenDropdown(null);
             }}
-            aria-label={
-              mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
-            }
+            aria-label={mobileMenuOpen ? t.closeMenu : t.openMenu}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-lg text-white transition-colors duration-200 hover:bg-white/[0.11] hover:text-[#FDBA74] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#087B5A] motion-reduce:transition-none motion-reduce:active:transform-none xl:hidden"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-lg text-white transition-colors duration-200 hover:bg-white/[0.11] hover:text-[#FDBA74] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#087B5A] xl:hidden"
           >
-            {mobileMenuOpen ? (
-              <FaTimes aria-hidden="true" />
-            ) : (
-              <FaBars aria-hidden="true" />
-            )}
+            {mobileMenuOpen ? <FaTimes /> : <FaBars />}
           </button>
         </div>
       </header>
 
-      {/* ===================== MOBILE MENU ===================== */}
-      {/* `invisible` when closed removes everything inside from the tab order and screen readers */}
+      {/* MOBILE MENU */}
+
       <div
         id="mobile-navigation"
         className={cx(
@@ -685,20 +860,22 @@ export default function Navbar() {
           mobileMenuOpen ? "visible opacity-100" : "invisible opacity-0",
         )}
       >
-        {/* Backdrop: mouse/touch only; keyboard users close with Escape or the toggle */}
+        {/* BACKDROP */}
+
         <div
           aria-hidden="true"
           onClick={closeMenus}
           className="absolute inset-0 bg-black/50"
         />
 
+        {/* MOBILE PANEL */}
+
         <div
           ref={mobileMenuRef}
           className={cx(
             "absolute inset-x-3 overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-[#087B5A] p-2",
             "shadow-[0_18px_40px_rgba(0,0,0,0.24)] transition-[opacity,transform] duration-200 motion-reduce:transition-none",
-            "sm:inset-x-5 md:left-auto md:w-[380px]", // compact card on tablets, full width on phones
-            // Offsets follow the header height; dvh avoids the mobile URL-bar jump
+            "sm:inset-x-5 md:left-auto md:w-[380px]",
             isScrolled
               ? "top-[70px] max-h-[calc(100dvh-84px)]"
               : "top-[84px] max-h-[calc(100dvh-98px)]",
@@ -707,10 +884,24 @@ export default function Navbar() {
               : "-translate-y-2 opacity-0",
           )}
         >
-          <nav aria-label="Mobile navigation" className="px-1 pb-2 pt-1">
+          <nav aria-label={t.mobileNavigation} className="px-1 pb-2 pt-1">
+            {/* MOBILE LANGUAGE SWITCHER */}
+
+            <div className="mb-2 border-b border-white/10 px-3 pb-3 pt-2">
+              <LanguageSwitcher
+                language={language}
+                onChange={changeLanguage}
+                mobile
+              />
+            </div>
+
             <ul className="flex flex-col">
               <li>
-                <MobileLink item={home} onNavigate={closeMenus} />
+                <MobileLink
+                  item={home}
+                  onNavigate={closeMenus}
+                  language={language}
+                />
               </li>
 
               {navItems.map((item) => (
@@ -722,9 +913,14 @@ export default function Navbar() {
                       active={isGroupActive(item, pathname)}
                       onToggle={toggleDropdown}
                       onNavigate={closeMenus}
+                      language={language}
                     />
                   ) : (
-                    <MobileLink item={item} onNavigate={closeMenus} />
+                    <MobileLink
+                      item={item}
+                      onNavigate={closeMenus}
+                      language={language}
+                    />
                   )}
                 </li>
               ))}
@@ -733,9 +929,10 @@ export default function Navbar() {
                 <SmartLink
                   to={contact.path}
                   onClick={closeMenus}
-                  className="group flex min-h-[50px] w-full items-center justify-center gap-2 rounded-lg bg-[#F97316] px-5 text-[14px] font-bold tracking-wide text-white shadow-md transition-[background-color,transform] duration-200 hover:bg-[#EA580C] active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FDBA74] focus-visible:ring-offset-2 focus-visible:ring-offset-[#087B5A] motion-reduce:transition-none motion-reduce:active:transform-none"
+                  className="group flex min-h-[50px] w-full items-center justify-center gap-2 rounded-lg bg-[#F97316] px-5 text-[14px] font-bold tracking-wide text-white shadow-md transition-[background-color,transform] duration-200 hover:bg-[#EA580C] active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FDBA74] focus-visible:ring-offset-2 focus-visible:ring-offset-[#087B5A] motion-reduce:transition-none"
                 >
-                  {contact.title}
+                  {t.contact}
+
                   <FaArrowRight
                     size={10}
                     aria-hidden="true"

@@ -20,16 +20,121 @@ import LOGO from "../assets/DAFA-New-Logo.jpg";
 // CONFIGURATION
 // ============================================
 
-const API = import.meta.env.VITE_API_URL;
-
-const HEALTH_URL = API ? `${API.replace(/\/$/, "")}/api/health` : "/index.html";
-
-const TIMEOUT_MS = 6000;
-const RETRY_MS = 3000;
-const CHECK_INTERVAL = 10000;
-const SLOW_CONNECTION_MS = 1800;
-
 const EASE = [0.22, 1, 0.36, 1];
+
+// ============================================
+// TRANSLATIONS
+// ============================================
+
+const translations = {
+  en: {
+    brand: "DAFA",
+    agencyName: "Demining Agency for Afghanistan",
+    years: "Years of Experience",
+    tagline: "Removing Hazards • Saving Lives • Restoring Communities",
+
+    connectionLost: "Connection Lost",
+    connectionDescription:
+      "Please check your internet connection. DAFA will continue loading, and your connection will be monitored automatically.",
+    waitingNetwork: "Waiting for network",
+
+    offlineTitle: "Connection Lost",
+    offlineDescription:
+      "Please check your internet connection. You can continue browsing when your connection returns.",
+    reconnecting: "Waiting for internet connection",
+
+    loading: "Loading the DAFA website",
+  },
+
+  fa: {
+    brand: "دافا",
+    agencyName: "مؤسسه ماین‌پاکی برای افغانستان",
+    years: "سال تجربه کاری",
+    tagline: "رفع خطرات • نجات جان انسان‌ها • بازسازی جوامع",
+
+    connectionLost: "اتصال اینترنت قطع شده است",
+    connectionDescription:
+      "لطفاً اتصال اینترنت خود را بررسی کنید. بارگذاری دافا ادامه می‌یابد و وضعیت اتصال به‌صورت خودکار بررسی می‌شود.",
+    waitingNetwork: "در انتظار اتصال اینترنت",
+
+    offlineTitle: "اتصال اینترنت قطع شده است",
+    offlineDescription:
+      "لطفاً اتصال اینترنت خود را بررسی کنید. پس از برقراری اتصال، می‌توانید به مرور وب‌سایت ادامه دهید.",
+    reconnecting: "در انتظار اتصال اینترنت",
+
+    loading: "وب‌سایت دافا در حال بارگذاری است",
+  },
+
+  ps: {
+    brand: "دافا",
+    agencyName: "د افغانستان د ماین پاکۍ مؤسسه",
+    years: "کلنه کاري تجربه",
+    tagline: "د خطرونو له منځه وړل • د ژوند ژغورل • د ټولنو بیا رغونه",
+
+    connectionLost: "د انټرنېټ اړیکه پرې شوې ده",
+    connectionDescription:
+      "مهرباني وکړئ خپل د انټرنېټ اتصال وګورئ. د دافا وېبپاڼه به بارولو ته دوام ورکړي او د اتصال وضعیت به په اتومات ډول وڅارل شي.",
+    waitingNetwork: "د انټرنېټ اتصال ته په تمه",
+
+    offlineTitle: "د انټرنېټ اړیکه پرې شوې ده",
+    offlineDescription:
+      "مهرباني وکړئ خپل د انټرنېټ اتصال وګورئ. کله چې اتصال بېرته فعال شي، تاسو کولی شئ وېبپاڼې ته دوام ورکړئ.",
+    reconnecting: "د انټرنېټ اتصال ته په تمه",
+
+    loading: "د دافا وېبپاڼه د بارېدو په حال کې ده",
+  },
+};
+
+// ============================================
+// LANGUAGE HOOK
+// FOLLOWS NAVBAR LANGUAGE
+// ============================================
+
+function usePreloaderLanguage() {
+  const [language, setLanguage] = useState(() => {
+    try {
+      const saved = localStorage.getItem("dafa:language");
+      return translations[saved] ? saved : "en";
+    } catch {
+      return "en";
+    }
+  });
+
+  useEffect(() => {
+    const updateLanguage = () => {
+      let currentLanguage = "en";
+
+      try {
+        currentLanguage =
+          document.documentElement.lang ||
+          localStorage.getItem("dafa:language") ||
+          "en";
+      } catch {
+        currentLanguage = document.documentElement.lang || "en";
+      }
+
+      setLanguage(translations[currentLanguage] ? currentLanguage : "en");
+    };
+
+    updateLanguage();
+
+    const observer = new MutationObserver(updateLanguage);
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang", "dir"],
+    });
+
+    window.addEventListener("storage", updateLanguage);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("storage", updateLanguage);
+    };
+  }, []);
+
+  return language;
+}
 
 // ============================================
 // BROWSER LOAD CHECK
@@ -58,120 +163,28 @@ function usePageLoaded() {
 }
 
 // ============================================
-// GLOBAL SERVER CONNECTION MONITOR
+// INTERNET CONNECTION MONITOR
+// NO API / NO SERVER REQUESTS
 // ============================================
 
-function useServerConnection() {
-  const [status, setStatus] = useState(() =>
-    navigator.onLine ? "checking" : "offline",
-  );
+function useInternetConnection() {
+  const [online, setOnline] = useState(() => navigator.onLine);
 
   useEffect(() => {
-    let active = true;
-    let retryTimer;
-    let slowTimer;
-    let timeoutTimer;
-    let controller = null;
-
-    const clearTimers = () => {
-      clearTimeout(retryTimer);
-      clearTimeout(slowTimer);
-      clearTimeout(timeoutTimer);
-    };
-
-    const scheduleCheck = (delay) => {
-      clearTimeout(retryTimer);
-
-      if (active) {
-        retryTimer = setTimeout(checkConnection, delay);
-      }
-    };
-
-    const checkConnection = async () => {
-      clearTimers();
-      controller?.abort();
-
-      if (!active) return;
-
-      if (!navigator.onLine) {
-        setStatus("offline");
-        scheduleCheck(RETRY_MS);
-        return;
-      }
-
-      setStatus("checking");
-
-      const requestController = new AbortController();
-      controller = requestController;
-
-      slowTimer = setTimeout(() => {
-        if (active && controller === requestController) {
-          setStatus("slow");
-        }
-      }, SLOW_CONNECTION_MS);
-
-      timeoutTimer = setTimeout(() => {
-        requestController.abort();
-      }, TIMEOUT_MS);
-
-      try {
-        const response = await fetch(`${HEALTH_URL}?t=${Date.now()}`, {
-          method: "GET",
-          cache: "no-store",
-          signal: requestController.signal,
-        });
-
-        if (!response.ok) {
-          throw new Error(`Server response: ${response.status}`);
-        }
-
-        if (active && controller === requestController) {
-          setStatus("connected");
-          scheduleCheck(CHECK_INTERVAL);
-        }
-      } catch {
-        if (active && controller === requestController) {
-          setStatus(navigator.onLine ? "slow" : "offline");
-          scheduleCheck(RETRY_MS);
-        }
-      } finally {
-        clearTimeout(slowTimer);
-        clearTimeout(timeoutTimer);
-      }
-    };
-
-    const handleOnline = () => {
-      clearTimers();
-      checkConnection();
-    };
-
-    const handleOffline = () => {
-      controller?.abort();
-      clearTimers();
-
-      setStatus("offline");
-      scheduleCheck(RETRY_MS);
-    };
+    const handleOnline = () => setOnline(true);
+    const handleOffline = () => setOnline(false);
 
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
 
-    checkConnection();
-
     return () => {
-      active = false;
-
-      clearTimers();
-      controller?.abort();
-
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
     };
   }, []);
 
   return {
-    status,
-    ready: status === "connected",
+    status: online ? "online" : "offline",
   };
 }
 
@@ -179,12 +192,8 @@ function useServerConnection() {
 // PRELOADER CONNECTION MESSAGE
 // ============================================
 
-function ConnectionMessage({ status }) {
-  if (status !== "slow" && status !== "offline") {
-    return null;
-  }
-
-  const offline = status === "offline";
+function ConnectionMessage({ status, t }) {
+  if (status !== "offline") return null;
 
   return (
     <motion.div
@@ -198,29 +207,19 @@ function ConnectionMessage({ status }) {
       className="mt-9 flex flex-col items-center text-center"
     >
       <span className="relative mb-3 flex h-2.5 w-2.5">
-        {!offline && (
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-50" />
-        )}
-
-        <span
-          className={`relative h-2.5 w-2.5 rounded-full ${
-            offline ? "bg-red-400" : "bg-amber-400"
-          }`}
-        />
+        <span className="relative h-2.5 w-2.5 rounded-full bg-red-400" />
       </span>
 
       <h3 className="text-sm font-semibold tracking-wide text-white">
-        {offline ? "Connection Lost" : "Connection Is Taking Longer"}
+        {t.connectionLost}
       </h3>
 
-      <p className="mt-2 max-w-xs text-xs leading-6 text-white/60 sm:text-sm">
-        {offline
-          ? "Please check your internet connection. DAFA will automatically reconnect when your connection returns."
-          : "We're having trouble reaching the website server. Please wait while we try again."}
+      <p className="mt-2 max-w-xs text-xs leading-7 text-white/60 sm:text-sm">
+        {t.connectionDescription}
       </p>
 
       <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#4ADE80]">
-        {offline ? "Waiting for network" : "Reconnecting automatically"}
+        {t.waitingNetwork}
       </p>
     </motion.div>
   );
@@ -228,59 +227,40 @@ function ConnectionMessage({ status }) {
 
 // ============================================
 // GLOBAL CONNECTION NOTIFICATION
-// BOTTOM-RIGHT CORNER CARD
 // ============================================
 
-function GlobalConnectionMessage({ status }) {
+function GlobalConnectionMessage({ status, t }) {
   const offline = status === "offline";
-  const visible = status === "slow" || offline;
 
   return (
     <AnimatePresence>
-      {visible && (
+      {offline && (
         <motion.div
-          key={status}
+          key="offline"
           initial={{ opacity: 0, y: 25, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 15, scale: 0.95 }}
-          transition={{
-            duration: 0.3,
-            ease: "easeOut",
-          }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
           role="alert"
           aria-live="assertive"
           className="fixed bottom-6 right-6 z-[10000] w-[320px] max-w-[calc(100vw-32px)] rounded-xl border border-white/10 bg-[#0B3028] p-4 text-white shadow-2xl backdrop-blur-md"
         >
           <div className="flex items-start gap-3">
-            {/* STATUS INDICATOR */}
-
             <span className="relative mt-1 flex h-2.5 w-2.5 shrink-0">
-              {!offline && (
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-60" />
-              )}
-
-              <span
-                className={`relative h-2.5 w-2.5 rounded-full ${
-                  offline ? "bg-red-400" : "bg-amber-400"
-                }`}
-              />
+              <span className="relative h-2.5 w-2.5 rounded-full bg-red-400" />
             </span>
-
-            {/* MESSAGE */}
 
             <div className="min-w-0">
               <p className="text-sm font-semibold text-white">
-                {offline ? "Connection Lost" : "Website Server Unavailable"}
+                {t.offlineTitle}
               </p>
 
-              <p className="mt-1 text-xs leading-5 text-white/65">
-                {offline
-                  ? "Check your internet connection. Reconnecting automatically..."
-                  : "The server is not responding. We are trying again..."}
+              <p className="mt-1 text-xs leading-6 text-white/65">
+                {t.offlineDescription}
               </p>
 
               <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-[#4ADE80]">
-                Reconnecting automatically
+                {t.reconnecting}
               </p>
             </div>
           </div>
@@ -294,7 +274,7 @@ function GlobalConnectionMessage({ status }) {
 // MAIN PRELOADER
 // ============================================
 
-function Preloader({ isFirst, onDone, connectionStatus, serverReady }) {
+function Preloader({ isFirst, onDone, connectionStatus, t, language, isRTL }) {
   const [scope, animate] = useAnimate();
 
   const countRef = useRef(null);
@@ -305,6 +285,10 @@ function Preloader({ isFirst, onDone, connectionStatus, serverReady }) {
   const [animated, setAnimated] = useState(false);
 
   const pageLoaded = usePageLoaded();
+
+  const fontFamily = isRTL
+    ? "'Noto Naskh Arabic', serif"
+    : "Poppins, sans-serif";
 
   // ==========================================
   // ANIMATION SEQUENCE
@@ -455,14 +439,14 @@ function Preloader({ isFirst, onDone, connectionStatus, serverReady }) {
   }, [animate, isFirst, reduce]);
 
   // ==========================================
-  // LOADING CONDITIONS
+  // FINISH PRELOADER
   // ==========================================
 
   useEffect(() => {
-    if (animated && pageLoaded && serverReady) {
+    if (animated && pageLoaded) {
       onDone();
     }
-  }, [animated, pageLoaded, serverReady, onDone]);
+  }, [animated, pageLoaded, onDone]);
 
   const hidden = { opacity: 0 };
 
@@ -474,7 +458,9 @@ function Preloader({ isFirst, onDone, connectionStatus, serverReady }) {
     <motion.div
       ref={scope}
       role="status"
-      aria-label="Loading the DAFA website"
+      aria-label={t.loading}
+      dir={isRTL ? "rtl" : "ltr"}
+      lang={language}
       initial={false}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -482,11 +468,12 @@ function Preloader({ isFirst, onDone, connectionStatus, serverReady }) {
         duration: reduce ? 0 : 0.5,
         ease: "easeInOut",
       }}
-      className="fixed inset-0 z-[9999] flex flex-col items-center overflow-hidden bg-[#0B3028] text-center text-white"
       style={{
+        fontFamily,
         backgroundImage:
           "radial-gradient(circle at 50% 36%, rgba(74,222,128,.16), transparent 55%), linear-gradient(180deg, transparent 55%, rgba(0,0,0,.28))",
       }}
+      className="fixed inset-0 z-[9999] flex flex-col items-center overflow-hidden bg-[#0B3028] text-center text-white"
     >
       {/* BACKGROUND DECORATION */}
 
@@ -529,26 +516,29 @@ function Preloader({ isFirst, onDone, connectionStatus, serverReady }) {
           />
         </div>
 
-        {/* AGENCY NAME */}
+        {/* BRAND NAME */}
 
         <div className="mt-6 overflow-hidden">
           <h1
             data-a="name"
-            style={hidden}
-            className="pl-[0.2em] text-4xl font-bold tracking-[0.2em] sm:text-6xl"
+            style={{
+              ...hidden,
+              letterSpacing: isRTL ? "normal" : "0.2em",
+            }}
+            className="text-4xl font-bold sm:text-6xl"
           >
-            DAFA
+            {t.brand}
           </h1>
         </div>
 
-        {/* FULL NAME */}
+        {/* FULL ORGANIZATION NAME */}
 
         <p
           data-a="full"
           style={hidden}
-          className="mt-2 text-sm text-[#D5F5E0] sm:text-lg"
+          className="mt-3 text-sm leading-8 text-[#D5F5E0] sm:text-lg"
         >
-          Demining Agency of Afghanistan
+          {t.agencyName}
         </p>
 
         {/* ACCENT LINE */}
@@ -572,14 +562,14 @@ function Preloader({ isFirst, onDone, connectionStatus, serverReady }) {
           >
             0
           </span>
-          <span className="text-2xl font-semibold text-[#4ADE80]">+</span> Years
-          of Experience
+          <span className="text-2xl font-semibold text-[#4ADE80]">+</span>{" "}
+          {t.years}
         </p>
 
         {/* CONNECTION MESSAGE */}
 
         <AnimatePresence mode="wait">
-          <ConnectionMessage status={connectionStatus} />
+          <ConnectionMessage status={connectionStatus} t={t} />
         </AnimatePresence>
       </div>
 
@@ -588,9 +578,9 @@ function Preloader({ isFirst, onDone, connectionStatus, serverReady }) {
       <p
         data-a="tagline"
         style={hidden}
-        className="absolute inset-x-0 bottom-0 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-xs tracking-wide text-white/65 sm:text-sm"
+        className="absolute inset-x-0 bottom-0 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-xs leading-7 tracking-wide text-white/65 sm:text-sm"
       >
-        Building a Mine-Free Afghanistan.
+        {t.tagline}
       </p>
     </motion.div>
   );
@@ -598,11 +588,18 @@ function Preloader({ isFirst, onDone, connectionStatus, serverReady }) {
 
 // ============================================
 // PRELOADER GATE
-// GLOBAL CONNECTION MONITORING
 // ============================================
 
 export default function PreloaderGate({ children }) {
   const { pathname } = useLocation();
+
+  const language = usePreloaderLanguage();
+
+  const t = translations[language];
+
+  const isRTL = language === "fa" || language === "ps";
+
+  const { status: connectionStatus } = useInternetConnection();
 
   const [visit, setVisit] = useState({
     id: 0,
@@ -611,13 +608,6 @@ export default function PreloaderGate({ children }) {
   });
 
   const siteRef = useRef(null);
-
-  // ==========================================
-  // GLOBAL CONNECTION CHECKER
-  // ==========================================
-
-  const { status: connectionStatus, ready: serverReady } =
-    useServerConnection();
 
   // ==========================================
   // RESTART PRELOADER ON ROUTE CHANGE
@@ -679,14 +669,16 @@ export default function PreloaderGate({ children }) {
             isFirst={id === 0}
             onDone={finish}
             connectionStatus={connectionStatus}
-            serverReady={serverReady}
+            t={t}
+            language={language}
+            isRTL={isRTL}
           />
         )}
       </AnimatePresence>
 
-      {/* GLOBAL BOTTOM-RIGHT NOTIFICATION */}
+      {/* GLOBAL OFFLINE NOTIFICATION */}
 
-      {done && <GlobalConnectionMessage status={connectionStatus} />}
+      {done && <GlobalConnectionMessage status={connectionStatus} t={t} />}
     </>
   );
 }
