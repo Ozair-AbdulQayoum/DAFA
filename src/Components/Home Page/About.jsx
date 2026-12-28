@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-
 import { MotionConfig, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 
@@ -23,6 +21,19 @@ import aboutImg from "../../../src/assets/About-img.png";
 // ============================================
 
 const EASE = [0.22, 1, 0.36, 1];
+
+// ============================================
+// LANGUAGE HELPER
+// ============================================
+
+const normalizeLanguage = (language) => {
+  const lang = String(language || "en").toLowerCase();
+
+  if (["fa", "fa-af", "dr", "dari"].includes(lang)) return "fa";
+  if (["ps", "ps-af", "pas", "pashto"].includes(lang)) return "ps";
+
+  return "en";
+};
 
 // ============================================
 // ICONS
@@ -180,57 +191,6 @@ const translations = {
 };
 
 // ============================================
-// LANGUAGE HOOK
-// FOLLOWS NAVBAR LANGUAGE
-// ============================================
-
-function useAboutLanguage() {
-  const [language, setLanguage] = useState(() => {
-    try {
-      const saved = localStorage.getItem("dafa:language");
-      return translations[saved] ? saved : "en";
-    } catch {
-      return "en";
-    }
-  });
-
-  useEffect(() => {
-    const updateLanguage = () => {
-      let currentLanguage = "en";
-
-      try {
-        currentLanguage =
-          document.documentElement.lang ||
-          localStorage.getItem("dafa:language") ||
-          "en";
-      } catch {
-        currentLanguage = document.documentElement.lang || "en";
-      }
-
-      setLanguage(translations[currentLanguage] ? currentLanguage : "en");
-    };
-
-    updateLanguage();
-
-    const observer = new MutationObserver(updateLanguage);
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["lang", "dir"],
-    });
-
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
-
-  return language;
-}
-
-// ============================================
 // ANIMATION HELPER
 // ============================================
 
@@ -293,12 +253,12 @@ function CtaLink({ to, className, children }) {
 // ABOUT SECTION
 // ============================================
 
-export default function About() {
-  const language = useAboutLanguage();
+export default function About({ language = "en" }) {
+  const currentLanguage = normalizeLanguage(language);
 
-  const content = translations[language];
+  const content = translations[currentLanguage];
 
-  const isRTL = language === "fa" || language === "ps";
+  const isRTL = currentLanguage !== "en";
 
   const fontFamily = isRTL
     ? "'Noto Naskh Arabic', serif"
@@ -308,7 +268,13 @@ export default function About() {
     <MotionConfig reducedMotion="user">
       <section
         dir={isRTL ? "rtl" : "ltr"}
-        lang={language}
+        lang={
+          currentLanguage === "fa"
+            ? "fa-AF"
+            : currentLanguage === "ps"
+              ? "ps-AF"
+              : "en"
+        }
         aria-labelledby="about-section-title"
         style={{ fontFamily }}
         className="relative overflow-hidden bg-[#F7FBF8] py-16 sm:py-20 lg:py-24"
@@ -328,9 +294,7 @@ export default function About() {
         />
 
         <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10 xl:px-12">
-          {/* ======================================
-              SECTION LABEL
-          ====================================== */}
+          {/* SECTION LABEL */}
 
           <motion.div
             {...reveal({ y: 15 })}
@@ -351,14 +315,10 @@ export default function About() {
             />
           </motion.div>
 
-          {/* ======================================
-              MAIN GRID
-          ====================================== */}
+          {/* MAIN GRID */}
 
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-20">
-            {/* ==================================
-                IMAGE AREA
-            ================================== */}
+            {/* IMAGE AREA */}
 
             <motion.div
               {...reveal({
@@ -426,9 +386,7 @@ export default function About() {
                 </div>
               </div>
 
-              {/* ==================================
-                  EXPERIENCE BADGE
-              ================================== */}
+              {/* EXPERIENCE BADGE */}
 
               {content.image.badgeValue && (
                 <motion.div
@@ -448,9 +406,7 @@ export default function About() {
               )}
             </motion.div>
 
-            {/* ==================================
-                CONTENT AREA
-            ================================== */}
+            {/* CONTENT AREA */}
 
             <motion.div
               {...reveal(
@@ -484,9 +440,7 @@ export default function About() {
 
               <div
                 aria-hidden="true"
-                className={`mt-6 h-1 w-14 rounded-full bg-[#F97316] ${
-                  isRTL ? "mr-0" : "ml-0"
-                }`}
+                className="mt-6 h-1 w-14 rounded-full bg-[#F97316]"
               />
 
               {/* Description */}
@@ -495,9 +449,7 @@ export default function About() {
                 {content.description}
               </p>
 
-              {/* ==================================
-                  FEATURE CARDS
-              ================================== */}
+              {/* FEATURE CARDS */}
 
               <ul className="mt-8 grid gap-3 sm:mt-9 md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
                 {content.highlights.map((item) => {
@@ -530,9 +482,7 @@ export default function About() {
                 })}
               </ul>
 
-              {/* ==================================
-                  CTA BUTTON
-              ================================== */}
+              {/* CTA BUTTON */}
 
               <div className="mt-8 sm:mt-9">
                 <CtaLink

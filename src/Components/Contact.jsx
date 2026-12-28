@@ -15,8 +15,6 @@ import {
    CONFIG
 ===================================================== */
 
-const REQUEST_TIMEOUT_MS = 15000;
-
 const INFO_ICONS = {
   location: FaMapMarkerAlt,
   phone: FaPhoneAlt,
@@ -53,9 +51,25 @@ const FIELD_ROWS = [
       autoComplete: "tel",
     },
   ],
-  [{ name: "subject", type: "text", required: true, autoComplete: "off" }],
-  [{ name: "message", multiline: true, required: true, autoComplete: "off" }],
+  [
+    {
+      name: "subject",
+      type: "text",
+      required: true,
+      autoComplete: "off",
+    },
+  ],
+  [
+    {
+      name: "message",
+      multiline: true,
+      required: true,
+      autoComplete: "off",
+    },
+  ],
 ];
+
+const EASE = [0.22, 1, 0.36, 1];
 
 /* =====================================================
    TRANSLATIONS
@@ -355,9 +369,17 @@ const translations = {
 
 const cx = (...classes) => classes.filter(Boolean).join(" ");
 
-const itemKey = (item) => item._id ?? item.id ?? `${item.icon}-${item.title}`;
+const normalizeLanguage = (language) => {
+  const lang = String(language || "en").toLowerCase();
 
-const EASE = [0.22, 1, 0.36, 1];
+  if (["fa", "fa-af", "dr", "dari"].includes(lang)) return "fa";
+
+  if (["ps", "ps-af", "pas", "pashto"].includes(lang)) return "ps";
+
+  return "en";
+};
+
+const itemKey = (item) => item._id ?? item.id ?? `${item.icon}-${item.title}`;
 
 const reveal = (direction, delay = 0) => ({
   initial: { opacity: 0, ...direction },
@@ -365,57 +387,6 @@ const reveal = (direction, delay = 0) => ({
   viewport: { once: true },
   transition: { duration: 0.7, delay, ease: EASE },
 });
-
-/* =====================================================
-   LANGUAGE HOOK
-   Follows Navbar language selection
-===================================================== */
-
-function useContactLanguage() {
-  const [language, setLanguage] = useState(() => {
-    try {
-      const saved = localStorage.getItem("dafa:language");
-      return translations[saved] ? saved : "en";
-    } catch {
-      return "en";
-    }
-  });
-
-  useEffect(() => {
-    const updateLanguage = () => {
-      let currentLanguage = "en";
-
-      try {
-        currentLanguage =
-          document.documentElement.lang ||
-          localStorage.getItem("dafa:language") ||
-          "en";
-      } catch {
-        currentLanguage = document.documentElement.lang || "en";
-      }
-
-      setLanguage(translations[currentLanguage] ? currentLanguage : "en");
-    };
-
-    updateLanguage();
-
-    const observer = new MutationObserver(updateLanguage);
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["lang", "dir"],
-    });
-
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
-
-  return language;
-}
 
 /* =====================================================
    VALIDATION
@@ -470,12 +441,19 @@ const inputInvalid =
    PAGE
 ===================================================== */
 
-export default function Contact() {
-  const language = useContactLanguage();
+export default function Contact({ language = "en" }) {
+  const currentLanguage = normalizeLanguage(language);
 
-  const data = translations[language];
+  const data = translations[currentLanguage];
 
-  const isRTL = language === "fa" || language === "ps";
+  const isRTL = currentLanguage !== "en";
+
+  const langAttribute =
+    currentLanguage === "fa"
+      ? "fa-AF"
+      : currentLanguage === "ps"
+        ? "ps-AF"
+        : "en";
 
   const fontFamily = isRTL
     ? "'Noto Naskh Arabic', serif"
@@ -485,7 +463,7 @@ export default function Contact() {
     <MotionConfig reducedMotion="user">
       <section
         dir={isRTL ? "rtl" : "ltr"}
-        lang={language}
+        lang={langAttribute}
         style={{ fontFamily }}
         aria-labelledby="contact-heading"
         className="bg-[#F8FAFC] pb-24 pt-32 sm:pb-28 sm:pt-36"
@@ -645,7 +623,7 @@ function InfoCard({ info, contactInfo, isRTL }) {
    FORM FIELD
 ===================================================== */
 
-function Field({ field, config, error }) {
+function Field({ field, config, error, isRTL }) {
   const { name, type = "text", required, autoComplete, multiline } = field;
 
   const id = `contact-${name}`;
@@ -659,6 +637,7 @@ function Field({ field, config, error }) {
     placeholder: config.placeholder,
     "aria-invalid": Boolean(error),
     "aria-describedby": error ? errorId : undefined,
+    dir: isRTL && type !== "email" && type !== "tel" ? "rtl" : "auto",
 
     className: cx(
       inputClass,
@@ -709,7 +688,6 @@ function ContactForm({ form, contactInfo, isRTL }) {
   const [status, setStatus] = useState("idle");
   const [errors, setErrors] = useState({});
 
-  const formRef = useRef(null);
   const timerRef = useRef(null);
 
   useEffect(() => {
@@ -742,9 +720,9 @@ function ContactForm({ form, contactInfo, isRTL }) {
   const handleSubmit = (event) => {
     event.preventDefault();
 
-    if (status === "sending") return;
+    const formElement = event.currentTarget;
 
-    const formData = new FormData(event.currentTarget);
+    const formData = new FormData(formElement);
 
     const values = Object.fromEntries(formData.entries());
 
@@ -754,15 +732,18 @@ function ContactForm({ form, contactInfo, isRTL }) {
       }
     });
 
-    // Honeypot protection
+    /* HONEYPOT PROTECTION */
+
     if (values.website) {
-      showStatus("success", 8000);
+      formElement.reset();
+      setErrors({});
+      showStatus("idle");
       return;
     }
 
     delete values.website;
 
-    // VALIDATION
+    /* VALIDATION */
 
     const foundErrors = validate(values, form);
 
@@ -781,7 +762,7 @@ function ContactForm({ form, contactInfo, isRTL }) {
 
     setErrors({});
 
-    // FIND OFFICIAL EMAIL
+    /* FIND CONTACT EMAIL */
 
     const target = contactInfo.find((item) => item.icon === "email")?.value;
 
@@ -790,7 +771,7 @@ function ContactForm({ form, contactInfo, isRTL }) {
       return;
     }
 
-    // PREPARE EMAIL
+    /* PREPARE EMAIL */
 
     const body = [
       `Name: ${values.firstName} ${values.lastName}`,
@@ -805,14 +786,15 @@ function ContactForm({ form, contactInfo, isRTL }) {
       values.subject,
     )}&body=${encodeURIComponent(body)}`;
 
-    // OPEN EMAIL APPLICATION
+    /* OPEN EMAIL APPLICATION */
 
     try {
       window.location.href = mailtoURL;
 
       showStatus("mailto", 8000);
+      formElement.reset();
     } catch (error) {
-      console.error(error);
+      console.error("Contact email error:", error);
       showStatus("error");
     }
   };
@@ -835,7 +817,7 @@ function ContactForm({ form, contactInfo, isRTL }) {
       {/* STATUS MESSAGES */}
 
       <div aria-live="polite" aria-atomic="true" className="empty:hidden">
-        {(status === "success" || status === "mailto") && (
+        {status === "mailto" && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -863,7 +845,6 @@ function ContactForm({ form, contactInfo, isRTL }) {
       {/* FORM */}
 
       <form
-        ref={formRef}
         onSubmit={handleSubmit}
         onInput={handleInput}
         noValidate
@@ -899,6 +880,7 @@ function ContactForm({ form, contactInfo, isRTL }) {
                 field={field}
                 config={form.fields[field.name]}
                 error={errors[field.name]}
+                isRTL={isRTL}
               />
             ))}
           </div>
@@ -908,9 +890,7 @@ function ContactForm({ form, contactInfo, isRTL }) {
 
         <button
           type="submit"
-          disabled={status === "sending"}
-          aria-busy={status === "sending"}
-          className="group inline-flex min-h-[52px] w-full items-center justify-center gap-3 rounded-xl bg-[#087B5A] px-6 py-4 text-sm font-bold text-white shadow-md transition-[transform,background-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:bg-[#0B3D2E] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#087B5A] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0 motion-reduce:transition-none motion-reduce:hover:transform-none"
+          className="group inline-flex min-h-[52px] w-full items-center justify-center gap-3 rounded-xl bg-[#087B5A] px-6 py-4 text-sm font-bold text-white shadow-md transition-[transform,background-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:bg-[#0B3D2E] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#087B5A] focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:transform-none"
         >
           <span>{form.buttonText}</span>
 

@@ -32,6 +32,19 @@ const COLORS = {
 };
 
 /* =====================================================
+   LANGUAGE HELPER
+===================================================== */
+
+const normalizeLanguage = (language) => {
+  const lang = String(language || "en").toLowerCase();
+
+  if (["fa", "fa-af", "dr", "dari"].includes(lang)) return "fa";
+  if (["ps", "ps-af", "pas", "pashto"].includes(lang)) return "ps";
+
+  return "en";
+};
+
+/* =====================================================
    TRANSLATIONS
 ===================================================== */
 
@@ -150,57 +163,6 @@ const TRANSLATIONS = {
       "په افغانستان کې د دافا د فعالیتونو نقشه. د کیبورډ له لارې د لاسرسي لپاره د ولایتونو له لېست څخه کار واخلئ.",
   },
 };
-
-/* =====================================================
-   LANGUAGE HOOK
-   Follows the DAFA navbar language selection.
-===================================================== */
-
-function useDafaLanguage() {
-  const [language, setLanguage] = useState(() => {
-    try {
-      const saved = localStorage.getItem("dafa:language");
-      return TRANSLATIONS[saved] ? saved : "en";
-    } catch {
-      return "en";
-    }
-  });
-
-  useEffect(() => {
-    const updateLanguage = () => {
-      let current = "en";
-
-      try {
-        current =
-          document.documentElement.lang ||
-          localStorage.getItem("dafa:language") ||
-          "en";
-      } catch {
-        current = document.documentElement.lang || "en";
-      }
-
-      setLanguage(TRANSLATIONS[current] ? current : "en");
-    };
-
-    updateLanguage();
-
-    const observer = new MutationObserver(updateLanguage);
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["lang", "dir"],
-    });
-
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
-
-  return language;
-}
 
 /* =====================================================
    PROVINCE DATA
@@ -563,10 +525,12 @@ const MAP_CSS = `
    UI COMPONENTS
 ===================================================== */
 
-function SectionShell({ label, children }) {
+function SectionShell({ label, children, language }) {
   return (
     <section
       aria-label={label}
+      lang={language}
+      dir={language === "en" ? "ltr" : "rtl"}
       className="bg-[#F7FBF8] py-10 sm:py-12 lg:py-14"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 xl:px-12">
@@ -614,8 +578,6 @@ function ProvinceDetails({
   t,
   language,
 }) {
-  const isRTL = language !== "en";
-
   const provinceName =
     language === "ps"
       ? active?.namePs
@@ -716,10 +678,18 @@ function ProvinceDetails({
    MAIN COMPONENT
 ===================================================== */
 
-export default function WhereWeWork() {
-  const language = useDafaLanguage();
-  const t = TRANSLATIONS[language] || TRANSLATIONS.en;
-  const isRTL = language !== "en";
+export default function WhereWeWork({ language = "en" }) {
+  const currentLanguage = normalizeLanguage(language);
+  const t = TRANSLATIONS[currentLanguage];
+  const isRTL = currentLanguage !== "en";
+
+  const langAttribute =
+    currentLanguage === "fa"
+      ? "fa-AF"
+      : currentLanguage === "ps"
+        ? "ps-AF"
+        : "en";
+
   const reduceMotion = useReducedMotion();
 
   const [geoData, setGeoData] = useState(null);
@@ -754,10 +724,12 @@ export default function WhereWeWork() {
         if (!data || !["FeatureCollection", "Feature"].includes(data.type)) {
           throw new Error("The GeoJSON file has an invalid structure.");
         }
+
         setGeoData(data);
       })
       .catch((err) => {
         if (err.name === "AbortError") return;
+
         console.error("GeoJSON error:", err);
         setError(err.message || "Could not load the map.");
       });
@@ -838,7 +810,7 @@ export default function WhereWeWork() {
       const boxW = Math.abs(northEast.x - southWest.x);
       const boxH = Math.abs(southWest.y - northEast.y);
 
-      const secondary = language === "ps" ? shape.namePs : shape.nameFa;
+      const secondary = currentLanguage === "ps" ? shape.namePs : shape.nameFa;
 
       const textW = Math.max(
         shape.name.length * 5.6,
@@ -918,7 +890,7 @@ export default function WhereWeWork() {
         keyboard: false,
         icon: L.divIcon({
           className: "dafa-label",
-          html: labelHtml(shape, language),
+          html: labelHtml(shape, currentLanguage),
           iconSize: [0, 0],
         }),
       }).addTo(labelGroup);
@@ -965,7 +937,7 @@ export default function WhereWeWork() {
       labelsRef.current = [];
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mapData, reduceMotion, language]);
+  }, [mapData, reduceMotion, currentLanguage]);
 
   /* ---------- RESTYLE PROVINCES ---------- */
 
@@ -1032,7 +1004,7 @@ export default function WhereWeWork() {
 
   if (!geoData && !error) {
     return (
-      <SectionShell label={t.sectionLabel}>
+      <SectionShell label={t.sectionLabel} language={langAttribute}>
         <div
           role="status"
           className="flex min-h-[300px] items-center justify-center rounded-2xl border border-[#0B3D2E]/10 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.05)] sm:rounded-3xl"
@@ -1057,7 +1029,7 @@ export default function WhereWeWork() {
 
   if (failure) {
     return (
-      <SectionShell label={t.sectionLabel}>
+      <SectionShell label={t.sectionLabel} language={langAttribute}>
         <div
           role="alert"
           className="rounded-2xl border border-red-200 bg-white p-8 text-center sm:rounded-3xl"
@@ -1087,7 +1059,7 @@ export default function WhereWeWork() {
     <MotionConfig reducedMotion="user">
       <section
         dir={isRTL ? "rtl" : "ltr"}
-        lang={language}
+        lang={langAttribute}
         aria-labelledby="where-we-work-title"
         className="relative overflow-hidden bg-[#F7FBF8] py-10 sm:py-12 lg:py-14"
         style={{
@@ -1127,11 +1099,13 @@ export default function WhereWeWork() {
               />
             </div>
 
-            {/* Clean title: no colored background or highlight */}
-
             <h2
               id="where-we-work-title"
-              className="text-center text-2xl font-extrabold leading-[1.2] tracking-[-0.035em] text-[#0F172A] sm:text-3xl lg:text-[2.7rem]"
+              className={`text-center text-2xl font-extrabold text-[#0F172A] sm:text-3xl lg:text-[2.7rem] ${
+                isRTL
+                  ? "leading-[1.65] tracking-normal"
+                  : "leading-[1.2] tracking-[-0.035em]"
+              }`}
             >
               {t.title}
             </h2>
@@ -1232,7 +1206,7 @@ export default function WhereWeWork() {
                     onClear={() => setSelectedId(null)}
                     reduceMotion={reduceMotion}
                     t={t}
-                    language={language}
+                    language={currentLanguage}
                   />
                 </div>
 
@@ -1256,9 +1230,9 @@ export default function WhereWeWork() {
 
                     {PROVINCES_SORTED.map((province) => (
                       <option key={province.id} value={province.id}>
-                        {language === "ps"
+                        {currentLanguage === "ps"
                           ? province.namePs
-                          : language === "fa"
+                          : currentLanguage === "fa"
                             ? province.nameFa
                             : province.name}
                       </option>

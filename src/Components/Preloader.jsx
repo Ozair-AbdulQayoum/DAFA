@@ -22,6 +22,12 @@ import LOGO from "../assets/DAFA-New-Logo.jpg";
 
 const EASE = [0.22, 1, 0.36, 1];
 
+const LANGUAGE_CODES = {
+  en: "en",
+  fa: "fa-AF",
+  ps: "ps-AF",
+};
+
 // ============================================
 // TRANSLATIONS
 // ============================================
@@ -86,54 +92,23 @@ const translations = {
 };
 
 // ============================================
-// LANGUAGE HOOK
-// FOLLOWS NAVBAR LANGUAGE
+// LANGUAGE NORMALIZATION
 // ============================================
 
-function usePreloaderLanguage() {
-  const [language, setLanguage] = useState(() => {
-    try {
-      const saved = localStorage.getItem("dafa:language");
-      return translations[saved] ? saved : "en";
-    } catch {
-      return "en";
-    }
-  });
+function normalizeLanguage(language) {
+  const value = String(language || "en")
+    .trim()
+    .toLowerCase();
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      let currentLanguage = "en";
+  if (["fa", "fa-af", "dari", "dr"].includes(value)) {
+    return "fa";
+  }
 
-      try {
-        currentLanguage =
-          document.documentElement.lang ||
-          localStorage.getItem("dafa:language") ||
-          "en";
-      } catch {
-        currentLanguage = document.documentElement.lang || "en";
-      }
+  if (["ps", "ps-af", "pas", "pashto"].includes(value)) {
+    return "ps";
+  }
 
-      setLanguage(translations[currentLanguage] ? currentLanguage : "en");
-    };
-
-    updateLanguage();
-
-    const observer = new MutationObserver(updateLanguage);
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["lang", "dir"],
-    });
-
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
-
-  return language;
+  return "en";
 }
 
 // ============================================
@@ -146,13 +121,18 @@ function usePageLoaded() {
   );
 
   useEffect(() => {
-    const handleLoad = () => setLoaded(true);
-
     if (document.readyState === "complete") {
       setLoaded(true);
-    } else {
-      window.addEventListener("load", handleLoad, { once: true });
+      return;
     }
+
+    const handleLoad = () => {
+      setLoaded(true);
+    };
+
+    window.addEventListener("load", handleLoad, {
+      once: true,
+    });
 
     return () => {
       window.removeEventListener("load", handleLoad);
@@ -197,7 +177,7 @@ function ConnectionMessage({ status, t }) {
 
   return (
     <motion.div
-      key={status}
+      key="offline"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
@@ -229,7 +209,7 @@ function ConnectionMessage({ status, t }) {
 // GLOBAL CONNECTION NOTIFICATION
 // ============================================
 
-function GlobalConnectionMessage({ status, t }) {
+function GlobalConnectionMessage({ status, t, isRTL }) {
   const offline = status === "offline";
 
   return (
@@ -240,10 +220,16 @@ function GlobalConnectionMessage({ status, t }) {
           initial={{ opacity: 0, y: 25, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 15, scale: 0.95 }}
-          transition={{ duration: 0.3, ease: "easeOut" }}
+          transition={{
+            duration: 0.3,
+            ease: "easeOut",
+          }}
           role="alert"
           aria-live="assertive"
-          className="fixed bottom-6 right-6 z-[10000] w-[320px] max-w-[calc(100vw-32px)] rounded-xl border border-white/10 bg-[#0B3028] p-4 text-white shadow-2xl backdrop-blur-md"
+          dir={isRTL ? "rtl" : "ltr"}
+          className={`fixed bottom-6 z-[10000] w-[320px] max-w-[calc(100vw-32px)] rounded-xl border border-white/10 bg-[#0B3028] p-4 text-white shadow-2xl backdrop-blur-md ${
+            isRTL ? "left-6" : "right-6"
+          }`}
         >
           <div className="flex items-start gap-3">
             <span className="relative mt-1 flex h-2.5 w-2.5 shrink-0">
@@ -310,6 +296,10 @@ function Preloader({ isFirst, onDone, connectionStatus, t, language, isRTL }) {
       return controls;
     };
 
+    // ========================================
+    // EXPERIENCE COUNTER
+    // ========================================
+
     const animateCounter = () => {
       return new Promise((resolve) => {
         if (reduce) {
@@ -330,11 +320,14 @@ function Preloader({ isFirst, onDone, connectionStatus, t, language, isRTL }) {
             return;
           }
 
-          if (!startTime) startTime = timestamp;
+          if (!startTime) {
+            startTime = timestamp;
+          }
 
           const progress = Math.min((timestamp - startTime) / duration, 1);
 
           const eased = 1 - Math.pow(1 - progress, 3);
+
           const value = Math.round(eased * 36);
 
           if (countRef.current) {
@@ -351,6 +344,10 @@ function Preloader({ isFirst, onDone, connectionStatus, t, language, isRTL }) {
         frameRef.current = requestAnimationFrame(update);
       });
     };
+
+    // ========================================
+    // PLAY ANIMATIONS
+    // ========================================
 
     const startAnimation = async () => {
       await Promise.all([
@@ -430,8 +427,9 @@ function Preloader({ isFirst, onDone, connectionStatus, t, language, isRTL }) {
     return () => {
       cancelled = true;
 
-      if (frameRef.current) {
+      if (frameRef.current !== null) {
         cancelAnimationFrame(frameRef.current);
+        frameRef.current = null;
       }
 
       running.forEach((animation) => animation.stop());
@@ -460,7 +458,7 @@ function Preloader({ isFirst, onDone, connectionStatus, t, language, isRTL }) {
       role="status"
       aria-label={t.loading}
       dir={isRTL ? "rtl" : "ltr"}
-      lang={language}
+      lang={LANGUAGE_CODES[language]}
       initial={false}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -590,47 +588,68 @@ function Preloader({ isFirst, onDone, connectionStatus, t, language, isRTL }) {
 // PRELOADER GATE
 // ============================================
 
-export default function PreloaderGate({ children }) {
+export default function PreloaderGate({ children, language = "en" }) {
   const { pathname } = useLocation();
 
-  const language = usePreloaderLanguage();
+  const currentLanguage = normalizeLanguage(language);
 
-  const t = translations[language];
+  const t = translations[currentLanguage];
 
-  const isRTL = language === "fa" || language === "ps";
+  const isRTL = currentLanguage === "fa" || currentLanguage === "ps";
 
   const { status: connectionStatus } = useInternetConnection();
 
-  const [visit, setVisit] = useState({
+  // ==========================================
+  // VISIT STATE
+  // ==========================================
+
+  const [visit, setVisit] = useState(() => ({
     id: 0,
     pathname,
     done: false,
-  });
+  }));
 
   const siteRef = useRef(null);
 
   // ==========================================
-  // RESTART PRELOADER ON ROUTE CHANGE
+  // ROUTE CHANGE DETECTION
   // ==========================================
 
-  if (visit.pathname !== pathname) {
-    setVisit((current) => ({
-      id: current.id + 1,
-      pathname,
-      done: false,
-    }));
-  }
+  useLayoutEffect(() => {
+    setVisit((current) => {
+      if (current.pathname === pathname) {
+        return current;
+      }
+
+      return {
+        id: current.id + 1,
+        pathname,
+        done: false,
+      };
+    });
+  }, [pathname]);
 
   const { id, done } = visit;
 
+  // ==========================================
+  // FINISH HANDLER
+  // ==========================================
+
   const finish = useCallback(() => {
-    setVisit((current) =>
-      current.id === id ? { ...current, done: true } : current,
-    );
+    setVisit((current) => {
+      if (current.id !== id) {
+        return current;
+      }
+
+      return {
+        ...current,
+        done: true,
+      };
+    });
   }, [id]);
 
   // ==========================================
-  // BLOCK WEBSITE DURING PRELOADER
+  // SCROLL LOCK & CONTENT ACCESSIBILITY
   // ==========================================
 
   useLayoutEffect(() => {
@@ -639,13 +658,14 @@ export default function PreloaderGate({ children }) {
     if (!site) return;
 
     const previousOverflow = document.body.style.overflow;
+    const previousInert = site.inert;
 
     site.inert = !done;
 
     document.body.style.overflow = done ? previousOverflow : "hidden";
 
     return () => {
-      site.inert = false;
+      site.inert = previousInert;
       document.body.style.overflow = previousOverflow;
     };
   }, [done]);
@@ -670,7 +690,7 @@ export default function PreloaderGate({ children }) {
             onDone={finish}
             connectionStatus={connectionStatus}
             t={t}
-            language={language}
+            language={currentLanguage}
             isRTL={isRTL}
           />
         )}
@@ -678,7 +698,13 @@ export default function PreloaderGate({ children }) {
 
       {/* GLOBAL OFFLINE NOTIFICATION */}
 
-      {done && <GlobalConnectionMessage status={connectionStatus} t={t} />}
+      {done && (
+        <GlobalConnectionMessage
+          status={connectionStatus}
+          t={t}
+          isRTL={isRTL}
+        />
+      )}
     </>
   );
 }

@@ -1,75 +1,98 @@
 import { useEffect } from "react";
 import logo from "../assets/DAFA-New-Logo.jpg";
 
+// ============================================
+// PAGE TITLE TRANSLATIONS
+// ============================================
+
 const pageTitles = {
   en: {
     brand: "DAFA",
     agency: "Demining Agency for Afghanistan",
   },
+
   fa: {
     brand: "دافا",
     agency: "مؤسسه ماین‌پاکی برای افغانستان",
   },
+
   ps: {
     brand: "دافا",
     agency: "د افغانستان د ماین پاکۍ مؤسسه",
   },
 };
 
-export default function PageTitle({ title = "DAFA" }) {
+// ============================================
+// LANGUAGE NORMALIZATION
+// ============================================
+
+function normalizeLanguage(language) {
+  const value = String(language || "en")
+    .trim()
+    .toLowerCase();
+
+  if (["fa", "fa-af", "dari", "dr"].includes(value)) {
+    return "fa";
+  }
+
+  if (["ps", "ps-af", "pas", "pashto"].includes(value)) {
+    return "ps";
+  }
+
+  return "en";
+}
+
+// ============================================
+// FAVICON MANAGEMENT
+// ============================================
+
+function updateFavicon() {
+  let favicon = document.querySelector("link[rel~='icon']");
+
+  if (!favicon) {
+    favicon = document.createElement("link");
+    favicon.rel = "icon";
+    document.head.appendChild(favicon);
+  }
+
+  favicon.type = "image/jpeg";
+  favicon.href = logo;
+}
+
+// ============================================
+// PAGE TITLE COMPONENT
+// ============================================
+
+export default function PageTitle({ title = "DAFA", language = "en" }) {
+  const currentLanguage = normalizeLanguage(language);
+
   useEffect(() => {
-    const updatePageTitle = () => {
-      let language = "en";
+    const translation = pageTitles[currentLanguage];
 
-      try {
-        language =
-          document.documentElement.lang ||
-          localStorage.getItem("dafa:language") ||
-          "en";
-      } catch {
-        language = document.documentElement.lang || "en";
-      }
+    // ========================================
+    // RESOLVE PAGE TITLE
+    // ========================================
 
-      if (!["en", "fa", "ps"].includes(language)) {
-        language = "en";
-      }
+    let translatedTitle = translation.brand;
 
-      const translation = pageTitles[language];
-
-      const translatedTitle = title === "DAFA" ? translation.brand : title;
-
-      document.title = `${translatedTitle} | ${translation.agency}`;
-    };
-
-    updatePageTitle();
-
-    // DAFA favicon
-    let favicon = document.querySelector("link[rel~='icon']");
-
-    if (!favicon) {
-      favicon = document.createElement("link");
-      favicon.rel = "icon";
-      document.head.appendChild(favicon);
+    if (typeof title === "string") {
+      translatedTitle = title.trim() === "DAFA" ? translation.brand : title;
+    } else if (title && typeof title === "object" && !Array.isArray(title)) {
+      translatedTitle = title[currentLanguage] || title.en || translation.brand;
     }
 
-    favicon.type = "image/jpeg";
-    favicon.href = logo;
+    // ========================================
+    // UPDATE BROWSER TAB TITLE
+    // ========================================
 
-    // Detect language changes
-    const observer = new MutationObserver(updatePageTitle);
+    document.title = `${translatedTitle} | ${translation.agency}`;
 
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["lang"],
-    });
+    // ========================================
+    // UPDATE DAFA FAVICON
+    // ========================================
 
-    window.addEventListener("storage", updatePageTitle);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("storage", updatePageTitle);
-    };
-  }, [title]);
+    updateFavicon();
+  }, [title, currentLanguage]);
 
   return null;
 }

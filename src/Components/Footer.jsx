@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FaChevronRight,
@@ -234,6 +233,16 @@ const CONTACT_ICONS = {
 
 const cx = (...classes) => classes.filter(Boolean).join(" ");
 
+const normalizeLanguage = (language) => {
+  const lang = String(language || "en").toLowerCase();
+
+  if (["fa", "fa-af", "dr", "dari"].includes(lang)) return "fa";
+
+  if (["ps", "ps-af", "pas", "pashto"].includes(lang)) return "ps";
+
+  return "en";
+};
+
 const isExternal = (path = "") => /^(https?:|mailto:|tel:|\/\/)/i.test(path);
 
 const isWebUrl = (url = "") => /^https?:\/\//i.test(url);
@@ -245,63 +254,23 @@ const focusRing =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] focus-visible:ring-offset-2 focus-visible:ring-offset-[#06281E]";
 
 /* =====================================================
-   LANGUAGE HOOK
-   Follows the language selected in Navbar
-===================================================== */
-
-function useFooterLanguage() {
-  const [language, setLanguage] = useState(() => {
-    try {
-      const savedLanguage = localStorage.getItem("dafa:language");
-      return translations[savedLanguage] ? savedLanguage : "en";
-    } catch {
-      return "en";
-    }
-  });
-
-  useEffect(() => {
-    const updateLanguage = () => {
-      const currentLanguage =
-        document.documentElement.lang ||
-        localStorage.getItem("dafa:language") ||
-        "en";
-
-      setLanguage(translations[currentLanguage] ? currentLanguage : "en");
-    };
-
-    // Initial language
-    updateLanguage();
-
-    // Listen for language changes made by Navbar
-    const observer = new MutationObserver(updateLanguage);
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["lang", "dir"],
-    });
-
-    // Also support changes from another browser tab
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
-
-  return language;
-}
-
-/* =====================================================
    MAIN FOOTER
+   LANGUAGE IS CONTROLLED BY APP.JSX
 ===================================================== */
 
-export default function Footer() {
-  const language = useFooterLanguage();
+export default function Footer({ language = "en" }) {
+  const currentLanguage = normalizeLanguage(language);
 
-  const t = translations[language];
+  const t = translations[currentLanguage];
 
-  const isRTL = language === "fa" || language === "ps";
+  const isRTL = currentLanguage !== "en";
+
+  const langAttribute =
+    currentLanguage === "fa"
+      ? "fa-AF"
+      : currentLanguage === "ps"
+        ? "ps-AF"
+        : "en";
 
   const year = new Date().getFullYear();
 
@@ -319,7 +288,7 @@ export default function Footer() {
   return (
     <footer
       dir={isRTL ? "rtl" : "ltr"}
-      lang={language}
+      lang={langAttribute}
       style={{ fontFamily }}
       className="w-full bg-[#06281E] text-white"
       aria-labelledby="footer-heading"
@@ -375,7 +344,7 @@ export default function Footer() {
                 <ul className="mt-4 flex flex-wrap gap-2.5">
                   {visibleSocials.map((social) => (
                     <li key={itemKey(social, "social")}>
-                      <SocialButton social={social} language={language} t={t} />
+                      <SocialButton social={social} t={t} />
                     </li>
                   ))}
                 </ul>
@@ -415,7 +384,10 @@ export default function Footer() {
 
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {FOOTER_DATA.contactInfo.map((contact) => (
-                <li key={itemKey(contact, contact.type)} className="flex">
+                <li
+                  key={itemKey(contact, contact.type)}
+                  className="flex min-w-0"
+                >
                   <ContactItem {...contact} t={t} />
                 </li>
               ))}
@@ -478,7 +450,7 @@ function FooterLink({ path, className, children }) {
    SOCIAL BUTTON
 ===================================================== */
 
-function SocialButton({ social, language, t }) {
+function SocialButton({ social, t }) {
   const Icon = SOCIAL_ICONS[social.icon.toLowerCase()];
 
   return (
@@ -488,7 +460,8 @@ function SocialButton({ social, language, t }) {
       rel="noopener noreferrer"
       aria-label={`${social.label} (${t.socialNewTab})`}
       className={cx(
-        "group flex h-11 w-11 items-center justify-center rounded-lg border border-white/[0.10] text-white/65 transition-[transform,background-color,border-color,color] duration-200",
+        "group flex h-11 w-11 items-center justify-center rounded-lg border border-white/[0.10] text-white/65",
+        "transition-[transform,background-color,border-color,color] duration-200",
         "hover:-translate-y-0.5 hover:border-[#F97316] hover:bg-[#F97316] hover:text-white",
         "motion-reduce:transition-none motion-reduce:hover:transform-none",
         focusRing,
@@ -521,8 +494,10 @@ function FooterColumn({ column, t, isRTL }) {
             <FooterLink
               path={item.path}
               className={cx(
-                "group inline-flex min-h-[32px] items-center gap-2 rounded text-sm text-white/65 transition-[transform,color] duration-200",
-                "hover:translate-x-1 hover:text-white motion-reduce:transition-none motion-reduce:hover:transform-none",
+                "group inline-flex min-h-[32px] items-center gap-2 rounded text-sm text-white/65",
+                "transition-[transform,color] duration-200 hover:text-white",
+                isRTL ? "hover:-translate-x-1" : "hover:translate-x-1",
+                "motion-reduce:transition-none motion-reduce:hover:transform-none",
                 focusRing,
               )}
             >
@@ -530,7 +505,9 @@ function FooterColumn({ column, t, isRTL }) {
                 size={7}
                 aria-hidden="true"
                 className={cx(
-                  "shrink-0 text-[#F97316] opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none",
+                  "shrink-0 text-[#F97316] opacity-0 transition-opacity duration-200",
+                  "group-hover:opacity-100 group-focus-visible:opacity-100",
+                  "motion-reduce:transition-none",
                   isRTL && "rotate-180",
                 )}
               />
@@ -548,7 +525,7 @@ function FooterColumn({ column, t, isRTL }) {
    CONTACT ITEM
 ===================================================== */
 
-function ContactItem({ type, title, value = "", t }) {
+function ContactItem({ type, value = "", t }) {
   const Icon = CONTACT_ICONS[type];
 
   if (!Icon) return null;
@@ -562,6 +539,13 @@ function ContactItem({ type, title, value = "", t }) {
         ? `tel:${value.replace(/[^\d+]/g, "")}`
         : null;
 
+  const label =
+    type === "location"
+      ? t.headOffice
+      : type === "postbox"
+        ? t.postBox
+        : t[type];
+
   const body = (
     <>
       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0A5A42] text-[#A7DCC9] transition-colors duration-200 group-hover:bg-[#087B5A] motion-reduce:transition-none">
@@ -569,17 +553,7 @@ function ContactItem({ type, title, value = "", t }) {
       </div>
 
       <div className="min-w-0">
-        <p className="text-xs font-semibold text-white/55">
-          {
-            t[
-              type === "location"
-                ? "headOffice"
-                : type === "postbox"
-                  ? "postBox"
-                  : type
-            ]
-          }
-        </p>
+        <p className="text-xs font-semibold text-white/55">{label}</p>
 
         <p className="mt-0.5 break-words text-sm font-medium leading-6 text-white/80">
           {value}
@@ -596,7 +570,8 @@ function ContactItem({ type, title, value = "", t }) {
       href={href}
       className={cx(
         baseClass,
-        "transition-colors duration-200 hover:border-[#087B5A]/60 hover:bg-white/[0.045] motion-reduce:transition-none",
+        "transition-colors duration-200 hover:border-[#087B5A]/60 hover:bg-white/[0.045]",
+        "motion-reduce:transition-none",
         focusRing,
       )}
     >

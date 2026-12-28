@@ -1,7 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
-
 import {
   FaArrowLeft,
   FaBriefcase,
@@ -10,12 +9,7 @@ import {
   FaGraduationCap,
   FaMapMarkerAlt,
   FaUsers,
-  FaChevronRight,
 } from "react-icons/fa";
-
-// ============================================================
-// DAFA MEMBERS / PERSONNEL PROFILE DATA
-// ============================================================
 
 const members = {
   director: {
@@ -61,7 +55,6 @@ const members = {
       },
     ],
   },
-
   "administration-manager": {
     name: "Sarah Johnson",
     position: "HR / Admin Manager",
@@ -98,7 +91,6 @@ const members = {
       },
     ],
   },
-
   "administration-officer": {
     name: "Michael Smith",
     position: "HR / Admin Officer",
@@ -135,7 +127,6 @@ const members = {
       },
     ],
   },
-
   "liaison-officer": {
     name: "Emily Davis",
     position: "Liaison Officer",
@@ -172,7 +163,6 @@ const members = {
       },
     ],
   },
-
   "finance-manager": {
     name: "Daniel Wilson",
     position: "Finance Manager",
@@ -209,7 +199,6 @@ const members = {
       },
     ],
   },
-
   "finance-officer": {
     name: "James Anderson",
     position: "Finance Officer",
@@ -245,7 +234,6 @@ const members = {
       },
     ],
   },
-
   "assistant-finance-officer": {
     name: "Robert Taylor",
     position: "Assistant Finance Officer",
@@ -277,7 +265,6 @@ const members = {
       },
     ],
   },
-
   "finance-grants-officer": {
     name: "Olivia Martin",
     position: "Finance & Grants Officer",
@@ -309,7 +296,6 @@ const members = {
       },
     ],
   },
-
   "cashier-finance-assistant": {
     name: "Sophia Moore",
     position: "Cashier / Finance Assistant",
@@ -341,7 +327,6 @@ const members = {
       },
     ],
   },
-
   "logistics-manager": {
     name: "William Thomas",
     position: "Logistics / Support Manager",
@@ -383,7 +368,6 @@ const members = {
       },
     ],
   },
-
   "logistics-officer": {
     name: "Christopher Jackson",
     position: "Logistics Officer",
@@ -416,7 +400,6 @@ const members = {
       },
     ],
   },
-
   "logistics-assistant": {
     name: "Matthew White",
     position: "Logistics Assistant",
@@ -444,7 +427,6 @@ const members = {
       },
     ],
   },
-
   storekeeper: {
     name: "David Harris",
     position: "Storekeeper",
@@ -480,7 +462,6 @@ const members = {
       },
     ],
   },
-
   "logistics-coordinator": {
     name: "Jessica Clark",
     position: "Logistics Coordinator",
@@ -512,7 +493,6 @@ const members = {
       },
     ],
   },
-
   "head-of-operations": {
     name: "Andrew Lewis",
     position: "Head of Operations",
@@ -550,7 +530,6 @@ const members = {
       },
     ],
   },
-
   "operations-manager": {
     name: "Daniel Walker",
     position: "Operations Manager",
@@ -587,7 +566,6 @@ const members = {
       },
     ],
   },
-
   "operations-officer": {
     name: "Mark Robinson",
     position: "Operations Officer",
@@ -620,7 +598,6 @@ const members = {
       },
     ],
   },
-
   "common-mobilizer": {
     name: "Ahmed Rahimi",
     position: "Common Mobilizer",
@@ -652,7 +629,6 @@ const members = {
       },
     ],
   },
-
   "qa-manager": {
     name: "Thomas Edwards",
     position: "QA Manager",
@@ -690,7 +666,6 @@ const members = {
       },
     ],
   },
-
   "qa-officer": {
     name: "George Adams",
     position: "QA Officer",
@@ -727,7 +702,6 @@ const members = {
       },
     ],
   },
-
   "qa-inspector": {
     name: "Daniel Green",
     position: "QA Inspector",
@@ -764,7 +738,6 @@ const members = {
       },
     ],
   },
-
   "mis-manager": {
     name: "Alex Johnson",
     position: "MIS Manager",
@@ -801,7 +774,6 @@ const members = {
       },
     ],
   },
-
   "mis-officer": {
     name: "Ryan Williams",
     position: "MIS Officer",
@@ -838,7 +810,6 @@ const members = {
       },
     ],
   },
-
   "data-processor": {
     name: "Kevin Martinez",
     position: "Data Processor",
@@ -872,176 +843,574 @@ const members = {
   },
 };
 
-// ============================================================
-// MEMBER PROFILE PAGE
-// ============================================================
+// Anything missing here falls back to the English text in members
+const ui = {
+  en: {
+    members: "Members",
+    notFound: "Profile Not Found",
+    notFoundText:
+      "The requested member profile could not be found or may no longer be available.",
+    back: "Back to Members",
+    profile: "Professional Profile",
+    about: "About",
+    overview: "Overview",
+    info: "Professional Information",
+    position: "Position",
+    department: "Department",
+    experience: "Experience",
+    location: "Location",
+    roles: "Role & Responsibilities",
+    areas: "Areas of Responsibility",
+    areasText:
+      "Key responsibilities and areas of professional contribution within the organization.",
+    edu: "Education & Training",
+    eduTitle: "Education & Professional Development",
+    career: "Career",
+    careerTitle: "Professional Experience",
+    careerText: "A summary of the professional journey and previous roles.",
+    people: "DAFA People",
+    explore: "Explore our leadership and professional team.",
+    all: "View All Members",
+  },
+  fa: {
+    members: "اعضا",
+    notFound: "پروفایل یافت نشد",
+    notFoundText: "پروفایل عضو مورد نظر یافت نشد یا دیگر در دسترس نیست.",
+    back: "بازگشت به اعضا",
+    profile: "پروفایل مسلکی",
+    about: "دربارهٔ",
+    overview: "نمای کلی",
+    info: "معلومات مسلکی",
+    position: "وظیفه",
+    department: "بخش",
+    experience: "تجربه",
+    location: "موقعیت",
+    roles: "نقش و مسئولیت‌ها",
+    areas: "ساحات مسئولیت",
+    areasText: "مسئولیت‌های کلیدی و ساحات همکاری مسلکی در اداره.",
+    edu: "تحصیلات و آموزش",
+    eduTitle: "تحصیلات و انکشاف مسلکی",
+    career: "سابقهٔ کاری",
+    careerTitle: "تجربهٔ مسلکی",
+    careerText: "خلاصه‌ای از مسیر مسلکی و وظایف قبلی.",
+    people: "کارمندان DAFA",
+    explore: "با رهبری و تیم مسلکی ما آشنا شوید.",
+    all: "مشاهدهٔ همهٔ اعضا",
+  },
+  ps: {
+    members: "غړي",
+    notFound: "پروفایل ونه موندل شو",
+    notFoundText: "غوښتل شوی پروفایل ونه موندل شو یا نور شتون نه لري.",
+    back: "غړو ته ستنېدل",
+    profile: "مسلکي پروفایل",
+    about: "په اړه:",
+    overview: "لنډه کتنه",
+    info: "مسلکي معلومات",
+    position: "دنده",
+    department: "څانګه",
+    experience: "تجربه",
+    location: "موقعیت",
+    roles: "رول او مسؤلیتونه",
+    areas: "د مسؤلیت ساحې",
+    areasText: "په اداره کې اصلي مسؤلیتونه او د مسلکي ونډې ساحې.",
+    edu: "زده کړې او روزنې",
+    eduTitle: "زده کړې او مسلکي پرمختګ",
+    career: "کاري مخینه",
+    careerTitle: "مسلکي تجربه",
+    careerText: "د مسلکي سفر او پخوانیو دندو لنډیز.",
+    people: "د DAFA کارکوونکي",
+    explore: "زموږ له مشرتابه او مسلکي ټیم سره اشنا شئ.",
+    all: "ټول غړي وګورئ",
+  },
+};
+
+// English value -> [Dari, Pashto]
+const terms = {
+  "Bachelor's Degree": ["لیسانس", "لیسانس"],
+  "Bachelor's Degree in Business Administration": [
+    "لیسانس اداره و تجارت",
+    "د سوداګرۍ ادارې لیسانس",
+  ],
+  "Bachelor's Degree in Accounting or Finance": [
+    "لیسانس محاسبه یا امور مالی",
+    "د محاسبې یا مالي چارو لیسانس",
+  ],
+  "Bachelor's Degree in Accounting": ["لیسانس محاسبه", "د محاسبې لیسانس"],
+  "Bachelor's Degree in Finance": ["لیسانس امور مالی", "د مالي چارو لیسانس"],
+  "Bachelor's Degree in Information Technology": [
+    "لیسانس تکنالوژی معلوماتی",
+    "د معلوماتي ټکنالوژۍ لیسانس",
+  ],
+  "Professional Administrative Training": [
+    "آموزش مسلکی اداری",
+    "مسلکي اداري روزنه",
+  ],
+  "Human Resources Management Training": [
+    "آموزش مدیریت منابع بشری",
+    "د بشري منابعو د مدیریت روزنه",
+  ],
+  "Human Resources Training": ["آموزش منابع بشری", "د بشري منابعو روزنه"],
+  "Administrative Management Training": [
+    "آموزش مدیریت اداری",
+    "د اداري مدیریت روزنه",
+  ],
+  "Communication and Coordination Training": [
+    "آموزش ارتباطات و هماهنگی",
+    "د اړیکو او همغږۍ روزنه",
+  ],
+  "Stakeholder Engagement Training": [
+    "آموزش تعامل با جوانب ذیدخل",
+    "له ښکېلو خواوو سره د تعامل روزنه",
+  ],
+  "Professional Financial Management Training": [
+    "آموزش مسلکی مدیریت مالی",
+    "د مالي مدیریت مسلکي روزنه",
+  ],
+  "Accounting and Reporting Training": [
+    "آموزش محاسبه و گزارش‌دهی",
+    "د محاسبې او راپور ورکولو روزنه",
+  ],
+  "Professional Accounting Training": [
+    "آموزش مسلکی محاسبه",
+    "د محاسبې مسلکي روزنه",
+  ],
+  "Financial Reporting Training": [
+    "آموزش گزارش‌دهی مالی",
+    "د مالي راپور ورکولو روزنه",
+  ],
+  "Accounting Software Training": [
+    "آموزش نرم‌افزار محاسبه",
+    "د محاسبې د سافټویر روزنه",
+  ],
+  "Grants Management Training": [
+    "آموزش مدیریت کمک‌های مالی",
+    "د مرستو د مدیریت روزنه",
+  ],
+  "Donor Compliance Training": [
+    "آموزش رعایت شرایط تمویل‌کنندگان",
+    "د تمویلوونکو د شرایطو د مراعاتولو روزنه",
+  ],
+  "Accounting Training": ["آموزش محاسبه", "د محاسبې روزنه"],
+  "Cash Management Training": [
+    "آموزش مدیریت پول نقد",
+    "د نغدو پیسو د مدیریت روزنه",
+  ],
+  "Professional Training in Logistics Management": [
+    "آموزش مسلکی مدیریت لوژستیک",
+    "د لوژستیک د مدیریت مسلکي روزنه",
+  ],
+  "Supply Chain and Resource Management Training": [
+    "آموزش زنجیرهٔ تأمین و مدیریت منابع",
+    "د اکمالاتو ځنځیر او منابعو د مدیریت روزنه",
+  ],
+  "Logistics Management Training": [
+    "آموزش مدیریت لوژستیک",
+    "د لوژستیک د مدیریت روزنه",
+  ],
+  "Logistics and Supply Training": [
+    "آموزش لوژستیک و اکمالات",
+    "د لوژستیک او اکمالاتو روزنه",
+  ],
+  "Storekeeping and Inventory Management Training": [
+    "آموزش گدامداری و مدیریت موجودی",
+    "د ګدام ساتنې او موجودۍ د مدیریت روزنه",
+  ],
+  "Supply Chain Coordination Training": [
+    "آموزش هماهنگی زنجیرهٔ تأمین",
+    "د اکمالاتو ځنځیر د همغږۍ روزنه",
+  ],
+  "Humanitarian Mine Action Training": [
+    "آموزش ماین‌پاکی بشردوستانه",
+    "د بشري ماین پاکۍ روزنه",
+  ],
+  "Operational Management Training": [
+    "آموزش مدیریت عملیاتی",
+    "د عملیاتي مدیریت روزنه",
+  ],
+  "Leadership Development Training": [
+    "آموزش انکشاف رهبری",
+    "د مشرتابه د پرمختګ روزنه",
+  ],
+  "Community Engagement Training": [
+    "آموزش تعامل با جامعه",
+    "له ټولنې سره د تعامل روزنه",
+  ],
+  "Mine Risk Education Training": [
+    "آموزش آگاهی از خطر ماین",
+    "د ماین د خطر د پوهاوي روزنه",
+  ],
+  "Quality Management Training": [
+    "آموزش مدیریت کیفیت",
+    "د کیفیت د مدیریت روزنه",
+  ],
+  "Quality Assurance Training": ["آموزش تضمین کیفیت", "د کیفیت د تضمین روزنه"],
+  "Quality Inspection Training": ["آموزش بازرسی کیفیت", "د کیفیت د کتنې روزنه"],
+  "Database Management Training": [
+    "آموزش مدیریت دیتابیس",
+    "د ډیټابیس د مدیریت روزنه",
+  ],
+  "Management Information Systems Training": [
+    "آموزش سیستم‌های معلومات مدیریت",
+    "د مدیریت د معلوماتي سیستمونو روزنه",
+  ],
+  "Data Analysis Training": ["آموزش تحلیل معلومات", "د معلوماتو د تحلیل روزنه"],
+  "Data Management Training": [
+    "آموزش مدیریت معلومات",
+    "د معلوماتو د مدیریت روزنه",
+  ],
+  "Computer Applications Training": [
+    "آموزش برنامه‌های کمپیوتر",
+    "د کمپیوټر د پروګرامونو روزنه",
+  ],
+  "Administration Officer": ["مسئول اداری", "اداري مامور"],
+  "Administrative Officer": ["مسئول اداری", "اداري مامور"],
+  "Administration Assistant": ["دستیار اداری", "اداري مرستیال"],
+  "Finance Assistant": ["دستیار مالی", "مالي مرستیال"],
+  "Field Operations Officer": ["مسئول عملیات ساحوی", "د ساحوي عملیاتو مامور"],
+  "Field Officer": ["مسئول ساحوی", "ساحوي مامور"],
+  "Field Operations Assistant": [
+    "دستیار عملیات ساحوی",
+    "د ساحوي عملیاتو مرستیال",
+  ],
+  "Data Assistant": ["دستیار معلومات", "د معلوماتو مرستیال"],
+  "Executive Leadership": ["رهبری اجرائیوی", "اجرائیوي مشرتابه"],
+  Administration: ["اداری", "اداري"],
+  Finance: ["مالی", "مالي"],
+  Logistics: ["لوژستیک", "لوژستیک"],
+  Operations: ["عملیات", "عملیات"],
+  "Quality Assurance": ["تضمین کیفیت", "د کیفیت تضمین"],
+  MIS: ["سیستم معلومات مدیریت", "د مدیریت معلوماتي سیستم"],
+  Director: ["رئیس", "رئیس"],
+  "HR / Admin Manager": [
+    "مدیر منابع بشری و اداری",
+    "د بشري منابعو او ادارې مدیر",
+  ],
+  "HR / Admin Officer": [
+    "آمر منابع بشری و اداری",
+    "د بشري منابعو او ادارې مامور",
+  ],
+  "Liaison Officer": ["مسئول ارتباط", "د اړیکو مسؤل"],
+  "Finance Manager": ["مدیر مالی", "مالي مدیر"],
+  "Finance Officer": ["مسئول مالی", "مالي مامور"],
+  "Assistant Finance Officer": ["معاون مسئول مالی", "د مالي مامور مرستیال"],
+  "Finance & Grants Officer": [
+    "مسئول مالی و کمک‌های مالی",
+    "د مالي چارو او مرستو مامور",
+  ],
+  "Cashier / Finance Assistant": [
+    "صندوقدار / دستیار مالی",
+    "خزانه‌دار / مالي مرستیال",
+  ],
+  "Logistics / Support Manager": [
+    "مدیر لوژستیک و پشتیبانی",
+    "د لوژستیک او ملاتړ مدیر",
+  ],
+  "Logistics Officer": ["مسئول لوژستیک", "د لوژستیک مامور"],
+  "Logistics Assistant": ["دستیار لوژستیک", "د لوژستیک مرستیال"],
+  Storekeeper: ["تحویلدار", "تحویلدار"],
+  "Logistics Coordinator": ["هماهنگ‌کنندهٔ لوژستیک", "د لوژستیک همغږی کوونکی"],
+  "Head of Operations": ["آمر عمومی عملیات", "د عملیاتو عمومي مشر"],
+  "Operations Manager": ["مدیر عملیات", "د عملیاتو مدیر"],
+  "Operations Officer": ["مسئول عملیات", "د عملیاتو مامور"],
+  "Common Mobilizer": ["بسیج‌کنندهٔ اجتماعی", "ټولنیز هڅوونکی"],
+  "QA Manager": ["مدیر تضمین کیفیت", "د کیفیت تضمین مدیر"],
+  "QA Officer": ["مسئول تضمین کیفیت", "د کیفیت تضمین مامور"],
+  "QA Inspector": ["بازرس کیفیت", "د کیفیت کتونکی"],
+  "MIS Manager": ["مدیر سیستم معلومات", "د معلوماتي سیستم مدیر"],
+  "MIS Officer": ["مسئول سیستم معلومات", "د معلوماتي سیستم مامور"],
+  "Data Processor": ["پردازشگر معلومات", "د معلوماتو پروسس کوونکی"],
+  "Kabul, Afghanistan": ["کابل، افغانستان", "کابل، افغانستان"],
+  "Demining Agency for Afghanistan": [
+    "ادارهٔ ماین‌پاکی برای افغانستان",
+    "د افغانستان لپاره د ماین پاکۍ اداره",
+  ],
+  "Humanitarian Organization": ["سازمان بشردوستانه", "بشري سازمان"],
+  "Senior Management Position": ["سمت ارشد مدیریتی", "لوړ مدیریتي پوست"],
+  "Program / Operations Management": [
+    "مدیریت برنامه / عملیات",
+    "د پروګرام / عملیاتو مدیریت",
+  ],
+};
+
+const director = {
+  fa: {
+    name: "جان اندرسن",
+    introduction:
+      "رئیس رهبری استراتیژیک و مسیر کلی DAFA را فراهم می‌کند و اداره را در اجرای فعالیت‌های بشردوستانهٔ ماین‌پاکی و حمایت از جوامع امن‌تر در سراسر افغانستان رهنمایی می‌کند.",
+    biography:
+      "رئیس رهبری کلی استراتیژیک، عملیاتی و سازمانی ادارهٔ ماین‌پاکی برای افغانستان را بر عهده دارد. این نقش شامل هماهنگی بخش‌ها، حمایت از انکشاف اداره، حفظ روابط با شرکا و جوانب ذیدخل، و اطمینان از تطبیق مؤثر و مسئولانهٔ اهداف بشردوستانهٔ DAFA مطابق معیارهای سازمانی است.",
+    education: [
+      "لیسانس",
+      "آموزش مسلکی رهبری و مدیریت",
+      "آموزش ماین‌پاکی بشردوستانه",
+      "آموزش مدیریت استراتیژیک",
+    ],
+    responsibilities: [
+      "فراهم‌کردن رهبری استراتیژیک و مسیر کلی اداره.",
+      "نظارت بر هماهنگی میان بخش‌ها و تیم‌های مدیریتی DAFA.",
+      "رهنمایی پلان‌گذاری، پالیسی‌ها و انکشاف اداره.",
+      "نمایندگی از DAFA در جلسات با شرکا، مقامات و جوانب ذیدخل.",
+      "حمایت از اجرای مؤثر و حسابده ماین‌پاکی بشردوستانه.",
+      "رهبری بهبود عملکرد و انکشاف اداره.",
+    ],
+  },
+  ps: {
+    name: "جان انډرسن",
+    introduction:
+      "رئیس د DAFA ستراتیژیک مشرتابه او عمومي لارښوونه برابروي، او اداره په ټول افغانستان کې د بشري ماین پاکۍ د فعالیتونو او خوندي ټولنو د ملاتړ په برخه کې رهبري کوي.",
+    biography:
+      "رئیس د افغانستان لپاره د ماین پاکۍ ادارې عمومي ستراتیژیک، عملیاتي او سازماني مشرتابه پر غاړه لري. په دې دنده کې د څانګو همغږي، د ادارې د پرمختګ ملاتړ، له شریکانو او ښکېلو خواوو سره د اړیکو ساتل، او د سازماني معیارونو سره سم د DAFA د بشري موخو اغېزمن او مسؤلانه پلي کول شامل دي.",
+    education: [
+      "لیسانس",
+      "د مشرتابه او مدیریت مسلکي روزنه",
+      "د بشري ماین پاکۍ روزنه",
+      "د ستراتیژیک مدیریت روزنه",
+    ],
+    responsibilities: [
+      "ستراتیژیک مشرتابه او سازماني لارښوونه برابرول.",
+      "د DAFA د څانګو او مدیریتي ټیمونو ترمنځ د همغږۍ څارنه.",
+      "د سازماني پلان جوړونې، پالیسیو او پرمختګ لارښوونه.",
+      "له شریکانو، چارواکو او ښکېلو خواوو سره په غونډو کې د DAFA استازیتوب.",
+      "د اغېزمنې او حساب ورکوونکې بشري ماین پاکۍ ملاتړ.",
+      "د ادارې د فعالیت او پرمختګ رهبري.",
+    ],
+  },
+};
+
+const names = {
+  "Sarah Johnson": ["سارا جانسن", "ساره جانسن"],
+  "Michael Smith": ["مایکل اسمیت", "مایکل سمیت"],
+  "Emily Davis": ["امیلی دیویس", "ایمیلي ډیویس"],
+  "Daniel Wilson": ["دانیل ویلسن", "ډانیل ولسن"],
+  "James Anderson": ["جیمز اندرسن", "جیمز انډرسن"],
+  "Robert Taylor": ["رابرت تیلور", "رابرټ ټیلر"],
+  "Olivia Martin": ["اولیویا مارتین", "اولیویا مارټین"],
+  "Sophia Moore": ["سوفیا مور", "صوفیا مور"],
+  "William Thomas": ["ویلیام توماس", "ولیم ټامس"],
+  "Christopher Jackson": ["کریستوفر جکسن", "کرسټوفر جکسن"],
+  "Matthew White": ["متیو وایت", "میتیو وایټ"],
+  "David Harris": ["دیوید هریس", "ډیویډ هاریس"],
+  "Jessica Clark": ["جسیکا کلارک", "جیسیکا کلارک"],
+  "Andrew Lewis": ["اندرو لوئیس", "انډریو لوېس"],
+  "Daniel Walker": ["دانیل واکر", "ډانیل واکر"],
+  "Mark Robinson": ["مارک رابینسن", "مارک رابنسن"],
+  "Ahmed Rahimi": ["احمد رحیمی", "احمد رحیمي"],
+  "Thomas Edwards": ["توماس ادواردز", "ټامس اډورډز"],
+  "George Adams": ["جورج آدمز", "جورج اډمز"],
+  "Daniel Green": ["دانیل گرین", "ډانیل ګرین"],
+  "Alex Johnson": ["الکس جانسن", "الیکس جانسن"],
+  "Ryan Williams": ["رایان ویلیامز", "ریان ولیمز"],
+  "Kevin Martinez": ["کوین مارتینز", "کیوین مارټینیز"],
+};
+
+const profiles = {
+  "administration-manager": {
+    fa: {
+      introduction:
+        "مسلکی باتجربهٔ اداری که از منابع بشری، هماهنگی سازمانی، اسناد و سیستم‌های مؤثر اداری پشتیبانی می‌کند.",
+      biography:
+        "از پلان‌گذاری اداری، منابع بشری، اسناد، هماهنگی داخلی و پروسه‌های سازمانی که به پیشبرد مؤثر کارهای روزمره و حمایت از کارمندان کمک می‌کنند، پشتیبانی می‌کند.",
+      responsibilities: [
+        "هماهنگی فعالیت‌های منابع بشری و اداری.",
+        "حمایت از اسناد و سوابق اداره.",
+        "هماهنگی امور دفتر و خدمات داخلی.",
+        "حمایت از استخدام و پروسه‌های مربوط به کارمندان.",
+        "حفظ طرزالعمل‌های مؤثر اداری.",
+      ],
+    },
+    ps: {
+      introduction:
+        "تجربه لرونکی اداري مسلکي کس چې د بشري منابعو، سازماني همغږۍ، اسنادو او اغېزمنو اداري سیستمونو ملاتړ کوي.",
+      biography:
+        "د اداري پلان جوړونې، بشري منابعو، اسنادو، داخلي همغږۍ او هغو سازماني بهیرونو ملاتړ کوي چې په ورځنیو چارو او د کارکوونکو په ملاتړ کې مرسته کوي.",
+      responsibilities: [
+        "د بشري منابعو او اداري فعالیتونو همغږي کول.",
+        "د ادارې د اسنادو او سوابقو ملاتړ.",
+        "د دفتر د چارو او داخلي خدمتونو همغږي کول.",
+        "د استخدام او کارکوونکو اړوند بهیرونو ملاتړ.",
+        "د اغېزمنو اداري کړنلارو ساتل.",
+      ],
+    },
+  },
+  "administration-officer": {
+    fa: {
+      introduction:
+        "مسلکی اداری که از پروسه‌های منابع بشری، اسناد، هماهنگی و فعالیت‌های روزمرهٔ اداری پشتیبانی می‌کند.",
+      biography:
+        "تیم اداری را در اسناد کارمندان، هماهنگی دفتر، ارتباطات داخلی و نیازمندی‌های روزمرهٔ اداری یاری می‌رساند.",
+      responsibilities: [
+        "حمایت از فعالیت‌های منابع بشری و اداری.",
+        "حفظ اسناد کارمندان.",
+        "حمایت از استخدام و هماهنگی کارمندان.",
+        "همکاری در امور دفتر.",
+        "حمایت از ارتباطات داخلی اداری.",
+      ],
+    },
+    ps: {
+      introduction:
+        "اداري مسلکي کس چې د بشري منابعو د بهیرونو، اسنادو، همغږۍ او ورځنیو اداري فعالیتونو ملاتړ کوي.",
+      biography:
+        "د کارکوونکو په اسنادو، د دفتر په همغږۍ، داخلي اړیکو او ورځنیو اداري اړتیاوو کې له اداري ټیم سره مرسته کوي.",
+      responsibilities: [
+        "د بشري منابعو او اداري فعالیتونو ملاتړ.",
+        "د کارکوونکو د اسنادو ساتل.",
+        "د استخدام او کارکوونکو د همغږۍ ملاتړ.",
+        "د دفتر په چارو کې مرسته.",
+        "د داخلي اداري اړیکو ملاتړ.",
+      ],
+    },
+  },
+  "liaison-officer": {
+    fa: {
+      introduction:
+        "مسلکی هماهنگی که از ارتباطات و روابط میان DAFA، شرکا، مقامات و جوانب ذیدخل پشتیبانی می‌کند.",
+      biography:
+        "از ارتباطات و هماهنگی سازمانی با شرکا، مقامات و جوانب ذیدخل پشتیبانی نموده و در حفظ روابط کاری مؤثر کمک می‌کند.",
+      responsibilities: [
+        "حمایت از ارتباط با جوانب ذیدخل بیرونی.",
+        "هماهنگی جلسات و مکاتبات رسمی.",
+        "حفظ سوابق هماهنگی با جوانب ذیدخل.",
+        "حمایت از فعالیت‌های نمایندگی اداره.",
+        "همکاری با مدیریت در امور ارتباطی.",
+      ],
+    },
+    ps: {
+      introduction:
+        "د همغږۍ مسلکي کس چې د DAFA، شریکانو، چارواکو او ښکېلو خواوو ترمنځ د اړیکو ملاتړ کوي.",
+      biography:
+        "له اړوندو شریکانو، چارواکو او ښکېلو خواوو سره د سازماني اړیکو او همغږۍ ملاتړ کوي او د اغېزمنو کاري اړیکو په ساتلو کې مرسته کوي.",
+      responsibilities: [
+        "له بهرنیو ښکېلو خواوو سره د اړیکو ملاتړ.",
+        "د غونډو او رسمي لیکونو همغږي کول.",
+        "د ښکېلو خواوو سره د همغږۍ د سوابقو ساتل.",
+        "د ادارې د استازیتوب فعالیتونو ملاتړ.",
+        "د اړیکو په چارو کې له مدیریت سره مرسته.",
+      ],
+    },
+  },
+};
+
+const digits = (v) => String(v).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+
+function localize(member, slug, lang) {
+  if (lang === "en") return member;
+  const i = lang === "fa" ? 0 : 1;
+  const tr = (v) => terms[v]?.[i] ?? v;
+  return {
+    ...member,
+    name: names[member.name]?.[i] ?? member.name,
+    education: member.education.map(tr),
+    position: tr(member.position),
+    department: tr(member.department),
+    location: tr(member.location),
+    experience: `${digits(parseInt(member.experience, 10))}+ ${i ? "کاله تجربه" : "سال تجربه"}`,
+    career: member.career.map((c) => ({
+      period: digits(c.period).replace("Present", i ? "تر اوسه" : "تاکنون"),
+      position: tr(c.position),
+      organization: tr(c.organization),
+    })),
+    ...profiles[slug]?.[lang],
+    ...(slug === "director" ? director[lang] : {}),
+  };
+}
+
+const wrap = "relative mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-10";
+const h2 = "mt-4 text-3xl font-black text-[#0F172A] sm:text-4xl lg:text-5xl";
+const card =
+  "rounded-[22px] border border-slate-200 bg-[#F8FBF9] p-6 transition hover:-translate-y-1 hover:bg-white hover:shadow-lg";
+const rise = (i = 0) => ({
+  initial: { opacity: 0, y: 25 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true },
+  transition: { duration: 0.5, delay: i * 0.06 },
+});
+
+// Follows the language your navbar sets on <html lang="...">
+function readLang() {
+  const code = document.documentElement.lang.toLowerCase();
+  if (code.startsWith("ps")) return "ps";
+  return /^(fa|prs|dr)/.test(code) ? "fa" : "en";
+}
 
 export default function MemberProfile() {
   const { slug } = useParams();
+  const [lang, setLang] = useState(readLang);
 
-  const member = members[slug];
+  useEffect(() => {
+    const watcher = new MutationObserver(() => setLang(readLang()));
+    watcher.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang"],
+    });
+    setLang(readLang());
+    return () => watcher.disconnect();
+  }, []);
+  const t = ui[lang];
+  const rtl = lang !== "en";
 
-  // ==========================================================
-  // PROFILE NOT FOUND
-  // ==========================================================
+  const page = {
+    dir: rtl ? "rtl" : "ltr",
+    lang,
+    // letter-spacing breaks joined Arabic-script letters
+    className: `min-h-screen overflow-hidden bg-[#F4FAF7] ${rtl ? "[&_*]:!tracking-normal" : ""}`,
+  };
 
-  if (!member) {
+  const back = (label) => (
+    <Link
+      to="/members"
+      className="inline-flex items-center gap-2 rounded-xl bg-[#087B5A] px-5 py-3 text-xs font-black text-white hover:bg-[#0B3D2E]"
+    >
+      <FaArrowLeft className="rtl:rotate-180" /> {label}
+    </Link>
+  );
+
+  if (!members[slug]) {
     return (
-      <main className="min-h-screen bg-gradient-to-br from-[#E8F5EF] via-[#F7FBF9] to-[#EAF4F8]">
-        <section className="flex min-h-screen items-center justify-center px-5 py-24">
-          <div className="w-full max-w-xl text-center">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[24px] bg-[#087B5A]/10 text-[#087B5A]">
-              <FaUsers size={30} />
-            </div>
-
-            <p className="mt-7 text-xs font-black uppercase tracking-[0.2em] text-[#087B5A]">
-              Members
-            </p>
-
-            <h1 className="mt-3 text-4xl font-black tracking-tight text-[#0F172A] sm:text-5xl">
-              Profile Not Found
-            </h1>
-
-            <p className="mx-auto mt-5 max-w-md text-sm leading-7 text-slate-500 sm:text-base">
-              The requested member profile could not be found or may no longer
-              be available.
-            </p>
-
-            <Link
-              to="/members"
-              className="group mt-8 inline-flex items-center gap-3 rounded-xl bg-[#087B5A] px-6 py-3.5 text-sm font-black text-white shadow-lg shadow-[#087B5A]/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#0B3D2E] hover:shadow-xl"
-            >
-              <FaArrowLeft
-                size={12}
-                className="transition-transform duration-300 group-hover:-translate-x-1"
-              />
-              Back to Members
-            </Link>
-          </div>
+      <main {...page}>
+        <section className="flex min-h-screen flex-col items-center justify-center gap-6 px-5 text-center">
+          <p className="font-black text-[#087B5A]">{t.members}</p>
+          <h1 className="text-4xl font-black text-[#0F172A]">{t.notFound}</h1>
+          <p className="max-w-md text-slate-500">{t.notFoundText}</p>
+          {back(t.back)}
         </section>
       </main>
     );
   }
 
+  const member = localize(members[slug], slug, lang);
+  const info = [
+    [FaBriefcase, t.position, member.position],
+    [FaUsers, t.department, member.department],
+    [FaCalendarAlt, t.experience, member.experience],
+    [FaMapMarkerAlt, t.location, member.location],
+  ];
+
   return (
-    <main className="min-h-screen overflow-hidden bg-[#F4FAF7]">
-      {/* ========================================================
-          HERO / PROFILE HEADER
-      ======================================================== */}
-
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#E8F5EF] via-[#F7FBF9] to-[#EAF4F8]">
-        <div className="pointer-events-none absolute -left-48 top-20 h-[450px] w-[450px] rounded-full bg-[#087B5A]/10 blur-3xl" />
-
-        <div className="pointer-events-none absolute -right-48 bottom-0 h-[450px] w-[450px] rounded-full bg-[#2563EB]/10 blur-3xl" />
-
-        <div className="pointer-events-none absolute right-[10%] top-20 hidden h-32 w-32 rounded-full border border-[#087B5A]/10 lg:block" />
-
-        <div className="pointer-events-none absolute right-[13%] top-28 hidden h-16 w-16 rounded-full bg-[#087B5A]/5 lg:block" />
-
-        <div className="relative mx-auto max-w-[1500px] px-5 py-10 sm:px-8 sm:py-14 lg:px-10 lg:py-16">
-          {/* Back Link */}
-
-          <motion.div
-            initial={{ opacity: 0, x: -15 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <Link
-              to="/members"
-              className="group inline-flex items-center gap-2 rounded-full border border-[#087B5A]/10 bg-white/70 px-4 py-2.5 text-xs font-black text-slate-500 shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#087B5A]/20 hover:bg-white hover:text-[#087B5A]"
-            >
-              <FaArrowLeft
-                size={10}
-                className="transition-transform duration-300 group-hover:-translate-x-1"
+    <main {...page}>
+      <section className="bg-gradient-to-br from-[#E8F5EF] via-[#F7FBF9] to-[#EAF4F8] py-10 lg:py-16">
+        <div className={wrap}>
+          <div className="grid items-center gap-10 lg:grid-cols-[390px_1fr] xl:gap-16">
+            <div className="mx-auto w-full max-w-[390px] rounded-[34px] bg-gradient-to-br from-[#087B5A] via-[#0B3D2E] to-[#2563EB] p-2 shadow-2xl">
+              <img
+                src={member.image}
+                alt={`${member.name} - ${member.position}`}
+                className="aspect-[4/5] w-full rounded-[28px] object-cover"
               />
-              Back to Our People
-            </Link>
-          </motion.div>
-
-          {/* Profile Content */}
-
-          <div className="mt-10 grid items-center gap-10 lg:grid-cols-[390px_1fr] xl:gap-16">
-            {/* Profile Image */}
-
+            </div>
             <motion.div
-              initial={{ opacity: 0, x: -35 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{
-                duration: 0.75,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="mx-auto w-full max-w-[390px] lg:mx-0"
+              initial={{ opacity: 0, y: 25 }}
+              animate={{ opacity: 1, y: 0 }}
             >
-              <div className="relative">
-                <div className="absolute -inset-4 rounded-[40px] bg-[#087B5A]/10 blur-2xl" />
-
-                <div className="relative rounded-[34px] bg-gradient-to-br from-[#087B5A] via-[#0B3D2E] to-[#2563EB] p-[2px] shadow-[0_30px_80px_rgba(11,61,46,0.18)]">
-                  <div className="overflow-hidden rounded-[32px] bg-[#06281E] p-2">
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-[26px]">
-                      <img
-                        src={member.image}
-                        alt={`${member.name} - ${member.position}`}
-                        className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-                      />
-
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#031C14]/80 via-transparent to-transparent" />
-
-                      <div className="absolute bottom-5 left-5 right-5">
-                        <div className="rounded-2xl border border-white/10 bg-[#06281E]/70 p-4 backdrop-blur-xl">
-                          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#A7F3D0]">
-                            {member.department}
-                          </p>
-
-                          <p className="mt-1 text-sm font-bold text-white">
-                            {member.position}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Profile Information */}
-
-            <motion.div
-              initial={{ opacity: 0, x: 35 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{
-                duration: 0.75,
-                delay: 0.1,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            >
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#087B5A]/10 bg-white/70 px-4 py-2 backdrop-blur-md">
-                <span className="h-2 w-2 rounded-full bg-[#087B5A] shadow-[0_0_12px_rgba(8,123,90,0.6)]" />
-
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#087B5A]">
-                  {member.department}
-                </span>
-              </div>
-
-              <h1 className="mt-6 text-4xl font-black leading-[1.05] tracking-tight text-[#0F172A] sm:text-5xl lg:text-6xl xl:text-7xl">
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-[#087B5A]">
+                {member.department}
+              </p>
+              <h1 className="mt-4 text-4xl font-black leading-tight text-[#0F172A] sm:text-5xl lg:text-6xl">
                 {member.name}
               </h1>
-
-              <div className="mt-5 flex items-center gap-3">
-                <div className="h-8 w-1 rounded-full bg-gradient-to-b from-[#087B5A] to-[#2563EB]" />
-
-                <p className="text-lg font-black text-[#087B5A] sm:text-xl">
-                  {member.position}
-                </p>
-              </div>
-
-              <div className="mt-8 flex flex-wrap gap-3">
-                <MetaBadge icon={FaBriefcase} value={member.experience} />
-                <MetaBadge icon={FaMapMarkerAlt} value={member.location} />
-              </div>
-
-              <div className="my-8 h-px w-full max-w-3xl bg-gradient-to-r from-[#087B5A]/20 via-slate-200 to-transparent" />
-
-              <p className="max-w-3xl text-base leading-8 text-slate-600 sm:text-lg">
+              <p className="mt-4 border-s-4 border-[#087B5A] ps-3 text-xl font-black text-[#087B5A]">
+                {member.position}
+              </p>
+              <p className="mt-8 max-w-3xl text-lg leading-8 text-slate-600">
                 {member.introduction}
               </p>
             </motion.div>
@@ -1049,342 +1418,122 @@ export default function MemberProfile() {
         </div>
       </section>
 
-      {/* ========================================================
-          PROFESSIONAL PROFILE
-      ======================================================== */}
-
-      <section className="relative bg-[#F4FAF7] py-20 sm:py-24 lg:py-28">
-        <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-10">
-          <div className="grid gap-12 lg:grid-cols-[1.35fr_0.65fr] lg:gap-20">
-            {/* Biography */}
-
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.7 }}
-            >
-              <SectionLabel>Professional Profile</SectionLabel>
-
-              <h2 className="mt-4 text-3xl font-black tracking-tight text-[#0F172A] sm:text-4xl lg:text-5xl">
-                About {member.name}
-              </h2>
-
-              <div className="mt-8 max-w-4xl">
-                <p className="text-base leading-8 text-slate-600 sm:text-lg">
-                  {member.biography}
-                </p>
-              </div>
-
-              <div className="mt-10 flex items-center gap-3">
-                <div className="h-1 w-12 rounded-full bg-[#087B5A]" />
-                <div className="h-1 w-4 rounded-full bg-[#2563EB]" />
-                <div className="h-1 w-2 rounded-full bg-[#F97316]" />
-              </div>
-            </motion.div>
-
-            {/* Professional Information */}
-
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.7, delay: 0.1 }}
-              className="relative"
-            >
-              <div className="absolute -inset-3 rounded-[30px] bg-[#087B5A]/5 blur-xl" />
-
-              <div className="relative overflow-hidden rounded-[28px] border border-white bg-white/80 p-7 shadow-[0_20px_60px_rgba(15,23,42,0.07)] backdrop-blur-xl sm:p-8">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#087B5A]/10 text-[#087B5A]">
-                    <FaBriefcase size={18} />
-                  </div>
-
-                  <div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#087B5A]">
-                      Overview
-                    </p>
-
-                    <h3 className="mt-1 text-lg font-black text-[#0F172A]">
-                      Professional Information
-                    </h3>
-                  </div>
-                </div>
-
-                <div className="mt-8 space-y-6">
-                  <InfoItem
-                    icon={FaBriefcase}
-                    label="Position"
-                    value={member.position}
-                  />
-
-                  <InfoItem
-                    icon={FaUsers}
-                    label="Department"
-                    value={member.department}
-                  />
-
-                  <InfoItem
-                    icon={FaCalendarAlt}
-                    label="Experience"
-                    value={member.experience}
-                  />
-
-                  <InfoItem
-                    icon={FaMapMarkerAlt}
-                    label="Location"
-                    value={member.location}
-                  />
-                </div>
-
-                <div className="mt-8 h-1 rounded-full bg-gradient-to-r from-[#087B5A] via-[#2563EB] to-transparent" />
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================
-          RESPONSIBILITIES
-      ======================================================== */}
-
-      <section className="relative overflow-hidden bg-white py-20 sm:py-24 lg:py-28">
-        <div className="pointer-events-none absolute -right-40 top-20 h-96 w-96 rounded-full bg-[#087B5A]/5 blur-3xl" />
-
-        <div className="relative mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-10">
-          <SectionLabel>Role & Responsibilities</SectionLabel>
-
-          <h2 className="mt-4 text-3xl font-black tracking-tight text-[#0F172A] sm:text-4xl lg:text-5xl">
-            Areas of Responsibility
-          </h2>
-
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-500 sm:text-base">
-            Key responsibilities and areas of professional contribution within
-            the organization.
-          </p>
-
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {member.responsibilities.map((item, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{
-                  duration: 0.5,
-                  delay: index * 0.06,
-                }}
-                className="group relative overflow-hidden rounded-[22px] border border-slate-200 bg-[#F8FBF9] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#087B5A]/20 hover:bg-white hover:shadow-[0_18px_45px_rgba(11,61,46,0.08)]"
-              >
-                <span className="absolute right-5 top-4 text-4xl font-black text-[#087B5A]/5">
-                  {String(index + 1).padStart(2, "0")}
+      <section className="py-20">
+        <div className={`${wrap} grid gap-12 lg:grid-cols-[1.35fr_0.65fr]`}>
+          <motion.div {...rise()}>
+            <Label>{t.profile}</Label>
+            <h2 className={h2}>
+              {t.about} {member.name}
+            </h2>
+            <p className="mt-8 text-lg leading-8 text-slate-600">
+              {member.biography}
+            </p>
+          </motion.div>
+          <motion.div
+            {...rise(1)}
+            className="rounded-[28px] bg-white p-8 shadow-xl"
+          >
+            <Label>{t.overview}</Label>
+            <h3 className="mt-2 text-lg font-black text-[#0F172A]">{t.info}</h3>
+            {info.map(([Icon, label, value]) => (
+              <div key={label} className="mt-6 flex items-start gap-4">
+                <span className="rounded-xl bg-[#087B5A]/10 p-3 text-[#087B5A]">
+                  <Icon />
                 </span>
-
-                <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-[#087B5A]/10 text-[#087B5A] transition-all duration-300 group-hover:bg-[#087B5A] group-hover:text-white">
-                  <FaCheckCircle size={17} />
+                <div>
+                  <p className="text-xs font-bold text-slate-400">{label}</p>
+                  <p className="text-sm font-bold leading-6 text-slate-700">
+                    {value}
+                  </p>
                 </div>
+              </div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
 
-                <p className="relative mt-5 text-sm font-medium leading-7 text-slate-600">
-                  {item}
-                </p>
-
-                <div className="mt-5 h-0.5 w-8 rounded-full bg-[#087B5A]/30 transition-all duration-300 group-hover:w-14 group-hover:bg-[#087B5A]" />
+      <section className="bg-white py-20">
+        <div className={wrap}>
+          <Label>{t.roles}</Label>
+          <h2 className={h2}>{t.areas}</h2>
+          <p className="mt-4 max-w-2xl text-slate-500">{t.areasText}</p>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {member.responsibilities.map((item, i) => (
+              <motion.div key={item} {...rise(i)} className={card}>
+                <FaCheckCircle className="text-xl text-[#087B5A]" />
+                <p className="mt-4 text-sm leading-7 text-slate-600">{item}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ========================================================
-          EDUCATION & TRAINING
-      ======================================================== */}
-
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#E8F5EF] via-[#F7FBF9] to-[#EAF4F8] py-20 sm:py-24 lg:py-28">
-        <div className="pointer-events-none absolute -left-40 bottom-0 h-96 w-96 rounded-full bg-[#087B5A]/8 blur-3xl" />
-
-        <div className="relative mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-10">
-          <SectionLabel>Education & Training</SectionLabel>
-
-          <h2 className="mt-4 text-3xl font-black tracking-tight text-[#0F172A] sm:text-4xl lg:text-5xl">
-            Education & Professional Development
-          </h2>
-
+      <section className="bg-[#E8F5EF] py-20">
+        <div className={wrap}>
+          <Label>{t.edu}</Label>
+          <h2 className={h2}>{t.eduTitle}</h2>
           <div className="mt-12 grid gap-5 md:grid-cols-2">
-            {member.education.map((item, index) => (
+            {member.education.map((item, i) => (
               <motion.div
-                key={index}
-                initial={{ opacity: 0, x: -25 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{
-                  duration: 0.55,
-                  delay: index * 0.08,
-                }}
-                className="group flex items-center gap-5 rounded-[22px] border border-white bg-white/70 p-6 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_18px_45px_rgba(11,61,46,0.08)]"
+                key={item}
+                {...rise(i)}
+                className={`${card} flex items-center gap-5`}
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#087B5A]/10 text-[#087B5A] transition-all duration-300 group-hover:bg-[#087B5A] group-hover:text-white">
-                  <FaGraduationCap size={19} />
-                </div>
-
-                <p className="text-sm font-bold leading-6 text-slate-700">
-                  {item}
-                </p>
+                <FaGraduationCap className="shrink-0 text-2xl text-[#087B5A]" />
+                <p className="text-sm font-bold text-slate-700">{item}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ========================================================
-          CAREER TIMELINE
-      ======================================================== */}
-
-      <section className="bg-white py-20 sm:py-24 lg:py-28">
-        <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-10">
-          <SectionLabel>Career</SectionLabel>
-
-          <h2 className="mt-4 text-3xl font-black tracking-tight text-[#0F172A] sm:text-4xl lg:text-5xl">
-            Professional Experience
-          </h2>
-
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-500 sm:text-base">
-            A summary of the professional journey and previous roles.
-          </p>
-
-          <div className="relative mt-14 max-w-5xl">
-            <div className="absolute bottom-5 left-[8px] top-5 w-px bg-gradient-to-b from-[#087B5A] via-[#087B5A]/30 to-transparent" />
-
-            <div className="space-y-10">
-              {member.career.map((item, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: -25 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{
-                    duration: 0.55,
-                    delay: index * 0.1,
-                  }}
-                  className="relative pl-10"
-                >
-                  <div className="absolute left-0 top-1 flex h-[17px] w-[17px] items-center justify-center rounded-full border-4 border-white bg-[#087B5A] shadow-[0_0_0_3px_rgba(8,123,90,0.12)]" />
-
-                  <div className="group rounded-[22px] border border-slate-200 bg-[#F8FBF9] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#087B5A]/20 hover:bg-white hover:shadow-[0_18px_45px_rgba(11,61,46,0.08)] sm:p-7">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-xs font-black uppercase tracking-[0.16em] text-[#087B5A]">
-                        {item.period}
-                      </p>
-
-                      <div className="flex items-center gap-1 text-[#087B5A]/50">
-                        <span className="h-1 w-1 rounded-full bg-current" />
-                        <span className="h-1 w-1 rounded-full bg-current" />
-                        <span className="h-1 w-1 rounded-full bg-current" />
-                      </div>
-                    </div>
-
-                    <h3 className="mt-3 text-xl font-black text-[#0F172A]">
-                      {item.position}
-                    </h3>
-
-                    <div className="mt-3 flex items-center gap-2 text-sm text-slate-500">
-                      <FaBriefcase size={12} className="text-[#087B5A]" />
-
-                      <span>{item.organization}</span>
-
-                      <FaChevronRight
-                        size={8}
-                        className="ml-auto text-slate-300 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-[#087B5A]"
-                      />
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+      <section className="bg-white py-20">
+        <div className={wrap}>
+          <Label>{t.career}</Label>
+          <h2 className={h2}>{t.careerTitle}</h2>
+          <p className="mt-4 text-slate-500">{t.careerText}</p>
+          <div className="mt-12 max-w-5xl space-y-8 border-s-2 border-[#087B5A]/30 ps-8">
+            {member.career.map((item, i) => (
+              <motion.div
+                key={item.period}
+                {...rise(i)}
+                className={`${card} relative`}
+              >
+                <span className="absolute -start-[42px] top-6 h-[18px] w-[18px] rounded-full border-4 border-white bg-[#087B5A]" />
+                <p className="text-xs font-black text-[#087B5A]">
+                  {item.period}
+                </p>
+                <h3 className="mt-3 text-xl font-black text-[#0F172A]">
+                  {item.position}
+                </h3>
+                <p className="mt-2 text-sm text-slate-500">
+                  {item.organization}
+                </p>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
-
-      {/* ========================================================
-          BACK TO MEMBERS
-      ======================================================== */}
 
       <section className="bg-[#06281E] py-12">
-        <div className="mx-auto flex max-w-[1500px] flex-col items-center justify-between gap-5 px-5 sm:flex-row sm:px-8 lg:px-10">
+        <div
+          className={`${wrap} flex flex-col items-center justify-between gap-5 sm:flex-row`}
+        >
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#A7F3D0]">
-              DAFA People
-            </p>
-
-            <p className="mt-1 text-sm font-medium text-white/70">
-              Explore our leadership and professional team.
-            </p>
+            <p className="text-xs font-black text-[#A7F3D0]">{t.people}</p>
+            <p className="mt-1 text-sm text-white/70">{t.explore}</p>
           </div>
-
-          <Link
-            to="/members"
-            className="group inline-flex items-center gap-3 rounded-xl border border-[#A7F3D0]/20 bg-[#087B5A]/20 px-5 py-3 text-xs font-black text-[#A7F3D0] transition-all duration-300 hover:border-[#A7F3D0]/40 hover:bg-[#087B5A] hover:text-white"
-          >
-            <FaArrowLeft
-              size={10}
-              className="transition-transform duration-300 group-hover:-translate-x-1"
-            />
-            View All Members
-          </Link>
+          {back(t.all)}
         </div>
       </section>
     </main>
   );
 }
 
-// ============================================================
-// SECTION LABEL
-// ============================================================
-
-function SectionLabel({ children }) {
+function Label({ children }) {
   return (
-    <div className="flex items-center gap-3">
-      <span className="h-2 w-2 rounded-full bg-[#087B5A] shadow-[0_0_12px_rgba(8,123,90,0.5)]" />
-
-      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#087B5A] sm:text-xs">
-        {children}
-      </p>
-    </div>
-  );
-}
-
-// ============================================================
-// META BADGE
-// ============================================================
-
-function MetaBadge({ icon: Icon, value }) {
-  return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-white bg-white/75 px-4 py-2.5 text-xs font-bold text-slate-600 shadow-sm backdrop-blur-md">
-      <Icon size={12} className="text-[#087B5A]" />
-      {value}
-    </span>
-  );
-}
-
-// ============================================================
-// INFORMATION ITEM
-// ============================================================
-
-function InfoItem({ icon: Icon, label, value }) {
-  return (
-    <div className="flex items-start gap-4">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#087B5A]/10 text-[#087B5A]">
-        <Icon size={15} />
-      </div>
-
-      <div className="min-w-0">
-        <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">
-          {label}
-        </p>
-
-        <p className="mt-1 text-sm font-bold leading-6 text-slate-700">
-          {value}
-        </p>
-      </div>
-    </div>
+    <p className="text-xs font-black uppercase tracking-[0.2em] text-[#087B5A]">
+      {children}
+    </p>
   );
 }

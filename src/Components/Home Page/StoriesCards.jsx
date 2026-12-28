@@ -1,7 +1,20 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { FaArrowRight, FaCalendarAlt, FaMapMarkerAlt } from "react-icons/fa";
 import { Link } from "react-router-dom";
+
+/* =========================================================
+   LANGUAGE HELPERS
+========================================================= */
+
+const normalizeLanguage = (language) => {
+  const lang = String(language || "en").toLowerCase();
+
+  if (["fa", "fa-af", "dr", "dari"].includes(lang)) return "fa";
+  if (["ps", "ps-af", "pas", "pashto"].includes(lang)) return "ps";
+
+  return "en";
+};
 
 /* =========================================================
    STORIES DATA — INLINE, NO API
@@ -47,6 +60,7 @@ const storiesCardsData = [
       },
     },
   },
+
   {
     id: 2,
     slug: "clearing-the-path-to-a-better-life",
@@ -86,6 +100,7 @@ const storiesCardsData = [
       },
     },
   },
+
   {
     id: 3,
     slug: "returning-safe-land-to-families",
@@ -125,6 +140,7 @@ const storiesCardsData = [
       },
     },
   },
+
   {
     id: 4,
     slug: "living-without-the-fear-of-mines",
@@ -164,6 +180,7 @@ const storiesCardsData = [
       },
     },
   },
+
   {
     id: 5,
     slug: "teaching-communities-to-stay-safe",
@@ -222,6 +239,7 @@ const translations = {
     readStory: "Read Full Story",
     viewAll: "View All Stories",
   },
+
   fa: {
     eyebrow: "داستان‌های انسانی",
     title: "مردم واقعی؛ جوامع مصون‌تر",
@@ -234,6 +252,7 @@ const translations = {
     readStory: "خواندن داستان کامل",
     viewAll: "مشاهده همه داستان‌ها",
   },
+
   ps: {
     eyebrow: "بشري کیسې",
     title: "ریښتیني خلک؛ خوندي ټولنې",
@@ -249,95 +268,63 @@ const translations = {
 };
 
 /* =========================================================
-   LANGUAGE HOOK — NAVBAR INTEGRATION
+   STORIES SECTION — CENTRALIZED LANGUAGE
 ========================================================= */
 
-function useStoriesLanguage() {
-  const [language, setLanguage] = useState(() => {
-    try {
-      const saved = localStorage.getItem("dafa:language");
-      return translations[saved] ? saved : "en";
-    } catch {
-      return "en";
-    }
-  });
-
-  useEffect(() => {
-    const updateLanguage = () => {
-      let currentLanguage = "en";
-
-      try {
-        currentLanguage =
-          document.documentElement.lang ||
-          localStorage.getItem("dafa:language") ||
-          "en";
-      } catch {
-        currentLanguage = document.documentElement.lang || "en";
-      }
-
-      setLanguage(translations[currentLanguage] ? currentLanguage : "en");
-    };
-
-    updateLanguage();
-
-    const observer = new MutationObserver(updateLanguage);
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["lang", "dir"],
-    });
-
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
-
-  return language;
-}
-
-/* =========================================================
-   STORIES SECTION — HOMEPAGE
-========================================================= */
-
-export default function StoriesCards() {
+export default function StoriesCards({ language = "en" }) {
   const shouldReduceMotion = useReducedMotion();
-  const language = useStoriesLanguage();
 
-  const t = translations[language] || translations.en;
-  const isRTL = language === "fa" || language === "ps";
+  /* LANGUAGE */
 
-  // Automatically select the newest story.
+  const currentLanguage = normalizeLanguage(language);
+  const t = translations[currentLanguage];
+
+  const isRTL = currentLanguage !== "en";
+
+  const langAttribute =
+    currentLanguage === "fa"
+      ? "fa-AF"
+      : currentLanguage === "ps"
+        ? "ps-AF"
+        : "en";
+
+  /* LATEST STORY */
+
   const latestStory = useMemo(() => {
     return [...storiesCardsData].sort(
-      (a, b) => new Date(b.dateValue) - new Date(a.dateValue),
+      (a, b) =>
+        new Date(b.dateValue).getTime() - new Date(a.dateValue).getTime(),
     )[0];
   }, []);
 
   const storyContent =
-    latestStory?.translations?.[language] || latestStory?.translations?.en;
+    latestStory?.translations?.[currentLanguage] ||
+    latestStory?.translations?.en;
 
-  const gallery =
-    latestStory?.gallery?.length > 0
-      ? latestStory.gallery
-      : latestStory?.image
-        ? [latestStory.image]
-        : [];
+  /* GALLERY */
+
+  const gallery = useMemo(() => {
+    if (latestStory?.gallery?.length) {
+      return latestStory.gallery;
+    }
+
+    return latestStory?.image ? [latestStory.image] : [];
+  }, [latestStory]);
 
   const [currentImage, setCurrentImage] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  // Reset slider when story changes.
+  /* RESET IMAGE */
+
   useEffect(() => {
     setCurrentImage(0);
   }, [latestStory?.id]);
 
-  // Automatic image slider.
+  /* AUTOMATIC SLIDER */
+
   useEffect(() => {
     if (shouldReduceMotion || isPaused || gallery.length <= 1) {
-      return;
+      return undefined;
     }
 
     const interval = window.setInterval(() => {
@@ -347,7 +334,7 @@ export default function StoriesCards() {
     return () => window.clearInterval(interval);
   }, [gallery.length, shouldReduceMotion, isPaused]);
 
-  if (!latestStory || !storyContent) return null;
+  /* SLIDER CONTROLS */
 
   const goToPrevious = () => {
     setCurrentImage(
@@ -359,12 +346,16 @@ export default function StoriesCards() {
     setCurrentImage((previous) => (previous + 1) % gallery.length);
   };
 
+  if (!latestStory || !storyContent || gallery.length === 0) {
+    return null;
+  }
+
   return (
     <section
       id="success-stories"
       aria-labelledby="success-stories-heading"
       dir={isRTL ? "rtl" : "ltr"}
-      lang={language}
+      lang={langAttribute}
       className="bg-[#F7FBF8] px-5 py-12 sm:px-8 lg:px-10 lg:py-16 xl:px-12"
       style={{
         fontFamily: isRTL
@@ -374,8 +365,9 @@ export default function StoriesCards() {
     >
       <div className="mx-auto max-w-7xl">
         {/* SECTION HEADER */}
+
         <motion.div
-          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{
@@ -395,7 +387,11 @@ export default function StoriesCards() {
 
           <h2
             id="success-stories-heading"
-            className="text-2xl font-extrabold leading-[1.3] tracking-[-0.035em] text-[#0F172A] sm:text-3xl lg:text-[2.7rem]"
+            className={`text-2xl font-extrabold text-[#0F172A] sm:text-3xl lg:text-[2.7rem] ${
+              isRTL
+                ? "leading-[1.65] tracking-normal"
+                : "leading-[1.3] tracking-[-0.035em]"
+            }`}
           >
             {t.title}
           </h2>
@@ -406,8 +402,9 @@ export default function StoriesCards() {
         </motion.div>
 
         {/* FEATURED LATEST STORY */}
+
         <motion.article
-          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 25 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{
@@ -434,6 +431,7 @@ export default function StoriesCards() {
           "
         >
           {/* IMAGE SLIDER */}
+
           <div className="absolute inset-0 overflow-hidden">
             <AnimatePresence mode="wait">
               {gallery[currentImage] && (
@@ -447,7 +445,10 @@ export default function StoriesCards() {
                     opacity: 0,
                     scale: shouldReduceMotion ? 1 : 1.04,
                   }}
-                  animate={{ opacity: 1, scale: 1 }}
+                  animate={{
+                    opacity: 1,
+                    scale: 1,
+                  }}
                   exit={{ opacity: 0 }}
                   transition={{
                     duration: shouldReduceMotion ? 0 : 0.8,
@@ -460,6 +461,7 @@ export default function StoriesCards() {
           </div>
 
           {/* IMAGE OVERLAYS */}
+
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-t from-[#031F18] via-[#0B3D2E]/40 to-black/5 opacity-95"
@@ -471,6 +473,7 @@ export default function StoriesCards() {
           />
 
           {/* TOP LABELS */}
+
           <div className="absolute left-5 right-5 top-5 z-10 flex items-start justify-between gap-4 sm:left-8 sm:right-8 sm:top-8">
             <span className="rounded-full border border-white/20 bg-[#031F18]/50 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.16em] text-white backdrop-blur-md">
               {t.latest}
@@ -482,13 +485,14 @@ export default function StoriesCards() {
           </div>
 
           {/* PREVIOUS / NEXT */}
+
           {!shouldReduceMotion && gallery.length > 1 && (
             <>
               <button
                 type="button"
                 onClick={goToPrevious}
                 aria-label={t.previous}
-                className={`absolute top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#031F18]/50 text-xl text-white backdrop-blur-md transition hover:border-[#F97316] hover:text-[#F97316] ${
+                className={`absolute top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#031F18]/50 text-xl text-white backdrop-blur-md transition hover:border-[#F97316] hover:text-[#F97316] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] ${
                   isRTL ? "right-4 sm:right-7" : "left-4 sm:left-7"
                 }`}
               >
@@ -499,7 +503,7 @@ export default function StoriesCards() {
                 type="button"
                 onClick={goToNext}
                 aria-label={t.next}
-                className={`absolute top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#031F18]/50 text-xl text-white backdrop-blur-md transition hover:border-[#F97316] hover:text-[#F97316] ${
+                className={`absolute top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#031F18]/50 text-xl text-white backdrop-blur-md transition hover:border-[#F97316] hover:text-[#F97316] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] ${
                   isRTL ? "left-4 sm:left-7" : "right-4 sm:right-7"
                 }`}
               >
@@ -509,6 +513,7 @@ export default function StoriesCards() {
           )}
 
           {/* SLIDER INDICATORS */}
+
           {gallery.length > 1 && (
             <div
               className={`absolute bottom-7 z-20 flex items-center gap-2 ${
@@ -537,6 +542,7 @@ export default function StoriesCards() {
           )}
 
           {/* STORY CONTENT */}
+
           <div
             className={`absolute inset-x-0 bottom-0 z-10 p-6 sm:p-8 lg:p-10 ${
               isRTL ? "text-right" : "text-left"
@@ -547,6 +553,8 @@ export default function StoriesCards() {
                 isRTL ? "mr-0 ml-auto" : ""
               }`}
             />
+
+            {/* LOCATION AND DATE */}
 
             <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-bold uppercase tracking-[0.13em] text-white/65">
               <span className="inline-flex items-center gap-2">
@@ -560,18 +568,30 @@ export default function StoriesCards() {
               </span>
             </div>
 
-            <h3 className="max-w-3xl text-2xl font-extrabold leading-[1.3] tracking-[-0.025em] text-white sm:text-3xl lg:text-4xl">
+            {/* TITLE */}
+
+            <h3
+              className={`max-w-3xl text-2xl font-extrabold text-white sm:text-3xl lg:text-4xl ${
+                isRTL
+                  ? "leading-[1.65] tracking-normal"
+                  : "leading-[1.3] tracking-[-0.025em]"
+              }`}
+            >
               {storyContent.title}
             </h3>
+
+            {/* DESCRIPTION */}
 
             <p className="mt-3 max-w-2xl line-clamp-2 text-sm leading-7 text-white/75 sm:text-base">
               {storyContent.description}
             </p>
 
+            {/* READ STORY */}
+
             {latestStory.slug && (
               <Link
                 to={`/resources/stories/${latestStory.slug}`}
-                className="group/link mt-5 inline-flex min-h-10 items-center gap-3 border-b border-white/30 pb-1 text-xs font-bold text-white transition-all duration-300 hover:gap-4 hover:border-[#F97316] hover:text-[#F97316]"
+                className="group/link mt-5 inline-flex min-h-10 items-center gap-3 border-b border-white/30 pb-1 text-xs font-bold text-white transition-all duration-300 hover:gap-4 hover:border-[#F97316] hover:text-[#F97316] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]"
               >
                 <span>{t.readStory}</span>
 
@@ -586,6 +606,7 @@ export default function StoriesCards() {
         </motion.article>
 
         {/* VIEW ALL STORIES */}
+
         <div className="mt-8 flex justify-center sm:mt-10">
           <Link
             to="/resources/stories"

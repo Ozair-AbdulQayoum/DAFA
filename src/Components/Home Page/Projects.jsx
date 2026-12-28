@@ -1,7 +1,20 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { FaArrowRight, FaCalendarAlt, FaMapMarkerAlt } from "react-icons/fa";
+
+/* ============================================================
+   LANGUAGE HELPER
+============================================================ */
+
+const normalizeLanguage = (language) => {
+  const lang = String(language || "en").toLowerCase();
+
+  if (["fa", "fa-af", "dr", "dari"].includes(lang)) return "fa";
+  if (["ps", "ps-af", "pas", "pashto"].includes(lang)) return "ps";
+
+  return "en";
+};
 
 /* ============================================================
    PROJECTS DATA — NO BACKEND API
@@ -292,7 +305,7 @@ const projects = [
     images: [
       "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1200&q=85",
       "https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=1200&q=85",
-      "https://images.unsplash.com/photo-1509099836639-18ba1795216?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=1200&q=85",
     ],
     location: "Herat Province",
     year: "2024",
@@ -693,7 +706,7 @@ const projects = [
 ];
 
 /* ============================================================
-   TRANSLATIONS
+   SECTION TRANSLATIONS
 ============================================================ */
 
 const translations = {
@@ -714,6 +727,7 @@ const translations = {
     emptyDescription: "There are currently no ongoing projects.",
     fallback: "DAFA Humanitarian Mine Action",
   },
+
   fa: {
     eyebrow: "پروژه‌های ما",
     titleFirst: "تبدیل اقدامات بشردوستانه به",
@@ -731,6 +745,7 @@ const translations = {
     emptyDescription: "در حال حاضر هیچ پروژه جاری ثبت نشده است.",
     fallback: "فعالیت‌های بشردوستانه ماین‌پاکی دافا",
   },
+
   ps: {
     eyebrow: "زموږ پروژې",
     titleFirst: "بشري فعالیتونه په",
@@ -751,56 +766,6 @@ const translations = {
 };
 
 /* ============================================================
-   LANGUAGE HOOK — CONNECTED TO NAVBAR
-============================================================ */
-
-function useProjectsLanguage() {
-  const [language, setLanguage] = useState(() => {
-    try {
-      const saved = localStorage.getItem("dafa:language");
-      return translations[saved] ? saved : "en";
-    } catch {
-      return "en";
-    }
-  });
-
-  useEffect(() => {
-    const updateLanguage = () => {
-      let currentLanguage = "en";
-
-      try {
-        currentLanguage =
-          document.documentElement.lang ||
-          localStorage.getItem("dafa:language") ||
-          "en";
-      } catch {
-        currentLanguage = document.documentElement.lang || "en";
-      }
-
-      setLanguage(translations[currentLanguage] ? currentLanguage : "en");
-    };
-
-    updateLanguage();
-
-    const observer = new MutationObserver(updateLanguage);
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["lang", "dir"],
-    });
-
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
-
-  return language;
-}
-
-/* ============================================================
    PROJECT CARD
 ============================================================ */
 
@@ -815,12 +780,15 @@ function ProjectCard({
   const [currentImage, setCurrentImage] = useState(0);
 
   const images = project.images || [];
+
   const content =
     project.translations?.[language] || project.translations?.en || {};
 
   const title = content.title || "DAFA Project";
   const description = content.description || "";
   const location = content.location || project.location;
+
+  /* IMAGE SLIDER */
 
   useEffect(() => {
     setCurrentImage(0);
@@ -855,6 +823,7 @@ function ProjectCard({
         className="relative block h-[450px] overflow-hidden rounded-2xl border border-[#0B3D2E]/10 bg-[#0B3D2E] shadow-[0_14px_35px_rgba(15,23,42,0.09)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(15,23,42,0.15)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7FBF8] sm:h-[480px] sm:rounded-3xl lg:h-[500px]"
       >
         {/* IMAGE SLIDER */}
+
         {images.length > 0 ? (
           images.map((image, imageIndex) => (
             <img
@@ -880,10 +849,13 @@ function ProjectCard({
         )}
 
         {/* IMAGE OVERLAYS */}
+
         <div className="absolute inset-0 bg-gradient-to-t from-[#031F18] via-[#0B3D2E]/30 to-black/5 opacity-95" />
+
         <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#031F18] via-[#031F18]/80 to-transparent" />
 
         {/* SLIDER INDICATORS */}
+
         {images.length > 1 && (
           <div
             aria-hidden="true"
@@ -905,6 +877,7 @@ function ProjectCard({
         )}
 
         {/* TOP INFORMATION */}
+
         <div className="absolute left-5 right-5 top-5 z-10 flex items-start justify-between sm:left-6 sm:right-6 sm:top-6">
           <span className="text-3xl font-light leading-none tracking-[-0.05em] text-white/90 sm:text-4xl">
             {String(index + 1).padStart(2, "0")}
@@ -916,6 +889,7 @@ function ProjectCard({
         </div>
 
         {/* PROJECT CONTENT */}
+
         <div
           className={`absolute bottom-0 left-0 right-0 z-10 p-5 sm:p-6 lg:p-7 ${
             isRTL ? "text-right" : "text-left"
@@ -936,6 +910,7 @@ function ProjectCard({
           </h3>
 
           {/* METADATA */}
+
           <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-white/10 py-3">
             {location && (
               <ProjectMeta
@@ -957,6 +932,7 @@ function ProjectCard({
           </div>
 
           {/* DESCRIPTION */}
+
           {description && (
             <p className="mt-3 line-clamp-2 max-w-[95%] text-xs leading-6 text-white/70 sm:text-sm">
               {description}
@@ -964,8 +940,10 @@ function ProjectCard({
           )}
 
           {/* EXPLORE PROJECT */}
+
           <span className="mt-4 inline-flex min-h-10 items-center gap-3 border-b border-white/30 pb-1 text-xs font-bold text-white transition-all duration-300 group-hover:gap-4 group-hover:border-[#F97316] group-hover:text-[#F97316]">
             <span>{t.explore}</span>
+
             <FaArrowRight
               className={`text-[10px] transition-transform duration-300 group-hover:translate-x-1 ${
                 isRTL ? "rotate-180 group-hover:-translate-x-1" : ""
@@ -975,6 +953,7 @@ function ProjectCard({
         </div>
 
         {/* HOVER BORDER */}
+
         <div className="pointer-events-none absolute inset-0 rounded-2xl border border-white/0 transition-colors duration-500 group-hover:border-white/20 sm:rounded-3xl" />
       </Link>
     </motion.article>
@@ -994,6 +973,7 @@ function ProjectMeta({ icon, label, value, isRTL }) {
         }`}
       >
         <span className="text-[9px] text-[#A7F3D0]">{icon}</span>
+
         <span className="text-[8px] font-bold uppercase tracking-[0.12em] text-white/45">
           {label}
         </span>
@@ -1015,14 +995,25 @@ function ProjectMeta({ icon, label, value, isRTL }) {
    FEATURED PROJECTS SECTION
 ============================================================ */
 
-export default function Projects() {
+export default function Projects({ language = "en" }) {
   const shouldReduceMotion = useReducedMotion();
-  const language = useProjectsLanguage();
 
-  const t = translations[language] || translations.en;
-  const isRTL = language === "fa" || language === "ps";
+  /* CENTRALIZED LANGUAGE */
 
-  // Show only the first 3 ongoing projects.
+  const currentLanguage = normalizeLanguage(language);
+  const t = translations[currentLanguage];
+
+  const isRTL = currentLanguage !== "en";
+
+  const langAttribute =
+    currentLanguage === "fa"
+      ? "fa-AF"
+      : currentLanguage === "ps"
+        ? "ps-AF"
+        : "en";
+
+  /* FEATURED PROJECTS */
+
   const featuredProjects = projects
     .filter(
       (project) =>
@@ -1035,7 +1026,7 @@ export default function Projects() {
       id="projects"
       aria-labelledby="projects-section-title"
       dir={isRTL ? "rtl" : "ltr"}
-      lang={language}
+      lang={langAttribute}
       className="relative overflow-hidden bg-[#F7FBF8] py-10 sm:py-12 lg:py-14"
       style={{
         fontFamily: isRTL
@@ -1045,6 +1036,7 @@ export default function Projects() {
     >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10 xl:px-12">
         {/* SECTION HEADER */}
+
         <motion.div
           initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -1055,6 +1047,8 @@ export default function Projects() {
           }}
           className="mx-auto mb-8 max-w-3xl text-center sm:mb-9 lg:mb-10"
         >
+          {/* EYEBROW */}
+
           <div className="mb-3 flex items-center justify-center gap-3">
             <span className="h-[2px] w-8 rounded-full bg-[#F97316] sm:w-10" />
 
@@ -1065,14 +1059,22 @@ export default function Projects() {
             <span className="h-[2px] w-8 rounded-full bg-[#F97316] sm:w-10" />
           </div>
 
-          {/* CLEAN TITLE — NO COLORED BACKGROUND */}
+          {/* TITLE */}
+
           <h2
             id="projects-section-title"
-            className="text-2xl font-extrabold leading-[1.3] tracking-[-0.035em] text-[#0F172A] sm:text-3xl lg:text-[2.7rem]"
+            className={`text-2xl font-extrabold text-[#0F172A] sm:text-3xl lg:text-[2.7rem] ${
+              isRTL
+                ? "leading-[1.65] tracking-normal"
+                : "leading-[1.3] tracking-[-0.035em]"
+            }`}
           >
             {t.titleFirst}
+
             <span className="block text-[#0B3D2E]">{t.titleSecond}</span>
           </h2>
+
+          {/* DESCRIPTION */}
 
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-500 sm:text-base">
             {t.description}
@@ -1080,6 +1082,7 @@ export default function Projects() {
         </motion.div>
 
         {/* ONGOING PROJECTS */}
+
         {featuredProjects.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
             {featuredProjects.map((project, index) => (
@@ -1088,7 +1091,7 @@ export default function Projects() {
                 project={project}
                 index={index}
                 shouldReduceMotion={shouldReduceMotion}
-                language={language}
+                language={currentLanguage}
                 t={t}
                 isRTL={isRTL}
               />
@@ -1103,6 +1106,7 @@ export default function Projects() {
         )}
 
         {/* VIEW ALL PROJECTS */}
+
         <motion.div
           initial={shouldReduceMotion ? false : { opacity: 0, y: 15 }}
           whileInView={{ opacity: 1, y: 0 }}

@@ -34,6 +34,8 @@ const SWIPE_PX = 50;
 const SLIDE_SHIFT = 60;
 const EASE = [0.22, 1, 0.36, 1];
 
+const HERO_IMAGES = [heroImage1, heroImage2, heroImage3];
+
 // ============================================
 // TRANSLATIONS
 // ============================================
@@ -215,57 +217,6 @@ const translations = {
 };
 
 // ============================================
-// LANGUAGE HOOK
-// FOLLOWS NAVBAR LANGUAGE
-// ============================================
-
-function useHeroLanguage() {
-  const [language, setLanguage] = useState(() => {
-    try {
-      const saved = localStorage.getItem("dafa:language");
-      return translations[saved] ? saved : "en";
-    } catch {
-      return "en";
-    }
-  });
-
-  useEffect(() => {
-    const updateLanguage = () => {
-      let currentLanguage = "en";
-
-      try {
-        currentLanguage =
-          document.documentElement.lang ||
-          localStorage.getItem("dafa:language") ||
-          "en";
-      } catch {
-        currentLanguage = document.documentElement.lang || "en";
-      }
-
-      setLanguage(translations[currentLanguage] ? currentLanguage : "en");
-    };
-
-    updateLanguage();
-
-    const observer = new MutationObserver(updateLanguage);
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["lang", "dir"],
-    });
-
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
-
-  return language;
-}
-
-// ============================================
 // HELPERS
 // ============================================
 
@@ -273,7 +224,24 @@ const cx = (...classes) => classes.filter(Boolean).join(" ");
 
 const isExternal = (to = "") => /^(https?:|mailto:|tel:)/i.test(to);
 
-const slideKey = (slide, i) => slide.id ?? i;
+const slideKey = (slide, index) => slide.id ?? index;
+
+function normalizeLanguage(language) {
+  const value = String(language || "en")
+    .toLowerCase()
+    .trim()
+    .replace(/_/g, "-");
+
+  if (["fa", "fa-af", "dr", "dari"].includes(value)) {
+    return "fa";
+  }
+
+  if (["ps", "ps-af", "pas", "pashto"].includes(value)) {
+    return "ps";
+  }
+
+  return "en";
+}
 
 // ============================================
 // AUTOPLAY HOOK
@@ -287,7 +255,7 @@ function useAutoplay({ enabled, paused, duration, resetKey, onNext, barRef }) {
     onNextRef.current = onNext;
   }, [onNext]);
 
-  // Reset timer when slide changes
+  // Reset progress when slide changes
 
   useEffect(() => {
     elapsed.current = 0;
@@ -377,22 +345,37 @@ const controlButton =
 // HERO COMPONENT
 // ============================================
 
-export default function Hero() {
-  // LANGUAGE
+export default function Hero({ language = "en" }) {
+  // ==========================================
+  // LANGUAGE FROM APP
+  // ==========================================
 
-  const language = useHeroLanguage();
+  const currentLanguage = normalizeLanguage(language);
 
-  const content = translations[language];
+  const content = translations[currentLanguage];
 
-  const isRTL = language === "fa" || language === "ps";
+  const isRTL = currentLanguage !== "en";
 
+  const langAttribute =
+    currentLanguage === "fa"
+      ? "fa-AF"
+      : currentLanguage === "ps"
+        ? "ps-AF"
+        : "en";
+
+  const fontFamily = isRTL
+    ? "'Noto Naskh Arabic', serif"
+    : "Poppins, sans-serif";
+
+  // ==========================================
   // SLIDES
+  // ==========================================
 
   const slides = useMemo(
     () =>
       content.slides.map((slide, index) => ({
         ...slide,
-        image: [heroImage1, heroImage2, heroImage3][index],
+        image: HERO_IMAGES[index],
       })),
     [content],
   );
@@ -402,51 +385,66 @@ export default function Hero() {
 
   const reduceMotion = useReducedMotion();
 
+  // ==========================================
   // SLIDER STATE
+  // ==========================================
 
   const [[current, direction], setSlide] = useState([0, 1]);
 
-  const [hoverFocusPaused, setHoverFocusPaused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isControlFocused, setIsControlFocused] = useState(false);
 
+  // ==========================================
   // REFS
+  // ==========================================
 
   const sectionRef = useRef(null);
   const barRef = useRef(null);
   const touchStart = useRef(null);
 
-  // PAUSE WHEN HERO IS OUT OF VIEW
+  // ==========================================
+  // VISIBILITY
+  // ==========================================
 
-  const inView = useInView(sectionRef, { amount: 0.3 });
+  const inView = useInView(sectionRef, {
+    amount: 0.3,
+  });
 
+  // ==========================================
   // SLIDE INFORMATION
+  // ==========================================
 
   const total = slides.length;
-
   const index = Math.min(current, total - 1);
-
   const slide = slides[index];
 
-  // AUTOPLAY
+  // ==========================================
+  // AUTOPLAY SETTINGS
+  // ==========================================
 
   const autoPlay = total > 1 && !userPaused;
 
-  const timerPaused = hoverFocusPaused || userPaused || !inView;
+  const timerPaused = isHovered || isControlFocused || !inView;
 
   // ==========================================
   // SLIDE NAVIGATION
   // ==========================================
 
   const goTo = useCallback(
-    (i, dir) => {
-      setSlide([(i + total) % total, dir]);
+    (nextIndex, dir) => {
+      setSlide([(nextIndex + total) % total, dir]);
     },
     [total],
   );
 
-  const next = useCallback(() => goTo(index + 1, 1), [goTo, index]);
+  const next = useCallback(() => {
+    goTo(index + 1, 1);
+  }, [goTo, index]);
 
-  const prev = useCallback(() => goTo(index - 1, -1), [goTo, index]);
+  const prev = useCallback(() => {
+    goTo(index - 1, -1);
+  }, [goTo, index]);
 
   // ==========================================
   // AUTOPLAY
@@ -546,7 +544,10 @@ export default function Hero() {
   useEffect(() => {
     if (total < 2) return;
 
-    [(index + 1) % total, (index - 1 + total) % total].forEach((i) => {
+    const nextIndex = (index + 1) % total;
+    const previousIndex = (index - 1 + total) % total;
+
+    [nextIndex, previousIndex].forEach((i) => {
       const img = new Image();
       img.src = slides[i].image;
     });
@@ -557,14 +558,16 @@ export default function Hero() {
   // ==========================================
 
   const handleKeyDown = (event) => {
+    if (event.target.closest("a, button")) return;
+
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      prev();
+      isRTL ? next() : prev();
     }
 
     if (event.key === "ArrowRight") {
       event.preventDefault();
-      next();
+      isRTL ? prev() : next();
     }
   };
 
@@ -592,18 +595,13 @@ export default function Hero() {
     touchStart.current = null;
 
     if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy)) {
-      if (dx < 0) next();
-      else prev();
+      if (dx < 0) {
+        isRTL ? prev() : next();
+      } else {
+        isRTL ? next() : prev();
+      }
     }
   };
-
-  // ==========================================
-  // FONT
-  // ==========================================
-
-  const fontFamily = isRTL
-    ? "'Noto Naskh Arabic', serif"
-    : "Poppins, sans-serif";
 
   // ==========================================
   // RENDER
@@ -613,7 +611,8 @@ export default function Hero() {
     <section
       ref={sectionRef}
       dir={isRTL ? "rtl" : "ltr"}
-      lang={language}
+      lang={langAttribute}
+      role="region"
       aria-roledescription="carousel"
       aria-label={accessibility.carousel}
       onKeyDown={handleKeyDown}
@@ -621,17 +620,23 @@ export default function Hero() {
       onTouchEnd={handleTouchEnd}
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") {
-          setHoverFocusPaused(true);
+          setIsHovered(true);
         }
       }}
       onPointerLeave={(event) => {
         if (event.pointerType === "mouse") {
-          setHoverFocusPaused(false);
+          setIsHovered(false);
         }
       }}
-      tabIndex={-1}
+      tabIndex={0}
       style={{ fontFamily }}
-      className="relative isolate flex min-h-[680px] overflow-hidden bg-[#06271E] focus:outline-none sm:min-h-[700px] lg:min-h-[min(100svh,820px)]"
+      className="
+        relative isolate flex min-h-[680px]
+        overflow-hidden bg-[#06271E]
+        focus:outline-none
+        sm:min-h-[700px]
+        lg:min-h-[min(100svh,820px)]
+      "
     >
       {/* ======================================
           BACKGROUND
@@ -665,13 +670,24 @@ export default function Hero() {
                 ease: "linear",
               },
             }}
-            className="absolute inset-y-0 left-[-4%] h-full w-[108%] max-w-none object-cover object-center"
+            className="
+              absolute inset-y-0 left-[-4%]
+              h-full w-[108%] max-w-none
+              object-cover object-center
+            "
           />
         </AnimatePresence>
 
-        {/* LEFT CONTENT GRADIENT */}
+        {/* CONTENT GRADIENT */}
 
-        <div className="absolute inset-0 bg-gradient-to-r from-[#031F18]/[0.96] via-[#0B3D2E]/[0.70] to-[#0B3D2E]/[0.12] lg:from-[#031F18]/[0.94] lg:via-[#0B3D2E]/[0.60] lg:to-transparent" />
+        <div
+          className={cx(
+            "absolute inset-0",
+            isRTL
+              ? "bg-gradient-to-l from-[#031F18]/[0.96] via-[#0B3D2E]/[0.70] to-[#0B3D2E]/[0.12] lg:from-[#031F18]/[0.94] lg:via-[#0B3D2E]/[0.60] lg:to-transparent"
+              : "bg-gradient-to-r from-[#031F18]/[0.96] via-[#0B3D2E]/[0.70] to-[#0B3D2E]/[0.12] lg:from-[#031F18]/[0.94] lg:via-[#0B3D2E]/[0.60] lg:to-transparent",
+          )}
+        />
 
         {/* BOTTOM GRADIENT */}
 
@@ -707,7 +723,7 @@ export default function Hero() {
 
             {slide.eyebrow && (
               <motion.div variants={textVariants.item} custom={direction}>
-                <p className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] py-1.5 px-3 text-xs font-semibold tracking-wide text-white/90 backdrop-blur-md sm:text-sm">
+                <p className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold tracking-wide text-white/90 backdrop-blur-md sm:text-sm">
                   <span
                     aria-hidden="true"
                     className="h-2 w-2 shrink-0 rounded-full bg-[#F97316]"
@@ -725,10 +741,10 @@ export default function Hero() {
               variants={textVariants.item}
               custom={direction}
               className={cx(
-                "mt-6 max-w-4xl text-[2.6rem] font-extrabold leading-[1.35] text-white sm:mt-7 sm:text-5xl md:text-6xl lg:text-[4.2rem] xl:text-[4.6rem]",
+                "mt-6 max-w-4xl text-[2.6rem] font-extrabold text-white sm:mt-7 sm:text-5xl md:text-6xl lg:text-[4.2rem] xl:text-[4.6rem]",
                 isRTL
-                  ? "tracking-normal"
-                  : "tracking-[-0.045em] leading-[1.04]",
+                  ? "leading-[1.45] tracking-normal"
+                  : "leading-[1.04] tracking-[-0.045em]",
               )}
             >
               {slide.number && (
@@ -822,7 +838,7 @@ export default function Hero() {
 
       <div
         className="sr-only"
-        aria-live={autoPlay && !hoverFocusPaused ? "off" : "polite"}
+        aria-live={autoPlay && !timerPaused ? "off" : "polite"}
         aria-atomic="true"
       >
         {accessibility.slide} {index + 1} {accessibility.of} {total}:{" "}
@@ -856,10 +872,10 @@ export default function Hero() {
             <div
               role="group"
               aria-label={accessibility.controls}
-              onFocus={() => setHoverFocusPaused(true)}
+              onFocus={() => setIsControlFocused(true)}
               onBlur={(event) => {
                 if (!event.currentTarget.contains(event.relatedTarget)) {
-                  setHoverFocusPaused(false);
+                  setIsControlFocused(false);
                 }
               }}
               className="ml-auto flex items-center gap-1 rounded-2xl border border-white/15 bg-[#031F18]/[0.55] p-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.18)] backdrop-blur-md"
@@ -889,18 +905,22 @@ export default function Hero() {
                 aria-label={accessibility.previous}
                 className={controlButton}
               >
-                <FaChevronLeft size={11} aria-hidden="true" />
+                {isRTL ? (
+                  <FaChevronRight size={11} aria-hidden="true" />
+                ) : (
+                  <FaChevronLeft size={11} aria-hidden="true" />
+                )}
               </button>
 
               {/* SLIDE INDICATORS */}
 
               <div className="flex items-center gap-1 px-1">
-                {slides.map((s, i) => {
+                {slides.map((item, i) => {
                   const active = i === index;
 
                   return (
                     <button
-                      key={slideKey(s, i)}
+                      key={slideKey(item, i)}
                       type="button"
                       onClick={() => goTo(i, i > index ? 1 : -1)}
                       aria-label={`${accessibility.goTo} ${i + 1}`}
@@ -937,7 +957,11 @@ export default function Hero() {
                 aria-label={accessibility.next}
                 className={controlButton}
               >
-                <FaChevronRight size={11} aria-hidden="true" />
+                {isRTL ? (
+                  <FaChevronLeft size={11} aria-hidden="true" />
+                ) : (
+                  <FaChevronRight size={11} aria-hidden="true" />
+                )}
               </button>
             </div>
           </div>

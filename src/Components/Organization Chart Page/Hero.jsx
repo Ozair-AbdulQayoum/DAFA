@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   FaSitemap,
@@ -13,174 +13,463 @@ import {
 } from "react-icons/fa";
 
 // =====================================================
-// ORGANIZATION CHART DATA
+// LANGUAGE HANDLING
 // =====================================================
 
-const organizationPageData = {
-  eyebrow: "Organizational Structure",
-  title: "How DAFA Is Organized",
-  description:
-    "DAFA's organizational structure brings together leadership, management, support services, information management, operations, and quality assurance to deliver effective humanitarian mine action across Afghanistan.",
-  supportingText:
-    "Leadership • Management • Support • Operations • Quality Assurance • Information Management",
+const getLanguage = () => {
+  try {
+    const saved = localStorage.getItem("dafa:language");
+    const htmlLang = document.documentElement.lang;
+    const lang = (saved || htmlLang || "en").toLowerCase();
+
+    if (lang.startsWith("fa")) return "fa";
+    if (lang.startsWith("ps")) return "ps";
+    return "en";
+  } catch {
+    return "en";
+  }
 };
 
-const leadershipData = {
-  position: "Director",
-  description:
-    "Provides strategic leadership, organizational oversight, and direction for DAFA's humanitarian mine-action programs and operations.",
+// =====================================================
+// TRANSLATIONS
+// =====================================================
+
+const translations = {
+  en: {
+    page: {
+      eyebrow: "Organizational Structure",
+      title: "How DAFA Is Organized",
+      description:
+        "DAFA's organizational structure brings together leadership, management, support services, information management, operations, and quality assurance to deliver effective humanitarian mine action across Afghanistan.",
+      supporting:
+        "Leadership • Management • Support • Operations • Quality Assurance • Information Management",
+      chartLabel: "Organizational Chart",
+      chartTitle: "DAFA Organizational Structure",
+      chartDescription:
+        "A structured view of DAFA's leadership, departments, management roles, and supporting positions.",
+      leadership: "Leadership",
+      director: "Director",
+      directorDescription:
+        "Provides strategic leadership, organizational oversight, and direction for DAFA's humanitarian mine-action programs and operations.",
+      overview: "Department Overview",
+      responsibilitiesTitle: "Roles & Responsibilities",
+      responsibilitiesDescription:
+        "Each department contributes specialized expertise and support to DAFA's humanitarian mine-action mission.",
+      department: "Department",
+      keyResponsibilities: "Key Responsibilities",
+    },
+    departments: {
+      administration: {
+        name: "Administration",
+        label: "People & Organizational Support",
+        description:
+          "Supports human resources, staff administration, coordination, liaison activities, and organizational services.",
+        responsibilities: [
+          "Human resources management",
+          "Staff administration and coordination",
+          "Organizational support services",
+          "Internal and external liaison",
+        ],
+        hierarchy: {
+          title: "HR / Admin Manager",
+          children: [
+            { title: "HR / Admin Officer" },
+            { title: "Liaison Officer" },
+          ],
+        },
+      },
+      finance: {
+        name: "Finance",
+        label: "Financial Management",
+        description:
+          "Manages financial planning, accounting, budgeting, grants, reporting, cash management, and financial compliance.",
+        responsibilities: [
+          "Financial planning and budgeting",
+          "Accounting and financial reporting",
+          "Financial monitoring and compliance",
+          "Grants and financial management",
+        ],
+        hierarchy: {
+          title: "Finance Manager",
+          children: [
+            { title: "Finance Officer" },
+            { title: "Assistant Finance Officer" },
+            { title: "Finance & Grants Officer" },
+            { title: "Cashier / Finance Assistant" },
+          ],
+        },
+      },
+      logistics: {
+        name: "Logistics",
+        label: "Operational Support",
+        description:
+          "Provides procurement, transportation, fleet, warehousing, inventory, and operational logistics support.",
+        responsibilities: [
+          "Procurement and supplies",
+          "Transportation and fleet support",
+          "Warehousing and inventory management",
+          "Operational logistics support",
+        ],
+        hierarchy: {
+          title: "Logistics / Support Manager",
+          children: [
+            { title: "Logistics Officer" },
+            { title: "Logistics Assistant" },
+            { title: "Storekeeper" },
+          ],
+        },
+      },
+      operations: {
+        name: "Operations & Quality Assurance",
+        label: "Field Operations & Quality Management",
+        description:
+          "Leads humanitarian field operations while ensuring activities meet operational, technical, safety, and quality requirements through effective supervision, monitoring, and inspection.",
+        responsibilities: [
+          "Operational planning and field coordination",
+          "Field team supervision and implementation",
+          "Quality assurance and monitoring",
+          "Field inspections and operational compliance",
+          "Quality control and reporting",
+        ],
+        hierarchy: {
+          title: "Head of Operations",
+          children: [
+            {
+              title: "Operations Manager",
+              children: [{ title: "Operations Officer" }],
+            },
+            {
+              title: "QA Manager",
+              children: [
+                { title: "QA Officer" },
+                { title: "QA Inspector" },
+                { title: "QA Assistant" },
+              ],
+            },
+          ],
+        },
+      },
+      mis: {
+        name: "MIS",
+        label: "Information Management",
+        description:
+          "Manages organizational information, data processing, reporting, information systems, data quality, and digital records.",
+        responsibilities: [
+          "Information management",
+          "Data collection and processing",
+          "Data quality and verification",
+          "Reporting and information systems support",
+        ],
+        hierarchy: {
+          title: "MIS Manager",
+          children: [{ title: "MIS Officer" }, { title: "Data Processor" }],
+        },
+      },
+    },
+  },
+
+  fa: {
+    page: {
+      eyebrow: "ساختار تشکیلاتی",
+      title: "ساختار تشکیلاتی دافا",
+      description:
+        "ساختار تشکیلاتی دافا شامل رهبری، مدیریت، خدمات حمایوی، مدیریت اطلاعات، عملیات و تضمین کیفیت است تا فعالیت‌های مؤثر بشردوستانه ماین‌پاکی در سراسر افغانستان انجام شود.",
+      supporting:
+        "رهبری • مدیریت • حمایت • عملیات • تضمین کیفیت • مدیریت اطلاعات",
+      chartLabel: "نمودار تشکیلاتی",
+      chartTitle: "ساختار تشکیلاتی دافا",
+      chartDescription:
+        "نمایی منظم از رهبری، بخش‌ها، مسئولیت‌های مدیریتی و بست‌های حمایوی دافا.",
+      leadership: "رهبری",
+      director: "رئیس",
+      directorDescription:
+        "رهبری راهبردی، نظارت تشکیلاتی و هدایت برنامه‌ها و فعالیت‌های بشردوستانه ماین‌پاکی دافا را بر عهده دارد.",
+      overview: "معرفی بخش‌ها",
+      responsibilitiesTitle: "وظایف و مسئولیت‌ها",
+      responsibilitiesDescription:
+        "هر بخش با ارائه تخصص و حمایت لازم، در تحقق مأموریت بشردوستانه ماین‌پاکی دافا سهم می‌گیرد.",
+      department: "بخش",
+      keyResponsibilities: "مسئولیت‌های اصلی",
+    },
+    departments: {
+      administration: {
+        name: "اداری",
+        label: "مدیریت منابع بشری و امور تشکیلاتی",
+        description:
+          "از منابع بشری، امور اداری کارمندان، هماهنگی، ارتباطات و خدمات تشکیلاتی حمایت می‌کند.",
+        responsibilities: [
+          "مدیریت منابع بشری",
+          "امور اداری و هماهنگی کارمندان",
+          "خدمات حمایوی تشکیلاتی",
+          "ارتباطات داخلی و خارجی",
+        ],
+        hierarchy: {
+          title: "مدیر منابع بشری و اداری",
+          children: [
+            { title: "آمر منابع بشری و اداری" },
+            { title: "مسئول ارتباطات" },
+          ],
+        },
+      },
+      finance: {
+        name: "مالی",
+        label: "مدیریت امور مالی",
+        description:
+          "برنامه‌ریزی مالی، حسابداری، بودجه، کمک‌های مالی، گزارش‌دهی، مدیریت نقدینه و رعایت مقررات مالی را مدیریت می‌کند.",
+        responsibilities: [
+          "برنامه‌ریزی مالی و بودجه‌سازی",
+          "حسابداری و گزارش‌دهی مالی",
+          "نظارت مالی و رعایت مقررات",
+          "مدیریت کمک‌های مالی و امور مالی",
+        ],
+        hierarchy: {
+          title: "مدیر مالی",
+          children: [
+            { title: "آمر مالی" },
+            { title: "معاون آمر مالی" },
+            { title: "مسئول مالی و کمک‌های مالی" },
+            { title: "خزانه‌دار / دستیار مالی" },
+          ],
+        },
+      },
+      logistics: {
+        name: "لوژستیک",
+        label: "حمایت از عملیات",
+        description:
+          "خریداری، ترانسپورت، مدیریت وسایط، گدام‌داری، موجودی اجناس و حمایت لوژستیکی از عملیات را فراهم می‌کند.",
+        responsibilities: [
+          "خریداری و تهیه مواد مورد نیاز",
+          "ترانسپورت و حمایت از وسایط",
+          "مدیریت گدام و موجودی اجناس",
+          "حمایت لوژستیکی از عملیات",
+        ],
+        hierarchy: {
+          title: "مدیر لوژستیک و حمایت",
+          children: [
+            { title: "آمر لوژستیک" },
+            { title: "دستیار لوژستیک" },
+            { title: "گدامدار" },
+          ],
+        },
+      },
+      operations: {
+        name: "عملیات و تضمین کیفیت",
+        label: "عملیات ساحوی و مدیریت کیفیت",
+        description:
+          "عملیات بشردوستانه ساحوی را رهبری می‌کند و از طریق نظارت، بررسی و بازرسی مؤثر، رعایت معیارهای عملیاتی، تخنیکی، ایمنی و کیفیت را تضمین می‌نماید.",
+        responsibilities: [
+          "برنامه‌ریزی عملیاتی و هماهنگی ساحوی",
+          "نظارت بر تیم‌های ساحوی و تطبیق فعالیت‌ها",
+          "تضمین کیفیت و نظارت",
+          "بازرسی ساحوی و رعایت معیارهای عملیاتی",
+          "کنترول کیفیت و گزارش‌دهی",
+        ],
+        hierarchy: {
+          title: "رئیس عملیات",
+          children: [
+            {
+              title: "مدیر عملیات",
+              children: [{ title: "آمر عملیات" }],
+            },
+            {
+              title: "مدیر تضمین کیفیت",
+              children: [
+                { title: "آمر تضمین کیفیت" },
+                { title: "مفتش تضمین کیفیت" },
+                { title: "دستیار تضمین کیفیت" },
+              ],
+            },
+          ],
+        },
+      },
+      mis: {
+        name: "سیستم مدیریت معلومات (MIS)",
+        label: "مدیریت اطلاعات",
+        description:
+          "مدیریت اطلاعات تشکیلاتی، پروسس داده‌ها، گزارش‌دهی، سیستم‌های معلوماتی، کیفیت داده‌ها و اسناد دیجیتلی را بر عهده دارد.",
+        responsibilities: [
+          "مدیریت اطلاعات",
+          "جمع‌آوری و پروسس داده‌ها",
+          "بررسی و تأیید کیفیت داده‌ها",
+          "گزارش‌دهی و حمایت از سیستم‌های معلوماتی",
+        ],
+        hierarchy: {
+          title: "مدیر سیستم مدیریت معلومات",
+          children: [
+            { title: "آمر سیستم مدیریت معلومات" },
+            { title: "پروسس‌کننده داده‌ها" },
+          ],
+        },
+      },
+    },
+  },
+
+  ps: {
+    page: {
+      eyebrow: "اداري جوړښت",
+      title: "د دافا اداري جوړښت",
+      description:
+        "د دافا اداري جوړښت مشرتابه، مدیریت، ملاتړیز خدمتونه، د معلوماتو مدیریت، عملیات او د کیفیت تضمین سره یوځای کوي، څو په ټول افغانستان کې اغېزمن بشري ماین‌پاکي فعالیتونه ترسره شي.",
+      supporting:
+        "مشرتابه • مدیریت • ملاتړ • عملیات • د کیفیت تضمین • د معلوماتو مدیریت",
+      chartLabel: "اداري تشکیلاتي چارټ",
+      chartTitle: "د دافا اداري جوړښت",
+      chartDescription:
+        "د دافا د مشرتابه، څانګو، مدیریتي دندو او ملاتړیزو بستونو منظم انځور.",
+      leadership: "مشرتابه",
+      director: "رئیس",
+      directorDescription:
+        "د دافا د بشري ماین‌پاکۍ پروګرامونو او فعالیتونو ستراتیژیک مشرتابه، اداري څارنه او لارښوونه کوي.",
+      overview: "د څانګو پېژندنه",
+      responsibilitiesTitle: "دندې او مسؤلیتونه",
+      responsibilitiesDescription:
+        "هره څانګه د خپلې ځانګړې پوهې او ملاتړ له لارې د دافا د بشري ماین‌پاکۍ د رسالت په ترسره کولو کې ونډه لري.",
+      department: "څانګه",
+      keyResponsibilities: "مهم مسؤلیتونه",
+    },
+    departments: {
+      administration: {
+        name: "اداري څانګه",
+        label: "د کارکوونکو او ادارې ملاتړ",
+        description:
+          "د بشري سرچینو، د کارکوونکو اداري چارو، همغږۍ، اړیکو او اداري خدمتونو ملاتړ کوي.",
+        responsibilities: [
+          "د بشري سرچینو مدیریت",
+          "د کارکوونکو اداري چارې او همغږي",
+          "اداري ملاتړیز خدمتونه",
+          "داخلي او بهرنۍ اړیکې",
+        ],
+        hierarchy: {
+          title: "د بشري سرچینو او ادارې مدیر",
+          children: [
+            { title: "د بشري سرچینو او ادارې مسؤل" },
+            { title: "د اړیکو مسؤل" },
+          ],
+        },
+      },
+      finance: {
+        name: "مالي څانګه",
+        label: "مالي مدیریت",
+        description:
+          "مالي پلان جوړونه، محاسبه، بودیجه، مالي مرستې، راپور ورکول، د نغدو پیسو مدیریت او د مالي مقرراتو رعایت اداره کوي.",
+        responsibilities: [
+          "مالي پلان جوړونه او بودیجه",
+          "محاسبه او مالي راپور ورکول",
+          "مالي څارنه او د مقرراتو رعایت",
+          "د مالي مرستو او مالي چارو مدیریت",
+        ],
+        hierarchy: {
+          title: "مالي مدیر",
+          children: [
+            { title: "مالي مسؤل" },
+            { title: "د مالي مسؤل مرستیال" },
+            { title: "د مالي او مرستو مسؤل" },
+            { title: "خزانه‌دار / مالي مرستیال" },
+          ],
+        },
+      },
+      logistics: {
+        name: "لوژستیک څانګه",
+        label: "د عملیاتو ملاتړ",
+        description:
+          "د تدارکاتو، ترانسپورټ، وسایطو، ګودام، شتمنیو او عملیاتي لوژستیکي ملاتړ چارې ترسره کوي.",
+        responsibilities: [
+          "تدارکات او د اړتیا وړ توکو برابرول",
+          "ترانسپورټ او د وسایطو ملاتړ",
+          "د ګودام او توکو مدیریت",
+          "د عملیاتو لوژستیکي ملاتړ",
+        ],
+        hierarchy: {
+          title: "د لوژستیک او ملاتړ مدیر",
+          children: [
+            { title: "د لوژستیک مسؤل" },
+            { title: "د لوژستیک مرستیال" },
+            { title: "ګودام‌دار" },
+          ],
+        },
+      },
+      operations: {
+        name: "عملیات او د کیفیت تضمین",
+        label: "ساحوي عملیات او د کیفیت مدیریت",
+        description:
+          "بشري ساحوي عملیات رهبري کوي او د اغېزمنې څارنې، ارزونې او تفتیش له لارې د عملیاتي، تخنیکي، خوندیتوب او کیفیت معیارونو رعایت تضمینوي.",
+        responsibilities: [
+          "عملیاتي پلان جوړونه او ساحوي همغږي",
+          "د ساحوي ټیمونو څارنه او د فعالیتونو پلي کول",
+          "د کیفیت تضمین او څارنه",
+          "ساحوي تفتیش او د عملیاتي معیارونو رعایت",
+          "د کیفیت کنټرول او راپور ورکول",
+        ],
+        hierarchy: {
+          title: "د عملیاتو رئیس",
+          children: [
+            {
+              title: "د عملیاتو مدیر",
+              children: [{ title: "د عملیاتو مسؤل" }],
+            },
+            {
+              title: "د کیفیت تضمین مدیر",
+              children: [
+                { title: "د کیفیت تضمین مسؤل" },
+                { title: "د کیفیت تضمین مفتش" },
+                { title: "د کیفیت تضمین مرستیال" },
+              ],
+            },
+          ],
+        },
+      },
+      mis: {
+        name: "د معلوماتو مدیریت سیستم (MIS)",
+        label: "د معلوماتو مدیریت",
+        description:
+          "د ادارې معلومات، د معلوماتو پروسس، راپور ورکول، معلوماتي سیستمونه، د معلوماتو کیفیت او ډیجیټلي اسناد اداره کوي.",
+        responsibilities: [
+          "د معلوماتو مدیریت",
+          "د معلوماتو راټولول او پروسس",
+          "د معلوماتو د کیفیت ارزونه او تایید",
+          "راپور ورکول او د معلوماتي سیستمونو ملاتړ",
+        ],
+        hierarchy: {
+          title: "د معلوماتو مدیریت سیستم مدیر",
+          children: [
+            { title: "د معلوماتو مدیریت سیستم مسؤل" },
+            { title: "د معلوماتو پروسس کوونکی" },
+          ],
+        },
+      },
+    },
+  },
 };
 
-const departments = [
+// =====================================================
+// STATIC DEPARTMENT CONFIGURATION
+// =====================================================
+
+const departmentConfig = [
   {
     id: "administration",
-    name: "Administration",
-    label: "People & Organizational Support",
     icon: FaUsersCog,
     accent: "green",
-    description:
-      "Supports human resources, staff administration, coordination, liaison activities, and organizational services.",
-    responsibilities: [
-      "Human resources management",
-      "Staff administration and coordination",
-      "Organizational support services",
-      "Internal and external liaison",
-    ],
-    hierarchy: {
-      title: "HR / Admin Manager",
-      children: [{ title: "HR / Admin Officer" }, { title: "Liaison Officer" }],
-    },
   },
   {
     id: "finance",
-    name: "Finance",
-    label: "Financial Management",
     icon: FaCalculator,
     accent: "blue",
-    description:
-      "Manages financial planning, accounting, budgeting, grants, reporting, cash management, and financial compliance.",
-    responsibilities: [
-      "Financial planning and budgeting",
-      "Accounting and financial reporting",
-      "Financial monitoring and compliance",
-      "Grants and financial management",
-    ],
-    hierarchy: {
-      title: "Finance Manager",
-      children: [
-        { title: "Finance Officer" },
-        { title: "Assistant Finance Officer" },
-        { title: "Finance & Grants Officer" },
-        { title: "Cashier / Finance Assistant" },
-      ],
-    },
   },
   {
     id: "logistics",
-    name: "Logistics",
-    label: "Operational Support",
     icon: FaTruck,
     accent: "orange",
-    description:
-      "Provides procurement, transportation, fleet, warehousing, inventory, and operational logistics support.",
-    responsibilities: [
-      "Procurement and supplies",
-      "Transportation and fleet support",
-      "Warehousing and inventory management",
-      "Operational logistics support",
-    ],
-    hierarchy: {
-      title: "Logistics / Support Manager",
-      children: [
-        { title: "Logistics Officer" },
-        { title: "Logistics Assistant" },
-        { title: "Storekeeper" },
-      ],
-    },
   },
   {
-    id: "operations-quality",
-    name: "Operations & Quality Assurance",
-    label: "Field Operations & Quality Management",
+    id: "operations",
     icon: FaTools,
     accent: "green",
-    description:
-      "Leads humanitarian field operations while ensuring activities meet operational, technical, safety, and quality requirements through effective supervision, monitoring, and inspection.",
-    responsibilities: [
-      "Operational planning and field coordination",
-      "Field team supervision and implementation",
-      "Quality assurance and monitoring",
-      "Field inspections and operational compliance",
-      "Quality control and reporting",
-    ],
-    hierarchy: {
-      title: "Head of Operations",
-      children: [
-        {
-          title: "Operations Manager",
-          children: [{ title: "Operations Officer" }],
-        },
-        {
-          title: "QA Manager",
-          children: [
-            { title: "QA Officer" },
-            { title: "QA Inspector" },
-            { title: "QA Assistant" },
-          ],
-        },
-      ],
-    },
   },
   {
     id: "mis",
-    name: "MIS",
-    label: "Information Management",
     icon: FaDatabase,
     accent: "blue",
-    description:
-      "Manages organizational information, data processing, reporting, information systems, data quality, and digital records.",
-    responsibilities: [
-      "Information management",
-      "Data collection and processing",
-      "Data quality and verification",
-      "Reporting and information systems support",
-    ],
-    hierarchy: {
-      title: "MIS Manager",
-      children: [{ title: "MIS Officer" }, { title: "Data Processor" }],
-    },
-  },
-];
-
-const organizationWorkflow = [
-  {
-    number: "01",
-    title: "Leadership",
-    description: "Provides strategic direction and organizational oversight.",
-  },
-  {
-    number: "02",
-    title: "Management & Support",
-    description:
-      "Administration, finance, and logistics provide essential organizational support.",
-  },
-  {
-    number: "03",
-    title: "Information Management",
-    description:
-      "MIS manages organizational information, data processing, and reporting.",
-  },
-  {
-    number: "04",
-    title: "Operations & Quality",
-    description:
-      "Operations and Quality Assurance teams support effective and compliant field activities.",
-  },
-  {
-    number: "05",
-    title: "Community Impact",
-    description:
-      "DAFA contributes to safer land and safer communities across Afghanistan.",
   },
 ];
 
@@ -250,7 +539,7 @@ function PositionNode({ title, accent = "green", primary = false }) {
 
       <p
         className={`
-          text-[11px] font-black uppercase leading-5 tracking-[0.05em]
+          text-[11px] font-black leading-5
           ${primary ? "text-white" : "text-[#0F172A]"}
         `}
       >
@@ -267,7 +556,7 @@ function PositionNode({ title, accent = "green", primary = false }) {
 function PositionTree({ node, accent, level = 0 }) {
   if (!node) return null;
 
-  const hasChildren = node.children && node.children.length > 0;
+  const hasChildren = node.children?.length > 0;
 
   return (
     <div className="relative flex flex-col items-center">
@@ -326,7 +615,7 @@ function PositionTree({ node, accent, level = 0 }) {
 // DEPARTMENT TREE
 // =====================================================
 
-function DepartmentTree({ department, index }) {
+function DepartmentTree({ department, index, labels }) {
   const Icon = department.icon;
 
   return (
@@ -348,14 +637,14 @@ function DepartmentTree({ department, index }) {
             </div>
 
             <p className="mt-3 text-[9px] font-black uppercase tracking-[0.18em] text-[#A7DCC9]/65">
-              Department
+              {labels.department}
             </p>
 
             <h3 className="mt-1 text-xl font-black text-white">
               {department.name}
             </h3>
 
-            <p className="mt-2 text-[11px] leading-5 text-green-50/55">
+            <p className="mt-2 text-[11px] leading-5 text-green-50/70">
               {department.label}
             </p>
           </div>
@@ -374,7 +663,7 @@ function DepartmentTree({ department, index }) {
 // DEPARTMENT DETAIL CARD
 // =====================================================
 
-function DepartmentDetail({ department, index }) {
+function DepartmentDetail({ department, index, labels, isRTL }) {
   const Icon = department.icon;
   const styles = accentStyles[department.accent] || accentStyles.green;
 
@@ -391,7 +680,11 @@ function DepartmentDetail({ department, index }) {
       <div className="relative h-full rounded-[25px] bg-white/80 p-6 backdrop-blur-xl sm:p-7">
         <div className="absolute inset-x-7 top-0 h-[3px] rounded-full bg-gradient-to-r from-[#087B5A] via-[#2563EB] to-[#F97316]" />
 
-        <div className="flex items-center gap-4">
+        <div
+          className={`flex items-center gap-4 ${
+            isRTL ? "flex-row-reverse text-right" : "text-left"
+          }`}
+        >
           <div
             className={`
               flex h-12 w-12 shrink-0 items-center justify-center
@@ -403,7 +696,7 @@ function DepartmentDetail({ department, index }) {
 
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#087B5A]">
-              Department
+              {labels.department}
             </p>
 
             <h3 className="text-xl font-black text-[#0F172A]">
@@ -412,18 +705,27 @@ function DepartmentDetail({ department, index }) {
           </div>
         </div>
 
-        <p className="mt-5 text-sm leading-7 text-slate-600">
+        <p
+          className={`mt-5 text-sm leading-7 text-slate-600 ${
+            isRTL ? "text-right" : "text-left"
+          }`}
+        >
           {department.description}
         </p>
 
-        <div className="mt-6">
+        <div className={`mt-6 ${isRTL ? "text-right" : "text-left"}`}>
           <p className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-400">
-            Key Responsibilities
+            {labels.keyResponsibilities}
           </p>
 
           <div className="mt-3 space-y-2.5">
             {department.responsibilities.map((responsibility) => (
-              <div key={responsibility} className="flex items-start gap-2.5">
+              <div
+                key={responsibility}
+                className={`flex items-start gap-2.5 ${
+                  isRTL ? "flex-row-reverse" : ""
+                }`}
+              >
                 <FaCheckCircle
                   className="mt-1 shrink-0 text-[#087B5A]"
                   size={12}
@@ -446,8 +748,39 @@ function DepartmentDetail({ department, index }) {
 // =====================================================
 
 export default function OrganizationChart() {
+  const [language, setLanguage] = useState(getLanguage);
+
+  useEffect(() => {
+    const updateLanguage = () => {
+      setLanguage(getLanguage());
+    };
+
+    window.addEventListener("languageChanged", updateLanguage);
+    window.addEventListener("storage", updateLanguage);
+
+    // Fallback for language changes made by other components
+    const interval = window.setInterval(updateLanguage, 300);
+
+    return () => {
+      window.removeEventListener("languageChanged", updateLanguage);
+      window.removeEventListener("storage", updateLanguage);
+      window.clearInterval(interval);
+    };
+  }, []);
+
+  const isRTL = language === "fa" || language === "ps";
+  const t = translations[language] || translations.en;
+  const departments = departmentConfig.map((config) => ({
+    ...config,
+    ...t.departments[config.id],
+  }));
+
   return (
-    <main className="overflow-hidden bg-[#F4FAF7]">
+    <main
+      dir={isRTL ? "rtl" : "ltr"}
+      lang={language}
+      className="overflow-hidden bg-[#F4FAF7]"
+    >
       {/* HERO */}
 
       <section className="relative w-full overflow-hidden bg-[#06281E]">
@@ -501,29 +834,27 @@ export default function OrganizationChart() {
               <span className="h-px w-8 bg-[#F97316] sm:w-10" />
 
               <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#A7F3D0] sm:text-sm">
-                {organizationPageData.eyebrow}
+                {t.page.eyebrow}
               </span>
 
               <span className="h-px w-8 bg-[#F97316] sm:w-10" />
             </div>
 
-            <h1 className="text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
-              {organizationPageData.title}
+            <h1 className="text-4xl font-black leading-[1.2] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
+              {t.page.title}
             </h1>
 
             <p className="mx-auto mt-7 max-w-3xl text-sm leading-7 text-green-50/75 sm:text-base sm:leading-8 lg:text-lg">
-              {organizationPageData.description}
+              {t.page.description}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#A7F3D0]/70 sm:text-sm">
-              {organizationPageData.supportingText
-                .split("•")
-                .map((item, index) => (
-                  <React.Fragment key={`${item}-${index}`}>
-                    {index > 0 && <span className="text-[#F97316]">•</span>}
-                    <span>{item.trim()}</span>
-                  </React.Fragment>
-                ))}
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-xs font-semibold tracking-[0.12em] text-[#A7F3D0]/80 sm:text-sm">
+              {t.page.supporting.split("•").map((item, index) => (
+                <React.Fragment key={`${item}-${index}`}>
+                  {index > 0 && <span className="text-[#F97316]">•</span>}
+                  <span>{item.trim()}</span>
+                </React.Fragment>
+              ))}
             </div>
           </motion.div>
         </div>
@@ -549,16 +880,15 @@ export default function OrganizationChart() {
             </div>
 
             <p className="mt-5 text-xs font-black uppercase tracking-[0.2em] text-[#087B5A]">
-              Organizational Chart
+              {t.page.chartLabel}
             </p>
 
             <h2 className="mt-3 text-3xl font-black tracking-tight text-[#0F172A] sm:text-4xl lg:text-5xl">
-              DAFA Organizational Structure
+              {t.page.chartTitle}
             </h2>
 
             <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
-              A structured view of DAFA's leadership, departments, management
-              roles, and supporting positions.
+              {t.page.chartDescription}
             </p>
           </motion.div>
 
@@ -589,15 +919,15 @@ export default function OrganizationChart() {
               <div className="rounded-[23px] bg-gradient-to-r from-[#087B5A] via-[#2563EB] to-[#F97316] p-[1px] shadow-[0_18px_40px_rgba(11,61,46,0.16)]">
                 <div className="rounded-[22px] bg-[#0B3D2E] px-7 py-6 text-center">
                   <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#A7F3D0]/70">
-                    Leadership
+                    {t.page.leadership}
                   </p>
 
                   <h3 className="mt-2 text-2xl font-black text-white">
-                    {leadershipData.position}
+                    {t.page.director}
                   </h3>
 
-                  <p className="mt-2 text-xs leading-5 text-green-50/60">
-                    {leadershipData.description}
+                  <p className="mt-2 text-xs leading-6 text-green-50/75">
+                    {t.page.directorDescription}
                   </p>
                 </div>
               </div>
@@ -639,6 +969,7 @@ export default function OrganizationChart() {
                 key={department.id}
                 department={department}
                 index={index}
+                labels={t.page}
               />
             ))}
           </div>
@@ -657,16 +988,15 @@ export default function OrganizationChart() {
             className="mx-auto max-w-3xl text-center"
           >
             <p className="text-xs font-black uppercase tracking-[0.2em] text-[#087B5A]">
-              Department Overview
+              {t.page.overview}
             </p>
 
             <h2 className="mt-3 text-3xl font-black tracking-tight text-[#0F172A] sm:text-4xl">
-              Roles & Responsibilities
+              {t.page.responsibilitiesTitle}
             </h2>
 
             <p className="mt-5 text-sm leading-7 text-slate-600 sm:text-base">
-              Each department contributes specialized expertise and support to
-              DAFA's humanitarian mine-action mission.
+              {t.page.responsibilitiesDescription}
             </p>
           </motion.div>
 
@@ -676,6 +1006,8 @@ export default function OrganizationChart() {
                 key={department.id}
                 department={department}
                 index={index}
+                labels={t.page}
+                isRTL={isRTL}
               />
             ))}
           </div>

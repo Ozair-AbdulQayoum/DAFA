@@ -12,96 +12,288 @@ import {
   FaExclamationTriangle,
 } from "react-icons/fa";
 
-/* =========================================================
-   ACHIEVEMENTS DATA
-========================================================= */
+// =====================================================
+// TRANSLATIONS
+// =====================================================
+
+const translations = {
+  // ===================================================
+  // ENGLISH
+  // ===================================================
+
+  en: {
+    eyebrow: "Our Achievements",
+    heading: "Measuring Progress Through",
+    headingAccent: "Meaningful Action",
+    intro:
+      "A record of humanitarian mine action delivered across Afghanistan and the communities we serve.",
+
+    differenceEyebrow: "Our Difference",
+    differenceTitle: "Making a Difference",
+    differenceText1:
+      "Every cleared area represents safer land, restored livelihoods, and greater opportunities for communities affected by explosive hazards.",
+    differenceText2:
+      "Through sustained humanitarian action, DAFA continues working toward safer communities and a future where people can live and work without the threat of mines and explosive remnants of war.",
+
+    dataNote:
+      "Impact figures represent cumulative achievements reported through DAFA humanitarian mine action operations.",
+
+    achievements: [
+      {
+        label: "Years of Humanitarian Service",
+        description:
+          "More than three decades of humanitarian mine action experience.",
+      },
+      {
+        label: "Projects Implemented",
+        description:
+          "Humanitarian mine action and community support projects implemented.",
+      },
+      {
+        label: "Provinces Covered",
+        description:
+          "Operational coverage across provinces throughout Afghanistan.",
+      },
+      {
+        label: "Land Cleared",
+        description: "Millions of square metres of contaminated land cleared.",
+      },
+      {
+        label: "Anti-Tank Mines",
+        description:
+          "Anti-tank mines identified and removed through humanitarian operations.",
+      },
+      {
+        label: "Anti-Personnel Mines",
+        description:
+          "Anti-personnel mines identified and removed through clearance operations.",
+      },
+      {
+        label: "ERW Removed",
+        description:
+          "Explosive remnants of war identified and safely addressed.",
+      },
+      {
+        label: "UXO Removed",
+        description:
+          "Unexploded ordnance identified and removed through field operations.",
+      },
+      {
+        label: "IEDs Addressed",
+        description:
+          "Improvised explosive devices addressed through appropriate humanitarian operations.",
+      },
+      {
+        label: "People Benefited",
+        description:
+          "People benefiting from DAFA's humanitarian mine action and support activities.",
+      },
+    ],
+
+    suffixes: ["+", "+", "+", "M m²", "", "", "", "", "", "M+"],
+    locale: "en-US",
+  },
+
+  // ===================================================
+  // DARI
+  // ===================================================
+
+  fa: {
+    eyebrow: "دستاوردهای ما",
+    heading: "سنجش پیشرفت از طریق",
+    headingAccent: "اقدامات مؤثر",
+    intro:
+      "گزارشی از فعالیت‌های بشردوستانه ماین‌پاکی در سراسر افغانستان و جوامعی که به آن‌ها خدمت می‌کنیم.",
+
+    differenceEyebrow: "تفاوت ما",
+    differenceTitle: "ایجاد تغییر مثبت",
+    differenceText1:
+      "هر منطقه پاک‌سازی‌شده به معنای زمین امن‌تر، احیای معیشت مردم و فراهم‌شدن فرصت‌های بیشتر برای جوامعی است که از خطرات مواد انفجاری آسیب دیده‌اند.",
+    differenceText2:
+      "دافا از طریق فعالیت‌های مستمر بشردوستانه برای ایجاد جوامع امن‌تر و آینده‌ای تلاش می‌کند که مردم بتوانند بدون تهدید ماین‌ها و بقایای مواد انفجاری جنگ زندگی و کار کنند.",
+
+    dataNote:
+      "آمار تأثیرگذاری نشان‌دهنده مجموع دستاوردهای ثبت‌شده در جریان فعالیت‌های بشردوستانه ماین‌پاکی دافا می‌باشد.",
+
+    achievements: [
+      {
+        label: "سال‌های خدمت بشردوستانه",
+        description:
+          "بیش از سه دهه تجربه در زمینه فعالیت‌های بشردوستانه ماین‌پاکی.",
+      },
+      {
+        label: "پروژه‌های تطبیق‌شده",
+        description:
+          "پروژه‌های ماین‌پاکی بشردوستانه و حمایت از جوامع محلی تطبیق‌شده‌اند.",
+      },
+      {
+        label: "ولایات تحت پوشش",
+        description:
+          "فعالیت‌های عملیاتی در ولایات مختلف افغانستان گسترش یافته‌اند.",
+      },
+      {
+        label: "زمین‌های پاک‌سازی‌شده",
+        description:
+          "میلیون‌ها متر مربع زمین آلوده از مواد انفجاری پاک‌سازی شده است.",
+      },
+      {
+        label: "ماین‌های ضد تانک",
+        description:
+          "ماین‌های ضد تانک در جریان عملیات بشردوستانه شناسایی و جمع‌آوری شده‌اند.",
+      },
+      {
+        label: "ماین‌های ضد پرسونل",
+        description:
+          "ماین‌های ضد پرسونل در جریان عملیات پاک‌سازی شناسایی و جمع‌آوری شده‌اند.",
+      },
+      {
+        label: "بقایای مواد انفجاری جنگ",
+        description:
+          "بقایای مواد انفجاری جنگ شناسایی و به‌صورت مصون رسیدگی شده‌اند.",
+      },
+      {
+        label: "مهمات منفجرنشده",
+        description:
+          "مهمات منفجرنشده در جریان عملیات ساحوی شناسایی و جمع‌آوری شده‌اند.",
+      },
+      {
+        label: "مواد انفجاری تعبیه‌شده",
+        description:
+          "مواد انفجاری تعبیه‌شده در چارچوب عملیات مناسب بشردوستانه مورد رسیدگی قرار گرفته‌اند.",
+      },
+      {
+        label: "افراد بهره‌مندشده",
+        description:
+          "افرادی که از فعالیت‌های بشردوستانه ماین‌پاکی و برنامه‌های حمایتی دافا بهره‌مند شده‌اند.",
+      },
+    ],
+
+    suffixes: ["+", "+", "+", "میلیون متر مربع", "", "", "", "", "", "میلیون+"],
+    locale: "fa-AF",
+  },
+
+  // ===================================================
+  // PASHTO
+  // ===================================================
+
+  ps: {
+    eyebrow: "زموږ لاسته راوړنې",
+    heading: "د پرمختګ ارزونه د",
+    headingAccent: "اغېزمنو کړنو له لارې",
+    intro:
+      "په ټول افغانستان کې د بشري ماین‌پاکۍ په برخه کې زموږ د فعالیتونو او هغو ټولنو ته د خدمتونو وړاندې کولو راپور چې موږ ورسره کار کوو.",
+
+    differenceEyebrow: "زموږ مثبت اغېز",
+    differenceTitle: "د ژوند د ښه والي لپاره هڅې",
+    differenceText1:
+      "هره پاکه شوې سیمه د خلکو لپاره د خوندي ځمکې، د ژوند د شرایطو د ښه کېدو او د هغو ټولنو لپاره د نویو فرصتونو په معنا ده چې د چاودېدونکو توکو له ګواښ سره مخ دي.",
+    differenceText2:
+      "دافا د خپلو دوامداره بشري فعالیتونو له لارې د خوندي ټولنو او داسې راتلونکي لپاره هڅې کوي چې خلک وکولای شي د ماینونو او د جګړې د چاودېدونکو توکو د پاتې شونو له ګواښ پرته ژوند او کار وکړي.",
+
+    dataNote:
+      "دا شمېرې د دافا د بشري ماین‌پاکۍ د فعالیتونو ټولې ثبت شوې لاسته راوړنې څرګندوي.",
+
+    achievements: [
+      {
+        label: "د بشري خدمتونو کلونه",
+        description:
+          "د بشري ماین‌پاکۍ په برخه کې له درېیو لسیزو څخه زیاته تجربه.",
+      },
+      {
+        label: "پلې شوې پروژې",
+        description:
+          "د بشري ماین‌پاکۍ او د سیمه‌ییزو ټولنو د ملاتړ پروژې پلې شوې دي.",
+      },
+      {
+        label: "تر پوښښ لاندې ولایتونه",
+        description:
+          "د افغانستان په بېلابېلو ولایتونو کې د دافا د فعالیتونو پراخ پوښښ.",
+      },
+      {
+        label: "پاکه شوې ځمکه",
+        description:
+          "له چاودېدونکو توکو څخه میلیونونه متر مربع ککړه ځمکه پاکه شوې ده.",
+      },
+      {
+        label: "د ټانک ضد ماینونه",
+        description:
+          "د ټانک ضد ماینونه د بشري ماین‌پاکۍ د عملیاتو په ترڅ کې پېژندل شوي او له منځه وړل شوي دي.",
+      },
+      {
+        label: "د پرسونل ضد ماینونه",
+        description:
+          "د پرسونل ضد ماینونه د پاک‌کارۍ د عملیاتو په ترڅ کې پېژندل شوي او له منځه وړل شوي دي.",
+      },
+      {
+        label: "د جګړې چاودېدونکي پاتې شوني",
+        description:
+          "د جګړې چاودېدونکي پاتې شوني پېژندل شوي او په خوندي ډول لرې شوي دي.",
+      },
+      {
+        label: "ناچاوده مهمات",
+        description:
+          "ناچاوده مهمات د ساحوي عملیاتو په ترڅ کې پېژندل شوي او په خوندي ډول لرې شوي دي.",
+      },
+      {
+        label: "ځای پر ځای شوي چاودېدونکي توکي",
+        description:
+          "ځای پر ځای شوي چاودېدونکي توکي د اړوندو بشري عملیاتو له لارې پېژندل شوي او په خوندي ډول لرې شوي دي.",
+      },
+      {
+        label: "ګټه‌من شوي کسان",
+        description:
+          "هغه کسان چې د دافا د بشري ماین‌پاکۍ او د ملاتړ له پروګرامونو څخه ګټه اخلي.",
+      },
+    ],
+
+    suffixes: ["+", "+", "+", "میلیون متر مربع", "", "", "", "", "", "میلیون+"],
+    locale: "ps-AF",
+  },
+};
+
+// =====================================================
+// ACHIEVEMENT VALUES & ICONS
+// =====================================================
 
 const achievementsData = [
-  {
-    icon: FaCalendarAlt,
-    value: 36,
-    suffix: "+",
-    label: "Years of Humanitarian Service",
-    description:
-      "More than three decades of humanitarian mine action experience.",
-  },
-  {
-    icon: FaProjectDiagram,
-    value: 118,
-    suffix: "+",
-    label: "Projects Implemented",
-    description:
-      "Humanitarian mine action and community support projects implemented.",
-  },
-  {
-    icon: FaMapMarkedAlt,
-    value: 32,
-    suffix: "+",
-    label: "Provinces Covered",
-    description:
-      "Operational coverage across provinces throughout Afghanistan.",
-  },
-  {
-    icon: FaRulerCombined,
-    value: 323,
-    suffix: "M m²",
-    label: "Land Cleared",
-    description: "Millions of square metres of contaminated land cleared.",
-  },
-  {
-    icon: FaBomb,
-    value: 47313,
-    suffix: "",
-    label: "Anti-Tank Mines",
-    description:
-      "Anti-tank mines identified and removed through humanitarian operations.",
-  },
-  {
-    icon: FaShieldAlt,
-    value: 40387,
-    suffix: "",
-    label: "Anti-Personnel Mines",
-    description:
-      "Anti-personnel mines identified and removed through clearance operations.",
-  },
-  {
-    icon: FaExclamationTriangle,
-    value: 1975904,
-    suffix: "",
-    label: "ERW Removed",
-    description: "Explosive remnants of war identified and safely addressed.",
-  },
-  {
-    icon: FaBomb,
-    value: 755,
-    suffix: "",
-    label: "UXO Removed",
-    description:
-      "Unexploded ordnance identified and removed through field operations.",
-  },
-  {
-    icon: FaBomb,
-    value: 1491,
-    suffix: "",
-    label: "IEDs Addressed",
-    description:
-      "Improvised explosive devices addressed through appropriate humanitarian operations.",
-  },
-  {
-    icon: FaUsers,
-    value: 12,
-    suffix: "M+",
-    label: "People Benefited",
-    description:
-      "People benefiting from DAFA's humanitarian mine action and support activities.",
-  },
+  { icon: FaCalendarAlt, value: 36 },
+  { icon: FaProjectDiagram, value: 118 },
+  { icon: FaMapMarkedAlt, value: 32 },
+  { icon: FaRulerCombined, value: 323 },
+  { icon: FaBomb, value: 47313 },
+  { icon: FaShieldAlt, value: 40387 },
+  { icon: FaExclamationTriangle, value: 1975904 },
+  { icon: FaBomb, value: 755 },
+  { icon: FaBomb, value: 1491 },
+  { icon: FaUsers, value: 12 },
 ];
 
-/* =========================================================
-   COUNTER
-========================================================= */
+// =====================================================
+// LANGUAGE NORMALIZER
+// =====================================================
 
-function Counter({ value, suffix = "" }) {
+function normalizeLanguage(language) {
+  const value = String(language || "en")
+    .toLowerCase()
+    .trim()
+    .replace(/_/g, "-");
+
+  if (["fa", "fa-af", "dr", "dari"].includes(value)) {
+    return "fa";
+  }
+
+  if (["ps", "ps-af", "ps-afghanistan", "pas", "pashto"].includes(value)) {
+    return "ps";
+  }
+
+  return "en";
+}
+
+// =====================================================
+// ANIMATED COUNTER
+// =====================================================
+
+function Counter({ value, locale = "en-US", reduceMotion = false }) {
   const ref = useRef(null);
 
   const isInView = useInView(ref, {
@@ -112,7 +304,12 @@ function Counter({ value, suffix = "" }) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    if (!isInView || typeof value !== "number") return;
+    if (reduceMotion) {
+      setCount(value);
+      return;
+    }
+
+    if (!isInView) return;
 
     const duration = 1800;
     const startTime = performance.now();
@@ -135,39 +332,54 @@ function Counter({ value, suffix = "" }) {
     animationFrame = requestAnimationFrame(animate);
 
     return () => {
-      if (animationFrame) {
-        cancelAnimationFrame(animationFrame);
-      }
+      cancelAnimationFrame(animationFrame);
     };
-  }, [isInView, value]);
+  }, [isInView, value, reduceMotion]);
+
+  const formattedNumber = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 0,
+  }).format(count);
 
   return (
     <span ref={ref} className="inline-block whitespace-nowrap tabular-nums">
-      {typeof value === "number" ? count.toLocaleString() : value}
-      {suffix}
+      {formattedNumber}
     </span>
   );
 }
 
-/* =========================================================
-   IMPACT PAGE
-========================================================= */
+// =====================================================
+// IMPACT PAGE
+// =====================================================
 
-export default function Impact() {
+export default function Impact({ language = "en" }) {
   const shouldReduceMotion = useReducedMotion();
 
+  const currentLanguage = normalizeLanguage(language);
+  const content = translations[currentLanguage];
+
+  const isRTL = currentLanguage === "fa" || currentLanguage === "ps";
+  const direction = isRTL ? "rtl" : "ltr";
+
+  const documentLanguage = {
+    en: "en",
+    fa: "fa-AF",
+    ps: "ps-AF",
+  }[currentLanguage];
+
   return (
-    <main className="overflow-x-hidden bg-[#F7FBF8]">
-      {/* =====================================================
-          ACHIEVEMENTS
-      ====================================================== */}
+    <main
+      dir={direction}
+      lang={documentLanguage}
+      className="overflow-x-hidden bg-[#F7FBF8]"
+    >
+      {/* ACHIEVEMENTS SECTION */}
 
       <section
         aria-labelledby="impact-heading"
         className="py-14 sm:py-18 lg:py-24"
       >
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 lg:px-10 xl:px-12">
-          {/* Section Header */}
+          {/* SECTION HEADER */}
 
           <motion.div
             initial={
@@ -187,8 +399,14 @@ export default function Impact() {
                 className="h-[2px] w-8 rounded-full bg-[#F97316] sm:w-10"
               />
 
-              <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#0F8A63] sm:text-xs">
-                Our Achievements
+              <span
+                className={`
+                  text-[10px] font-extrabold text-[#0F8A63]
+                  sm:text-xs
+                  ${isRTL ? "" : "uppercase tracking-[0.2em]"}
+                `}
+              >
+                {content.eyebrow}
               </span>
 
               <span
@@ -199,25 +417,28 @@ export default function Impact() {
 
             <h1
               id="impact-heading"
-              className="
-                text-3xl font-extrabold leading-[1.08]
-                tracking-[-0.045em] text-[#06281E]
-                sm:text-4xl md:text-5xl
-              "
+              className={`
+                font-extrabold text-[#06281E]
+                ${
+                  isRTL
+                    ? "text-2xl leading-[1.8] sm:text-3xl md:text-4xl lg:text-5xl"
+                    : "text-3xl leading-[1.08] tracking-[-0.045em] sm:text-4xl md:text-5xl"
+                }
+              `}
             >
-              Measuring Progress Through
+              {content.heading}
+
               <span className="mt-1 block text-[#0F8A63]">
-                Meaningful Action
+                {content.headingAccent}
               </span>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#64748B] sm:text-base">
-              A record of humanitarian mine action delivered across Afghanistan
-              and the communities we serve.
+            <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#64748B] sm:text-base sm:leading-8">
+              {content.intro}
             </p>
           </motion.div>
 
-          {/* Achievement Cards */}
+          {/* ACHIEVEMENT CARDS */}
 
           <div
             className="
@@ -229,10 +450,14 @@ export default function Impact() {
           >
             {achievementsData.map((achievement, index) => {
               const Icon = achievement.icon;
+              const translated = content.achievements[index];
+
+              const suffix = content.suffixes[index];
+              const isLongSuffix = isRTL && (index === 3 || index === 9);
 
               return (
                 <motion.article
-                  key={`${achievement.label}-${index}`}
+                  key={index}
                   initial={
                     shouldReduceMotion
                       ? { opacity: 1, y: 0 }
@@ -259,7 +484,7 @@ export default function Impact() {
                     lg:p-7
                   "
                 >
-                  {/* Icon */}
+                  {/* ICON */}
 
                   <div
                     className="
@@ -276,61 +501,87 @@ export default function Impact() {
                     <Icon className="text-base sm:text-lg" aria-hidden="true" />
                   </div>
 
-                  {/* Number */}
+                  {/* NUMBER */}
 
                   <div
-                    className="
-                      flex min-h-[44px] w-full min-w-0
-                      items-center overflow-visible
+                    className={`
+                      flex w-full min-w-0
+                      ${
+                        isLongSuffix
+                          ? "min-h-[76px] flex-col items-start justify-center gap-1"
+                          : "min-h-[44px] items-center sm:min-h-[50px]"
+                      }
+                      overflow-hidden
                       text-[2rem] font-extrabold
-                      leading-none tracking-[-0.045em]
+                      leading-tight tracking-[-0.045em]
                       text-[#06281E]
-                      sm:min-h-[50px] sm:text-4xl
-                    "
+                      sm:text-4xl
+                    `}
                   >
-                    <Counter
-                      value={achievement.value}
-                      suffix={achievement.suffix || ""}
-                    />
+                    <div className="flex w-full min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+                      <Counter
+                        value={achievement.value}
+                        locale={content.locale}
+                        reduceMotion={shouldReduceMotion}
+                      />
+
+                      {suffix && !isLongSuffix && (
+                        <span className="text-[0.65em] font-bold tracking-normal">
+                          {suffix}
+                        </span>
+                      )}
+                    </div>
+
+                    {isLongSuffix && suffix && (
+                      <span
+                        className="
+                          max-w-full whitespace-normal break-words
+                          text-sm font-bold leading-6 tracking-normal
+                          text-[#0F8A63]
+                          sm:text-base
+                        "
+                      >
+                        {suffix}
+                      </span>
+                    )}
                   </div>
 
-                  {/* Label */}
+                  {/* LABEL */}
 
                   <h2
                     className="
                       mt-4 text-[15px]
-                      font-extrabold leading-5
+                      font-extrabold leading-6
                       text-[#0F172A]
-                      sm:text-base sm:leading-6
+                      sm:text-base sm:leading-7
                     "
                   >
-                    {achievement.label}
+                    {translated.label}
                   </h2>
 
-                  {/* Description */}
+                  {/* DESCRIPTION */}
 
                   <p
                     className="
                       mt-2.5 text-[13px]
-                      leading-5 text-[#64748B]
-                      sm:mt-3 sm:text-sm sm:leading-6
+                      leading-6 text-[#64748B]
+                      sm:mt-3 sm:text-sm sm:leading-7
                     "
                   >
-                    {achievement.description}
+                    {translated.description}
                   </p>
 
-                  {/* Orange Accent */}
+                  {/* ORANGE ACCENT */}
 
                   <span
                     aria-hidden="true"
-                    className="
-                      absolute bottom-0 left-5
-                      h-[3px] w-8 rounded-full
-                      bg-[#F97316]
+                    className={`
+                      absolute bottom-0 h-[3px] w-8
+                      rounded-full bg-[#F97316]
                       transition-all duration-500
                       group-hover:w-14
-                      sm:left-6
-                    "
+                      ${isRTL ? "right-5 sm:right-6" : "left-5 sm:left-6"}
+                    `}
                   />
                 </motion.article>
               );
@@ -339,9 +590,7 @@ export default function Impact() {
         </div>
       </section>
 
-      {/* =====================================================
-          MAKING A DIFFERENCE
-      ====================================================== */}
+      {/* MAKING A DIFFERENCE */}
 
       <section
         aria-labelledby="difference-heading"
@@ -351,7 +600,7 @@ export default function Impact() {
           py-14 sm:py-18 lg:py-24
         "
       >
-        {/* Background Effects */}
+        {/* BACKGROUND EFFECTS */}
 
         <div
           aria-hidden="true"
@@ -381,8 +630,8 @@ export default function Impact() {
 
         <div
           className="
-            relative z-10
-            mx-auto w-full max-w-7xl
+            relative z-10 mx-auto
+            w-full max-w-7xl
             px-4 sm:px-8 lg:px-10 xl:px-12
           "
         >
@@ -393,13 +642,13 @@ export default function Impact() {
               lg:items-center lg:gap-16
             "
           >
-            {/* Heading */}
+            {/* HEADING */}
 
             <motion.div
               initial={
                 shouldReduceMotion
                   ? { opacity: 1, x: 0 }
-                  : { opacity: 0, x: -25 }
+                  : { opacity: 0, x: isRTL ? 25 : -25 }
               }
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: "-70px" }}
@@ -414,24 +663,32 @@ export default function Impact() {
                   className="h-[2px] w-8 rounded-full bg-[#F97316]"
                 />
 
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#A7F3D0]">
-                  Our Difference
+                <span
+                  className={`
+                    text-[10px] font-extrabold text-[#A7F3D0]
+                    ${isRTL ? "" : "uppercase tracking-[0.2em]"}
+                  `}
+                >
+                  {content.differenceEyebrow}
                 </span>
               </div>
 
               <h2
                 id="difference-heading"
-                className="
-                  text-3xl font-extrabold
-                  leading-[1.08] tracking-[-0.04em]
-                  text-white sm:text-4xl lg:text-5xl
-                "
+                className={`
+                  font-extrabold text-white
+                  ${
+                    isRTL
+                      ? "text-3xl leading-[1.7] sm:text-4xl lg:text-5xl"
+                      : "text-3xl leading-[1.08] tracking-[-0.04em] sm:text-4xl lg:text-5xl"
+                  }
+                `}
               >
-                Making a<span className="block text-[#A7F3D0]">Difference</span>
+                {content.differenceTitle}
               </h2>
             </motion.div>
 
-            {/* Content */}
+            {/* CONTENT */}
 
             <motion.div
               initial={
@@ -445,32 +702,28 @@ export default function Impact() {
                 duration: shouldReduceMotion ? 0 : 0.7,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="border-l-2 border-[#F97316] pl-5 sm:pl-8"
+              className={`
+                border-[#F97316]
+                ${isRTL ? "border-r-2 pr-5 sm:pr-8" : "border-l-2 pl-5 sm:pl-8"}
+              `}
             >
               <p className="text-sm leading-7 text-white/75 sm:text-base sm:leading-8 lg:text-lg">
-                Every cleared area represents safer land, restored livelihoods,
-                and greater opportunities for communities affected by explosive
-                hazards.
+                {content.differenceText1}
               </p>
 
               <p className="mt-4 text-sm leading-7 text-white/75 sm:mt-5 sm:text-base sm:leading-8 lg:text-lg">
-                Through sustained humanitarian action, DAFA continues working
-                toward safer communities and a future where people can live and
-                work without the threat of mines and explosive remnants of war.
+                {content.differenceText2}
               </p>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* =====================================================
-          DATA NOTE
-      ====================================================== */}
+      {/* DATA NOTE */}
 
       <footer className="bg-[#F7FBF8] px-4 py-7 text-center sm:px-8">
-        <p className="mx-auto max-w-3xl text-[11px] leading-5 text-[#64748B] sm:text-xs sm:leading-6">
-          Impact figures represent cumulative achievements reported through DAFA
-          humanitarian mine action operations.
+        <p className="mx-auto max-w-3xl text-[11px] leading-6 text-[#64748B] sm:text-xs">
+          {content.dataNote}
         </p>
       </footer>
     </main>

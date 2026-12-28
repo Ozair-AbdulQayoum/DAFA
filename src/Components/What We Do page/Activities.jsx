@@ -1,7 +1,25 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { FaArrowRight, FaChevronDown, FaChevronUp } from "react-icons/fa";
+
+// ============================================================
+// LANGUAGE
+// ============================================================
+
+const getLanguage = () => {
+  try {
+    const saved = localStorage.getItem("dafa:language");
+    const htmlLang = document.documentElement.lang;
+    const lang = (saved || htmlLang || "en").toLowerCase();
+
+    if (lang.startsWith("fa")) return "fa";
+    if (lang.startsWith("ps")) return "ps";
+    return "en";
+  } catch {
+    return "en";
+  }
+};
 
 // ============================================================
 // ACTIVITIES DATA
@@ -297,17 +315,291 @@ const whatWeDoData = [
 ];
 
 // ============================================================
+// TRANSLATIONS
+// ============================================================
+
+const translations = {
+  en: {
+    capabilities: "Our Capabilities",
+    heading: "Humanitarian Mine Action",
+    description:
+      "Explore the activities and technical capabilities through which DAFA supports communities affected by mines and explosive hazards.",
+    activity: "Activity",
+    category: "Humanitarian Mine Action",
+    organization: "DAFA",
+    explore: "Explore Activity",
+    showMore: "See More Activities",
+    showLess: "Show Less",
+    fallback: "DAFA Humanitarian Mine Action",
+
+    activities: {
+      "manual-demining-teams": {
+        title: "Manual Demining Teams",
+        description:
+          "DAFA's manual demining teams conduct systematic clearance operations to identify and remove landmines and other explosive hazards from contaminated areas.",
+      },
+      "mechanical-mdu": {
+        title: "Mechanical MDU",
+        description:
+          "Mechanical demining units support the clearance of contaminated land through the use of specialized machinery and trained technical personnel.",
+      },
+      "improvised-explosive-devices": {
+        title: "Improvised Explosive Devices",
+        description:
+          "DAFA supports humanitarian mine action activities addressing risks associated with improvised explosive devices and other explosive hazards.",
+      },
+      "explosive-ordnance-disposal": {
+        title: "Explosive Ordnance Disposal",
+        description:
+          "DAFA's EOD capability supports the safe identification, assessment and disposal of explosive ordnance and other hazardous items.",
+      },
+      "explosive-ordnance-risk-education": {
+        title: "Explosive Ordnance Risk Education",
+        description:
+          "Explosive Ordnance Risk Education helps communities understand explosive hazards and adopt safer behaviours in contaminated and potentially hazardous areas.",
+      },
+      "mine-detection-dog-teams": {
+        title: "Mine Detection Dog Teams",
+        description:
+          "Mine Detection Dog Teams support mine action operations by using trained dogs and handlers to help identify areas that may contain explosive hazards.",
+      },
+      "natural-disaster-management": {
+        title: "Support to Natural Disaster Management",
+        description:
+          "DAFA provides appropriate operational support to humanitarian efforts related to natural disaster management and emergency response.",
+      },
+      "battle-area-clearance": {
+        title: "Battle Area Clearance",
+        description:
+          "Battle Area Clearance focuses on identifying and clearing explosive remnants of war and unexploded ordnance from areas affected by armed conflict.",
+      },
+      "area-clearance": {
+        title: "Area Clearance",
+        description:
+          "DAFA conducts area clearance activities to identify and remove explosive hazards and help return contaminated land to safe use.",
+      },
+      "non-technical-survey": {
+        title: "Non-Technical Survey",
+        description:
+          "Non-Technical Survey collects and analyses information to identify, assess and define suspected hazardous areas without physical intervention.",
+      },
+      "technical-survey": {
+        title: "Technical Survey",
+        description:
+          "Technical Survey investigates suspected hazardous areas through systematic field activities to determine the presence and extent of explosive contamination.",
+      },
+      "victim-assistance": {
+        title: "Victim Assistance",
+        description:
+          "Victim Assistance supports people affected by landmines and explosive remnants of war by helping connect them with appropriate assistance and services.",
+      },
+      "integrated-technical-survey-clearance": {
+        title: "Integrated Technical Survey & Clearance",
+        description:
+          "Integrated Technical Survey and Clearance combines survey and clearance activities to investigate and address explosive hazards through an integrated operational approach.",
+      },
+    },
+  },
+
+  fa: {
+    capabilities: "توانمندی‌های ما",
+    heading: "فعالیت‌های بشردوستانه ماین‌پاکی",
+    description:
+      "با فعالیت‌ها و توانمندی‌های تخنیکی دافا آشنا شوید که از طریق آن‌ها از جوامع آسیب‌دیده از ماین‌ها و مواد انفجاری حمایت می‌کند.",
+    activity: "فعالیت",
+    category: "فعالیت‌های بشردوستانه ماین‌پاکی",
+    organization: "دافا",
+    explore: "مشاهده فعالیت",
+    showMore: "مشاهده فعالیت‌های بیشتر",
+    showLess: "نمایش کمتر",
+    fallback: "فعالیت‌های بشردوستانه ماین‌پاکی دافا",
+
+    activities: {
+      "manual-demining-teams": {
+        title: "تیم‌های ماین‌پاکی دستی",
+        description:
+          "تیم‌های ماین‌پاکی دستی دافا عملیات منظم پاک‌سازی را برای شناسایی و برداشتن ماین‌ها و سایر مواد انفجاری خطرناک از مناطق آلوده انجام می‌دهند.",
+      },
+      "mechanical-mdu": {
+        title: "واحد ماین‌پاکی میخانیکی",
+        description:
+          "واحدهای ماین‌پاکی میخانیکی با استفاده از ماشین‌آلات تخصصی و کارمندان تخنیکی آموزش‌دیده، از پاک‌سازی زمین‌های آلوده حمایت می‌کنند.",
+      },
+      "improvised-explosive-devices": {
+        title: "وسایل انفجاری دست‌ساز",
+        description:
+          "دافا از فعالیت‌های بشردوستانه ماین‌پاکی برای رسیدگی به خطرات ناشی از وسایل انفجاری دست‌ساز و سایر مواد انفجاری حمایت می‌کند.",
+      },
+      "explosive-ordnance-disposal": {
+        title: "خنثی‌سازی مواد انفجاری",
+        description:
+          "توانمندی خنثی‌سازی مواد انفجاری دافا از شناسایی، ارزیابی و خنثی‌سازی مصئون مواد انفجاری و سایر اقلام خطرناک حمایت می‌کند.",
+      },
+      "explosive-ordnance-risk-education": {
+        title: "آموزش آگاهی از خطرات مواد انفجاری",
+        description:
+          "آموزش آگاهی از خطرات مواد انفجاری به جوامع کمک می‌کند تا خطرات را بشناسند و در مناطق آلوده و احتمالاً خطرناک رفتارهای مصئون‌تری داشته باشند.",
+      },
+      "mine-detection-dog-teams": {
+        title: "تیم‌های سگ‌های ماین‌یاب",
+        description:
+          "تیم‌های سگ‌های ماین‌یاب با استفاده از سگ‌های آموزش‌دیده و مربیان آن‌ها، در شناسایی مناطقی که ممکن است دارای مواد انفجاری باشند، از عملیات ماین‌پاکی حمایت می‌کنند.",
+      },
+      "natural-disaster-management": {
+        title: "حمایت از مدیریت حوادث طبیعی",
+        description:
+          "دافا حمایت‌های عملیاتی مناسب را از تلاش‌های بشردوستانه مرتبط با مدیریت حوادث طبیعی و پاسخ‌گویی اضطراری فراهم می‌کند.",
+      },
+      "battle-area-clearance": {
+        title: "پاک‌سازی مناطق جنگی",
+        description:
+          "پاک‌سازی مناطق جنگی بر شناسایی و پاک‌سازی بقایای مواد انفجاری جنگ و مهمات منفجرنشده از مناطق آسیب‌دیده از درگیری‌های مسلحانه تمرکز دارد.",
+      },
+      "area-clearance": {
+        title: "پاک‌سازی ساحات",
+        description:
+          "دافا فعالیت‌های پاک‌سازی ساحات را برای شناسایی و برداشتن مواد انفجاری خطرناک و بازگرداندن زمین‌های آلوده به استفاده مصئون انجام می‌دهد.",
+      },
+      "non-technical-survey": {
+        title: "سروی غیرتخنیکی",
+        description:
+          "سروی غیرتخنیکی با جمع‌آوری و تحلیل معلومات، مناطق مشکوک به آلودگی را بدون مداخله فزیکی شناسایی و ارزیابی می‌کند.",
+      },
+      "technical-survey": {
+        title: "سروی تخنیکی",
+        description:
+          "سروی تخنیکی با انجام فعالیت‌های منظم ساحوی، مناطق مشکوک را بررسی می‌کند تا موجودیت و میزان آلودگی به مواد انفجاری مشخص شود.",
+      },
+      "victim-assistance": {
+        title: "حمایت از قربانیان",
+        description:
+          "حمایت از قربانیان به افرادی که از ماین‌ها و بقایای مواد انفجاری جنگ آسیب دیده‌اند کمک می‌کند تا به خدمات و حمایت‌های مناسب دسترسی پیدا کنند.",
+      },
+      "integrated-technical-survey-clearance": {
+        title: "سروی تخنیکی و پاک‌سازی یکپارچه",
+        description:
+          "سروی تخنیکی و پاک‌سازی یکپارچه، فعالیت‌های سروی و پاک‌سازی را برای بررسی و رسیدگی به خطرات مواد انفجاری در یک روند هماهنگ با هم ترکیب می‌کند.",
+      },
+    },
+  },
+
+  ps: {
+    capabilities: "زموږ وړتیاوې",
+    heading: "بشري ماین پاکي",
+    description:
+      "د دافا له هغو فعالیتونو او تخنیکي وړتیاوو سره بلد شئ چې د ماینونو او چاودېدونکو توکو له ګواښونو اغېزمنو شویو ټولنو ملاتړ کوي.",
+    activity: "فعالیت",
+    category: "بشري ماین پاکي",
+    organization: "دافا",
+    explore: "فعالیت وګورئ",
+    showMore: "نور فعالیتونه وګورئ",
+    showLess: "لږ وښایئ",
+    fallback: "د دافا بشري ماین پاکي",
+
+    activities: {
+      "manual-demining-teams": {
+        title: "د لاسي ماین پاکۍ ټیمونه",
+        description:
+          "د دافا د لاسي ماین پاکۍ ټیمونه منظم عملیات ترسره کوي، څو ماینونه او نور چاودېدونکي توکي په ککړو سیمو کې وپېژني او لرې یې کړي.",
+      },
+      "mechanical-mdu": {
+        title: "میخانیکي ماین پاکۍ واحد",
+        description:
+          "میخانیکي ماین پاکۍ واحدونه د ځانګړو ماشینونو او روزل شوو تخنیکي کارکوونکو په مرسته د ککړو ځمکو په پاکولو کې مرسته کوي.",
+      },
+      "improvised-explosive-devices": {
+        title: "د لاسي جوړو شویو چاودېدونکو توکو ګواښونه",
+        description:
+          "دافا د لاسي جوړو شویو چاودېدونکو توکو او نورو چاودېدونکو ګواښونو په اړه د بشري ماین پاکۍ د فعالیتونو ملاتړ کوي.",
+      },
+      "explosive-ordnance-disposal": {
+        title: "د چاودېدونکو توکو شنډول",
+        description:
+          "د دافا د چاودېدونکو توکو د شنډولو وړتیا د چاودېدونکو توکو او نورو خطرناکو شیانو په خوندي پېژندنه، ارزونه او شنډولو کې مرسته کوي.",
+      },
+      "explosive-ordnance-risk-education": {
+        title: "د چاودېدونکو توکو د خطرونو په اړه پوهاوی",
+        description:
+          "د چاودېدونکو توکو د خطرونو په اړه پوهاوی له ټولنو سره مرسته کوي چې خطرونه وپېژني او په ککړو او احتمالي خطرناکو سیمو کې خوندي چلند وکړي.",
+      },
+      "mine-detection-dog-teams": {
+        title: "د ماین موندونکو سپو ټیمونه",
+        description:
+          "د ماین موندونکو سپو ټیمونه د روزل شوو سپو او روزونکو په مرسته د هغو سیمو په پېژندلو کې مرسته کوي چې د چاودېدونکو توکو د شتون احتمال پکې وي.",
+      },
+      "natural-disaster-management": {
+        title: "د طبیعي پېښو د مدیریت ملاتړ",
+        description:
+          "دافا د طبیعي پېښو د مدیریت او بېړنیو مرستو اړوندو بشري هڅو لپاره مناسب عملیاتي ملاتړ برابروي.",
+      },
+      "battle-area-clearance": {
+        title: "د جګړې د سیمو پاکول",
+        description:
+          "د جګړې د سیمو پاکول د جګړو له امله په اغېزمنو شویو سیمو کې د جګړې د چاودېدونکو پاتې شونو او نه چاودېدلو مهماتو پېژندنه او پاکول رانغاړي.",
+      },
+      "area-clearance": {
+        title: "د سیمو پاکول",
+        description:
+          "دافا د چاودېدونکو ګواښونو د پېژندلو او لرې کولو لپاره د سیمو د پاکولو فعالیتونه ترسره کوي، څو ککړې ځمکې بېرته خوندي استعمال ته چمتو شي.",
+      },
+      "non-technical-survey": {
+        title: "غیرتخنیکي سروې",
+        description:
+          "غیرتخنیکي سروې د معلوماتو په راټولولو او تحلیل سره، پرته له فزیکي مداخلې، شکمنې خطرناکې سیمې پېژني او ارزوي.",
+      },
+      "technical-survey": {
+        title: "تخنیکي سروې",
+        description:
+          "تخنیکي سروې د منظم ساحوي فعالیتونو له لارې شکمنې سیمې څېړي، څو د چاودېدونکو توکو شتون او د ککړتیا کچه معلومه کړي.",
+      },
+      "victim-assistance": {
+        title: "د قربانیانو ملاتړ",
+        description:
+          "د قربانیانو ملاتړ له هغو کسانو سره مرسته کوي چې د ماینونو او د جګړې د چاودېدونکو پاتې شونو له امله زیانمن شوي، څو مناسبو مرستو او خدمتونو ته لاسرسی ومومي.",
+      },
+      "integrated-technical-survey-clearance": {
+        title: "مدغم تخنیکي سروې او پاکول",
+        description:
+          "مدغم تخنیکي سروې او پاکول د سروې او پاکولو فعالیتونه په یوه همغږي عملیاتي بهیر کې سره یوځای کوي، څو چاودېدونکي ګواښونه وڅېړي او له منځه یې یوسي.",
+      },
+    },
+  },
+};
+
+// ============================================================
 // ACTIVITIES COMPONENT
 // ============================================================
 
 export default function Activities() {
   const [showAll, setShowAll] = useState(false);
+  const [language, setLanguage] = useState(getLanguage);
+
   const shouldReduceMotion = useReducedMotion();
+  const t = translations[language] || translations.en;
+
+  useEffect(() => {
+    const updateLanguage = () => {
+      setLanguage(getLanguage());
+    };
+
+    window.addEventListener("languageChanged", updateLanguage);
+    window.addEventListener("storage", updateLanguage);
+
+    const interval = window.setInterval(updateLanguage, 300);
+
+    return () => {
+      window.removeEventListener("languageChanged", updateLanguage);
+      window.removeEventListener("storage", updateLanguage);
+      window.clearInterval(interval);
+    };
+  }, []);
+
+  const isRTL = language !== "en";
 
   const visibleActivities = showAll ? whatWeDoData : whatWeDoData.slice(0, 4);
 
   return (
-    <main className="bg-[#F7FBF8]">
+    <main lang={language} dir={isRTL ? "rtl" : "ltr"} className="bg-[#F7FBF8]">
       <section className="py-10 sm:py-12 lg:py-14">
         <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10 xl:px-12">
           {/* HEADER */}
@@ -331,7 +623,7 @@ export default function Activities() {
               />
 
               <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#0B3D2E] sm:text-xs">
-                Our Capabilities
+                {t.capabilities}
               </span>
 
               <span
@@ -340,13 +632,12 @@ export default function Activities() {
               />
             </div>
 
-            <h1 className="text-2xl font-extrabold leading-[1.08] tracking-[-0.04em] text-[#0F172A] sm:text-3xl lg:text-[2.7rem]">
-              Humanitarian Mine Action
+            <h1 className="text-2xl font-extrabold leading-[1.3] tracking-[-0.04em] text-[#0F172A] sm:text-3xl lg:text-[2.7rem]">
+              {t.heading}
             </h1>
 
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base sm:leading-7">
-              Explore the activities and technical capabilities through which
-              DAFA supports communities affected by mines and explosive hazards.
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-500 sm:text-base sm:leading-8">
+              {t.description}
             </p>
           </motion.div>
 
@@ -355,7 +646,14 @@ export default function Activities() {
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
             {visibleActivities.map((activity, index) => {
               const image = activity?.images?.[0] || "";
-              const title = activity?.title || "DAFA Activity";
+              const translatedActivity = t.activities[activity.slug] || {};
+
+              const title =
+                translatedActivity.title || activity.title || "DAFA Activity";
+
+              const description =
+                translatedActivity.description || activity.description || "";
+
               const slug = activity?.slug || "";
 
               return (
@@ -375,7 +673,7 @@ export default function Activities() {
                 >
                   <Link
                     to={`/what-we-do/${slug}`}
-                    aria-label={`Explore ${title}`}
+                    aria-label={`${t.explore}: ${title}`}
                     className="
                       relative block h-[450px] overflow-hidden rounded-2xl
                       border border-[#0B3D2E]/10 bg-[#0B3D2E]
@@ -407,7 +705,7 @@ export default function Activities() {
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center bg-[#0B3D2E]">
                         <span className="max-w-xs px-6 text-center text-sm font-semibold leading-6 text-white/70">
-                          DAFA Humanitarian Mine Action
+                          {t.fallback}
                         </span>
                       </div>
                     )}
@@ -432,7 +730,7 @@ export default function Activities() {
                       </span>
 
                       <span className="rounded-full border border-white/20 bg-[#031F18]/40 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.16em] text-white/95 backdrop-blur-md">
-                        Activity
+                        {t.activity}
                       </span>
                     </div>
 
@@ -445,31 +743,33 @@ export default function Activities() {
                       />
 
                       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white/60">
-                        <span>Humanitarian Mine Action</span>
+                        <span>{t.category}</span>
 
                         <span aria-hidden="true" className="text-white/25">
                           /
                         </span>
 
-                        <span>DAFA</span>
+                        <span>{t.organization}</span>
                       </div>
 
-                      <h2 className="max-w-[94%] text-xl font-extrabold leading-[1.15] tracking-[-0.025em] text-white sm:text-2xl">
+                      <h2 className="max-w-[94%] text-xl font-extrabold leading-[1.3] tracking-[-0.025em] text-white sm:text-2xl">
                         {title}
                       </h2>
 
-                      {activity?.description && (
-                        <p className="mt-3 line-clamp-3 max-w-[95%] text-xs leading-5 text-white/70 sm:text-sm sm:leading-6">
-                          {activity.description}
+                      {description && (
+                        <p className="mt-3 line-clamp-3 max-w-[95%] text-xs leading-6 text-white/70 sm:text-sm sm:leading-7">
+                          {description}
                         </p>
                       )}
 
                       <span className="mt-5 inline-flex min-h-10 items-center gap-3 border-b border-white/30 pb-1 text-xs font-bold text-white transition-all duration-300 group-hover:gap-4 group-hover:border-[#F97316] group-hover:text-[#F97316]">
-                        <span>Explore Activity</span>
+                        <span>{t.explore}</span>
 
                         <FaArrowRight
                           aria-hidden="true"
-                          className="text-[10px] transition-transform duration-300 group-hover:translate-x-1"
+                          className={`text-[10px] transition-transform duration-300 group-hover:translate-x-1 ${
+                            isRTL ? "rotate-180 group-hover:-translate-x-1" : ""
+                          }`}
                         />
                       </span>
                     </div>
@@ -518,7 +818,7 @@ export default function Activities() {
                   focus-visible:ring-offset-2
                 "
               >
-                <span>{showAll ? "Show Less" : "See More Activities"}</span>
+                <span>{showAll ? t.showLess : t.showMore}</span>
 
                 {showAll ? (
                   <FaChevronUp

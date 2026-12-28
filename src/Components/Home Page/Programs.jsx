@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MotionConfig, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa";
 
 /* =====================================================
-   CONFIG
+   CONFIGURATION
 ===================================================== */
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -17,6 +17,19 @@ const DEFAULT_SECTION = {
     "Explore the key areas of work through which DAFA helps create safer communities across Afghanistan.",
   categoryLabel: "Humanitarian Mine Action",
   featuredCount: 3,
+};
+
+/* =====================================================
+   LANGUAGE HELPER
+===================================================== */
+
+const normalizeLanguage = (language) => {
+  const lang = String(language || "en").toLowerCase();
+
+  if (["fa", "fa-af", "dr", "dari"].includes(lang)) return "fa";
+  if (["ps", "ps-af", "pas", "pashto"].includes(lang)) return "ps";
+
+  return "en";
 };
 
 /* =====================================================
@@ -702,68 +715,18 @@ const TRANSLATIONS = {
 };
 
 /* =====================================================
-   LANGUAGE HOOK
-   Follows the existing DAFA navbar language setting.
+   STATIC ACTIVITIES
+   Uses the language passed from Mainpage.
+   No API, fetch, backend or localStorage.
 ===================================================== */
 
-function useProgramsLanguage() {
-  const [language, setLanguage] = useState(() => {
-    try {
-      const saved = localStorage.getItem("dafa:language");
-      return TRANSLATIONS[saved] ? saved : "en";
-    } catch {
-      return "en";
-    }
-  });
-
-  useEffect(() => {
-    const updateLanguage = () => {
-      let currentLanguage = "en";
-
-      try {
-        currentLanguage =
-          document.documentElement.lang ||
-          localStorage.getItem("dafa:language") ||
-          "en";
-      } catch {
-        currentLanguage = document.documentElement.lang || "en";
-      }
-
-      setLanguage(TRANSLATIONS[currentLanguage] ? currentLanguage : "en");
-    };
-
-    updateLanguage();
-
-    const observer = new MutationObserver(updateLanguage);
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["lang", "dir"],
-    });
-
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
-
-  return language;
-}
-
-/* =====================================================
-   STATIC ACTIVITIES HOOK
-   No API, no fetch, no backend.
-===================================================== */
-
-export function useActivities() {
-  const language = useProgramsLanguage();
-  const translation = TRANSLATIONS[language];
+export function useActivities(language = "en") {
+  const currentLanguage = normalizeLanguage(language);
+  const translation = TRANSLATIONS[currentLanguage];
 
   const activities = DEFAULT_ACTIVITIES.map((program, index) => ({
     ...program,
-    ...translation.programsList[index],
+    ...(translation.programsList[index] || {}),
     images: program.images,
     slug: program.slug,
     abbreviation: program.abbreviation,
@@ -774,7 +737,7 @@ export function useActivities() {
     section: translation.section,
     isLoading: false,
     error: null,
-    language,
+    language: currentLanguage,
     translation,
   };
 }
@@ -873,7 +836,13 @@ function ProgramCard({ program, index, categoryLabel, translation, isRTL }) {
           </span>
         </div>
 
-        <h3 className="max-w-[94%] text-xl font-extrabold leading-[1.3] tracking-[-0.025em] text-white sm:text-2xl">
+        <h3
+          className={`max-w-[94%] text-xl font-extrabold text-white sm:text-2xl ${
+            isRTL
+              ? "leading-[1.65] tracking-normal"
+              : "leading-[1.3] tracking-[-0.025em]"
+          }`}
+        >
           {title}
         </h3>
 
@@ -888,9 +857,7 @@ function ProgramCard({ program, index, categoryLabel, translation, isRTL }) {
         {chips.length > 0 && (
           <ul
             aria-label={`${translation.cardLabel}: ${title}`}
-            className={`mt-4 flex flex-wrap gap-1.5 ${
-              isRTL ? "justify-start" : ""
-            }`}
+            className="mt-4 flex flex-wrap gap-1.5"
           >
             {chips.map((activity, i) => (
               <li
@@ -930,10 +897,22 @@ function ProgramCard({ program, index, categoryLabel, translation, isRTL }) {
    PROGRAMS SECTION
 ===================================================== */
 
-export default function Programs() {
-  const { activities, section, translation, language } = useActivities();
+export default function Programs({ language = "en" }) {
+  const {
+    activities,
+    section,
+    translation,
+    language: currentLanguage,
+  } = useActivities(language);
 
-  const isRTL = language === "fa" || language === "ps";
+  const isRTL = currentLanguage !== "en";
+
+  const langAttribute =
+    currentLanguage === "fa"
+      ? "fa-AF"
+      : currentLanguage === "ps"
+        ? "ps-AF"
+        : "en";
 
   const featured = activities.slice(
     0,
@@ -946,7 +925,7 @@ export default function Programs() {
         id="programs"
         aria-labelledby="programs-section-title"
         dir={isRTL ? "rtl" : "ltr"}
-        lang={language}
+        lang={langAttribute}
         className="overflow-hidden bg-[#F7FBF8] py-16 sm:py-20 lg:py-24"
         style={{
           fontFamily: isRTL
@@ -982,7 +961,11 @@ export default function Programs() {
 
             <h2
               id="programs-section-title"
-              className="text-[1.75rem] font-extrabold leading-[1.3] tracking-[-0.035em] text-[#0F172A] sm:text-4xl lg:text-[2.9rem]"
+              className={`text-[1.75rem] font-extrabold text-[#0F172A] sm:text-4xl lg:text-[2.9rem] ${
+                isRTL
+                  ? "leading-[1.65] tracking-normal"
+                  : "leading-[1.3] tracking-[-0.035em]"
+              }`}
             >
               {section.title}
 

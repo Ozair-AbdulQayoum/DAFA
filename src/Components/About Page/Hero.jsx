@@ -2,61 +2,159 @@ import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 // =====================================================
-// ABOUT DAFA — HERO DATA
+// TRANSLATIONS
 // =====================================================
 
-const aboutHeroData = {
-  eyebrow: "About DAFA",
+const translations = {
+  en: {
+    eyebrow: "About DAFA",
 
-  title: {
-    normal: "About the",
-    highlight: "Demining Agency",
-    ending: "for Afghanistan",
+    title: {
+      normal: "About the",
+      highlight: "Demining Agency",
+      ending: "for Afghanistan",
+    },
+
+    description:
+      "The Demining Agency for Afghanistan works to protect communities from explosive hazards and contribute to a safer, more secure future across Afghanistan.",
+
+    supportText: "Humanitarian Mine Action • Afghanistan",
+
+    breadcrumb: [
+      { label: "Home", path: "/" },
+      { label: "About DAFA", path: "/about" },
+    ],
+
+    images: [
+      {
+        src: "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1400&q=85",
+        alt: "Humanitarian community support and field activity",
+      },
+      {
+        src: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1400&q=85",
+        alt: "Humanitarian field activity and community support",
+      },
+      {
+        src: "https://images.unsplash.com/photo-1489493585363-d69421e0edd3?auto=format&fit=crop&w=1400&q=85",
+        alt: "Community development and humanitarian support",
+      },
+    ],
+
+    visualLabel: "Humanitarian Mine Action",
+    visualTitle: "Protecting communities through safer environments.",
+    organizationLabel: "Organization",
+    organizationName: "Demining Agency for Afghanistan",
+    visualLink: "Learn more about DAFA",
+    slideLabel: "Show slide",
   },
 
-  description:
-    "The Demining Agency for Afghanistan works to protect communities from explosive hazards and contribute to a safer, more secure future across Afghanistan.",
+  fa: {
+    eyebrow: "درباره دافا",
 
-  supportText: "Humanitarian Mine Action • Afghanistan",
-
-  breadcrumb: [
-    {
-      label: "Home",
-      path: "/",
+    title: {
+      normal: "درباره",
+      highlight: "مؤسسه ماین‌پاکی",
+      ending: "برای افغانستان",
     },
-    {
-      label: "About DAFA",
-      path: "/about",
-    },
-  ],
 
-  images: [
-    {
-      src: "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1400&q=85",
-      alt: "Humanitarian community support and field activity",
-    },
-    {
-      src: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1400&q=85",
-      alt: "Humanitarian field activity and community support",
-    },
-    {
-      src: "https://images.unsplash.com/photo-1489493585363-d69421e0edd3?auto=format&fit=crop&w=1400&q=85",
-      alt: "Community development and humanitarian support",
-    },
-  ],
+    description:
+      "مؤسسه ماین‌پاکی برای افغانستان برای حفاظت از جوامع در برابر خطرات مواد منفجره و ایجاد آینده‌ای امن‌تر و مطمئن‌تر در سراسر افغانستان فعالیت می‌کند.",
 
-  visualLabel: "Humanitarian Mine Action",
+    supportText: "فعالیت‌های بشردوستانه ماین‌پاکی • افغانستان",
 
-  visualTitle: "Protecting communities through safer environments.",
+    breadcrumb: [
+      { label: "صفحه اصلی", path: "/" },
+      { label: "درباره دافا", path: "/about" },
+    ],
 
-  organizationLabel: "Organization",
+    images: [
+      {
+        src: "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1400&q=85",
+        alt: "حمایت بشردوستانه از جوامع و فعالیت‌های ساحوی",
+      },
+      {
+        src: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1400&q=85",
+        alt: "فعالیت‌های بشردوستانه و حمایت از جوامع",
+      },
+      {
+        src: "https://images.unsplash.com/photo-1489493585363-d69421e0edd3?auto=format&fit=crop&w=1400&q=85",
+        alt: "توسعه جامعه و حمایت بشردوستانه",
+      },
+    ],
 
-  organizationName: "Demining Agency for Afghanistan",
-
-  visualLink: {
-    label: "Learn more about DAFA",
-    path: "/about",
+    visualLabel: "فعالیت‌های بشردوستانه ماین‌پاکی",
+    visualTitle: "حفاظت از جوامع از طریق ایجاد محیط‌های امن‌تر.",
+    organizationLabel: "نام مؤسسه",
+    organizationName: "مؤسسه ماین‌پاکی برای افغانستان",
+    visualLink: "آشنایی بیشتر با دافا",
+    slideLabel: "نمایش اسلاید",
   },
+
+  ps: {
+    eyebrow: "د دافا په اړه",
+
+    title: {
+      normal: "د",
+      highlight: "ماین پاکۍ مؤسسې",
+      ending: "په اړه",
+    },
+
+    description:
+      "د افغانستان د ماین پاکۍ مؤسسه د چاودېدونکو توکو له خطرونو څخه د ټولنو د ساتنې او په ټول افغانستان کې د خوندي او ډاډمن راتلونکي د رامنځته کولو لپاره کار کوي.",
+
+    supportText: "بشري ماین پاکي • افغانستان",
+
+    breadcrumb: [
+      { label: "کورپاڼه", path: "/" },
+      { label: "د دافا په اړه", path: "/about" },
+    ],
+
+    images: [
+      {
+        src: "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1400&q=85",
+        alt: "د ټولنو بشري ملاتړ او ساحوي فعالیتونه",
+      },
+      {
+        src: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1400&q=85",
+        alt: "بشري فعالیتونه او د سیمه‌ییزو ټولنو ملاتړ",
+      },
+      {
+        src: "https://images.unsplash.com/photo-1489493585363-d69421e0edd3?auto=format&fit=crop&w=1400&q=85",
+        alt: "د ټولنې پرمختګ او بشري ملاتړ",
+      },
+    ],
+
+    visualLabel: "بشري ماین پاکي",
+    visualTitle: "د خوندي چاپېریالونو له لارې د ټولنو ساتنه.",
+    organizationLabel: "د مؤسسې نوم",
+    organizationName: "د افغانستان د ماین پاکۍ مؤسسه",
+    visualLink: "د دافا په اړه نور معلومات",
+    slideLabel: "سلایډ ښکاره کړئ",
+  },
+};
+
+// =====================================================
+// LANGUAGE HELPER
+// =====================================================
+
+const getLanguage = () => {
+  try {
+    const savedLanguage = localStorage.getItem("dafa:language");
+    const htmlLanguage = document.documentElement.lang;
+
+    const currentLanguage = (
+      savedLanguage ||
+      htmlLanguage ||
+      "en"
+    ).toLowerCase();
+
+    if (currentLanguage.startsWith("fa")) return "fa";
+    if (currentLanguage.startsWith("ps")) return "ps";
+
+    return "en";
+  } catch {
+    return "en";
+  }
 };
 
 // =====================================================
@@ -66,9 +164,59 @@ const aboutHeroData = {
 export default function Hero() {
   const shouldReduceMotion = useReducedMotion();
 
+  const [language, setLanguage] = useState(getLanguage);
   const [currentImage, setCurrentImage] = useState(0);
 
-  const images = aboutHeroData.images || [];
+  const content = translations[language] || translations.en;
+  const images = content.images;
+
+  const isRTL = language === "fa" || language === "ps";
+
+  // ===================================================
+  // LIVE LANGUAGE DETECTION
+  // ===================================================
+
+  useEffect(() => {
+    const updateLanguage = () => {
+      const newLanguage = getLanguage();
+
+      setLanguage((previous) =>
+        previous === newLanguage ? previous : newLanguage,
+      );
+    };
+
+    const observer = new MutationObserver(updateLanguage);
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang"],
+    });
+
+    window.addEventListener("languageChanged", updateLanguage);
+    window.addEventListener("storage", updateLanguage);
+
+    // Fallback for same-tab language changes.
+    const interval = window.setInterval(updateLanguage, 300);
+
+    updateLanguage();
+
+    return () => {
+      observer.disconnect();
+
+      window.removeEventListener("languageChanged", updateLanguage);
+      window.removeEventListener("storage", updateLanguage);
+
+      window.clearInterval(interval);
+    };
+  }, []);
+
+  // ===================================================
+  // RESET SLIDER WHEN LANGUAGE CHANGES
+  // ===================================================
+
+  useEffect(() => {
+    setCurrentImage(0);
+  }, [language]);
 
   // ===================================================
   // AUTO IMAGE SLIDER
@@ -77,12 +225,12 @@ export default function Hero() {
   useEffect(() => {
     if (shouldReduceMotion || images.length <= 1) return;
 
-    const interval = setInterval(() => {
-      setCurrentImage((prev) => (prev + 1) % images.length);
+    const interval = window.setInterval(() => {
+      setCurrentImage((previous) => (previous + 1) % images.length);
     }, 5000);
 
-    return () => clearInterval(interval);
-  }, [images.length, shouldReduceMotion]);
+    return () => window.clearInterval(interval);
+  }, [images.length, shouldReduceMotion, language]);
 
   // ===================================================
   // HERO SECTION
@@ -90,6 +238,8 @@ export default function Hero() {
 
   return (
     <section
+      dir={isRTL ? "rtl" : "ltr"}
+      lang={language}
       aria-labelledby="about-hero-heading"
       className="
         relative
@@ -101,9 +251,7 @@ export default function Hero() {
         lg:min-h-[740px]
       "
     >
-      {/* ===============================================
-          BACKGROUND IMAGE SLIDER
-      =============================================== */}
+      {/* BACKGROUND IMAGE SLIDER */}
 
       <div className="absolute inset-0">
         <AnimatePresence mode="sync">
@@ -126,7 +274,7 @@ export default function Hero() {
                 scale: shouldReduceMotion ? 1 : 1.015,
               }}
               transition={{
-                duration: 1.2,
+                duration: shouldReduceMotion ? 0 : 1.2,
                 ease: [0.22, 1, 0.36, 1],
               }}
               className="
@@ -141,9 +289,7 @@ export default function Hero() {
         </AnimatePresence>
       </div>
 
-      {/* ===============================================
-          INSTITUTIONAL GREEN OVERLAY
-      =============================================== */}
+      {/* INSTITUTIONAL GREEN OVERLAY */}
 
       <div
         aria-hidden="true"
@@ -157,9 +303,7 @@ export default function Hero() {
         "
       />
 
-      {/* ===============================================
-          SUBTLE IMAGE DEPTH
-      =============================================== */}
+      {/* SUBTLE IMAGE DEPTH */}
 
       <div
         aria-hidden="true"
@@ -170,9 +314,7 @@ export default function Hero() {
         "
       />
 
-      {/* ===============================================
-          HERO CONTENT
-      =============================================== */}
+      {/* HERO CONTENT */}
 
       <div
         className="
@@ -198,9 +340,7 @@ export default function Hero() {
         "
       >
         <div className="mx-auto w-full max-w-5xl">
-          {/* =========================================
-              EYEBROW
-          ========================================= */}
+          {/* EYEBROW */}
 
           <motion.div
             initial={{
@@ -212,7 +352,7 @@ export default function Hero() {
               y: 0,
             }}
             transition={{
-              duration: 0.7,
+              duration: shouldReduceMotion ? 0 : 0.7,
               ease: [0.22, 1, 0.36, 1],
             }}
             className="
@@ -226,45 +366,30 @@ export default function Hero() {
           >
             <span
               aria-hidden="true"
-              className="
-                h-px
-                w-8
-                bg-[#F97316]
-                sm:w-14
-                lg:w-16
-              "
+              className="h-px w-8 bg-[#F97316] sm:w-14 lg:w-16"
             />
 
             <span
               className="
-              text-[11px]
-              font-bold
-              uppercase
-              tracking-[0.2em]
-              text-[#C5E8DB]
-              sm:text-xs
-              sm:tracking-[0.22em]
-              lg:text-sm
-            "
+                text-[11px]
+                font-bold
+                tracking-[0.2em]
+                text-[#C5E8DB]
+                sm:text-xs
+                sm:tracking-[0.22em]
+                lg:text-sm
+              "
             >
-              {aboutHeroData.eyebrow}
+              {content.eyebrow}
             </span>
 
             <span
               aria-hidden="true"
-              className="
-                h-px
-                w-8
-                bg-[#F97316]
-                sm:w-14
-                lg:w-16
-              "
+              className="h-px w-8 bg-[#F97316] sm:w-14 lg:w-16"
             />
           </motion.div>
 
-          {/* =========================================
-              MAIN HEADING
-          ========================================= */}
+          {/* MAIN HEADING */}
 
           <motion.h1
             id="about-hero-heading"
@@ -277,7 +402,7 @@ export default function Hero() {
               y: 0,
             }}
             transition={{
-              duration: 0.8,
+              duration: shouldReduceMotion ? 0 : 0.8,
               delay: 0.1,
               ease: [0.22, 1, 0.36, 1],
             }}
@@ -286,24 +411,20 @@ export default function Hero() {
               max-w-4xl
               text-[2.65rem]
               font-black
-              leading-[1.04]
-              tracking-[-0.035em]
+              leading-[1.15]
+              tracking-tight
               text-white
               sm:text-5xl
               md:text-[3.5rem]
               lg:text-[4rem]
             "
           >
-            {aboutHeroData.title.normal}{" "}
-            <span className="text-[#F97316]">
-              {aboutHeroData.title.highlight}
-            </span>{" "}
-            {aboutHeroData.title.ending}
+            {content.title.normal}{" "}
+            <span className="text-[#F97316]">{content.title.highlight}</span>{" "}
+            {content.title.ending}
           </motion.h1>
 
-          {/* =========================================
-              DESCRIPTION
-          ========================================= */}
+          {/* DESCRIPTION */}
 
           <motion.p
             initial={{
@@ -315,7 +436,7 @@ export default function Hero() {
               y: 0,
             }}
             transition={{
-              duration: 0.7,
+              duration: shouldReduceMotion ? 0 : 0.7,
               delay: 0.25,
               ease: [0.22, 1, 0.36, 1],
             }}
@@ -324,19 +445,16 @@ export default function Hero() {
               mt-6
               max-w-2xl
               text-[15px]
-              leading-7
+              leading-8
               text-white/85
               sm:mt-7
               sm:text-lg
-              sm:leading-8
             "
           >
-            {aboutHeroData.description}
+            {content.description}
           </motion.p>
 
-          {/* =========================================
-              SUPPORT TEXT
-          ========================================= */}
+          {/* SUPPORT TEXT */}
 
           <motion.p
             initial={{
@@ -348,7 +466,7 @@ export default function Hero() {
               y: 0,
             }}
             transition={{
-              duration: 0.6,
+              duration: shouldReduceMotion ? 0 : 0.6,
               delay: 0.35,
               ease: [0.22, 1, 0.36, 1],
             }}
@@ -356,18 +474,15 @@ export default function Hero() {
               mt-5
               text-xs
               font-semibold
-              tracking-[0.08em]
+              tracking-wide
               text-[#C5E8DB]
               sm:text-sm
-              sm:tracking-wide
             "
           >
-            {aboutHeroData.supportText}
+            {content.supportText}
           </motion.p>
 
-          {/* =========================================
-              ORANGE ACCENT
-          ========================================= */}
+          {/* ORANGE ACCENT */}
 
           <motion.div
             initial={{
@@ -379,7 +494,7 @@ export default function Hero() {
               scaleX: 1,
             }}
             transition={{
-              duration: 0.7,
+              duration: shouldReduceMotion ? 0 : 0.7,
               delay: 0.45,
               ease: [0.22, 1, 0.36, 1],
             }}
@@ -398,9 +513,7 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* ===============================================
-          SLIDER INDICATORS
-      =============================================== */}
+      {/* SLIDER INDICATORS */}
 
       {images.length > 1 && (
         <div
@@ -428,7 +541,7 @@ export default function Hero() {
               key={index}
               type="button"
               onClick={() => setCurrentImage(index)}
-              aria-label={`Show slide ${index + 1}`}
+              aria-label={`${content.slideLabel} ${index + 1}`}
               aria-current={currentImage === index ? "true" : undefined}
               className={`
                 h-1.5

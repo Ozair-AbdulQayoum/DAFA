@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 
 // =====================================================
 // DONOR LOGOS
@@ -38,59 +38,21 @@ import partner4 from "../../assets/GICHD.png";
 import partner5 from "../../assets/DMAC.png";
 
 // =====================================================
-// LANGUAGE HOOK
+// LANGUAGE CONFIGURATION
+// Centralized language from App.jsx / Mainpage.jsx
 // =====================================================
 
-function usePartnersLanguage() {
-  const [language, setLanguage] = useState(() => {
-    try {
-      const saved = localStorage.getItem("dafa:language");
-      return ["en", "fa", "ps"].includes(saved) ? saved : "en";
-    } catch {
-      return "en";
-    }
-  });
+const normalizeLanguage = (language) => {
+  const lang = String(language || "en").toLowerCase();
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      let currentLanguage = "en";
+  if (["fa", "fa-af", "dr", "dari"].includes(lang)) return "fa";
+  if (["ps", "ps-af", "pas", "pashto"].includes(lang)) return "ps";
 
-      try {
-        currentLanguage =
-          document.documentElement.lang ||
-          localStorage.getItem("dafa:language") ||
-          "en";
-      } catch {
-        currentLanguage = document.documentElement.lang || "en";
-      }
-
-      setLanguage(
-        ["en", "fa", "ps"].includes(currentLanguage) ? currentLanguage : "en",
-      );
-    };
-
-    updateLanguage();
-
-    const observer = new MutationObserver(updateLanguage);
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["lang", "dir"],
-    });
-
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
-
-  return language;
-}
+  return "en";
+};
 
 // =====================================================
-// TRANSLATIONS
+// SECTION TRANSLATIONS
 // =====================================================
 
 const translations = {
@@ -143,86 +105,107 @@ const organizationNames = {
     fa: "ایالات متحده امریکا",
     ps: "د امریکا متحده ایالات",
   },
+
   "Millennium Challenge Corporation": {
     fa: "شرکت چالش هزاره",
     ps: "د زریزې ننګونې اداره",
   },
+
   "United States Agency for International Development": {
     fa: "اداره توسعه بین‌المللی ایالات متحده",
     ps: "د متحده ایالاتو د نړیوالې پراختیا اداره",
   },
+
   "United Kingdom": {
     fa: "بریتانیا",
     ps: "بریتانیا",
   },
+
   "Government of Japan": {
     fa: "دولت جاپان",
     ps: "د جاپان حکومت",
   },
+
   "European Union": {
     fa: "اتحادیه اروپا",
     ps: "اروپايي ټولنه",
   },
+
   "Federal Republic of Germany": {
     fa: "جمهوری فدرال آلمان",
     ps: "د جرمني فدرالي جمهوریت",
   },
+
   "Government of Canada": {
     fa: "دولت کانادا",
     ps: "د کاناډا حکومت",
   },
+
   "Government of Norway": {
     fa: "دولت ناروی",
     ps: "د ناروې حکومت",
   },
+
   Afghanistan: {
     fa: "افغانستان",
     ps: "افغانستان",
   },
+
   Denmark: {
     fa: "دنمارک",
     ps: "ډنمارک",
   },
+
   "United Nations Mine Action Service": {
     fa: "خدمات ماین‌پاکی سازمان ملل متحد",
     ps: "د ملګرو ملتونو د ماین پاکۍ اداره",
   },
+
   "United Nations Office for Project Services": {
     fa: "دفتر خدمات پروژه‌ای سازمان ملل متحد",
     ps: "د ملګرو ملتونو د پروژو خدماتو دفتر",
   },
+
   "United Nations Office for the Coordination of Humanitarian Affairs": {
     fa: "دفتر هماهنگی امور بشردوستانه سازمان ملل متحد",
     ps: "د ملګرو ملتونو د بشري چارو د همغږۍ دفتر",
   },
+
   "Afghanistan Humanitarian Fund": {
     fa: "صندوق بشردوستانه افغانستان",
     ps: "د افغانستان بشري صندوق",
   },
+
   "United Nations Educational, Scientific and Cultural Organization": {
     fa: "سازمان آموزشی، علمی و فرهنگی ملل متحد",
     ps: "د ملګرو ملتونو ښوونیز، علمي او کلتوري سازمان",
   },
+
   "United Nations Development Programme": {
     fa: "برنامه انکشافی سازمان ملل متحد",
     ps: "د ملګرو ملتونو پراختیایي پروګرام",
   },
+
   "The HALO Trust": {
     fa: "مؤسسه هالو تراست",
     ps: "د هیلو ټرسټ اداره",
   },
+
   "Norwegian People's Aid": {
     fa: "مساعدت مردمی ناروی",
     ps: "د ناروې ولسي مرستې",
   },
+
   "Danish Refugee Council": {
     fa: "شورای پناهندگان دنمارک",
     ps: "د ډنمارک د کډوالو شورا",
   },
+
   "Geneva International Centre for Humanitarian Demining": {
     fa: "مرکز بین‌المللی ژنیو برای ماین‌پاکی بشردوستانه",
     ps: "د بشري ماین پاکۍ لپاره د جنیوا نړیوال مرکز",
   },
+
   "Directorate of Mine Action Coordination": {
     fa: "ریاست هماهنگی امور ماین‌پاکی",
     ps: "د ماین پاکۍ د همغږۍ ریاست",
@@ -306,18 +289,26 @@ const partnerGroups = [
 // MAIN COMPONENT
 // =====================================================
 
-export default function PartnersDonors() {
-  const language = usePartnersLanguage();
+export default function PartnersDonors({ language = "en" }) {
+  const currentLanguage = normalizeLanguage(language);
 
-  const isRTL = language === "fa" || language === "ps";
-  const t = translations[language] || translations.en;
+  const isRTL = currentLanguage !== "en";
+
+  const langAttribute =
+    currentLanguage === "fa"
+      ? "fa-AF"
+      : currentLanguage === "ps"
+        ? "ps-AF"
+        : "en";
+
+  const t = translations[currentLanguage];
 
   return (
     <section
       id="partners-donors"
       aria-labelledby="partners-donors-heading"
       dir={isRTL ? "rtl" : "ltr"}
-      lang={language}
+      lang={langAttribute}
       style={{
         fontFamily: isRTL
           ? "'Noto Naskh Arabic', serif"
@@ -378,13 +369,19 @@ export default function PartnersDonors() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="mx-auto max-w-3xl text-center">
           <div className="mb-4 flex items-center justify-center gap-3">
-            <span className="h-[2px] w-9 rounded-full bg-[#F97316]" />
+            <span
+              aria-hidden="true"
+              className="h-[2px] w-9 rounded-full bg-[#F97316]"
+            />
 
             <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#0A5A42] sm:text-xs">
               {t.sectionLabel}
             </span>
 
-            <span className="h-[2px] w-9 rounded-full bg-[#F97316]" />
+            <span
+              aria-hidden="true"
+              className="h-[2px] w-9 rounded-full bg-[#F97316]"
+            />
           </div>
 
           <h2
@@ -409,8 +406,7 @@ export default function PartnersDonors() {
           <PartnerMarquee
             key={group.id}
             group={group}
-            language={language}
-            isRTL={isRTL}
+            language={currentLanguage}
           />
         ))}
       </div>
@@ -422,7 +418,7 @@ export default function PartnersDonors() {
 // PARTNER MARQUEE
 // =====================================================
 
-function PartnerMarquee({ group, language, isRTL }) {
+function PartnerMarquee({ group, language }) {
   const t = translations[language] || translations.en;
 
   return (
@@ -431,6 +427,7 @@ function PartnerMarquee({ group, language, isRTL }) {
 
       <div className="mx-auto mb-7 flex max-w-7xl items-center gap-4 px-5 sm:px-8 lg:px-10">
         <span
+          aria-hidden="true"
           className="h-[2px] w-9 shrink-0 rounded-full"
           style={{ backgroundColor: group.accent }}
         />
@@ -482,7 +479,6 @@ function PartnerMarquee({ group, language, isRTL }) {
                 key={`${group.id}-first-${index}`}
                 partner={partner}
                 language={language}
-                isRTL={isRTL}
               />
             ))}
           </div>
@@ -498,7 +494,6 @@ function PartnerMarquee({ group, language, isRTL }) {
                 key={`${group.id}-second-${index}`}
                 partner={partner}
                 language={language}
-                isRTL={isRTL}
                 ariaHidden
               />
             ))}
@@ -513,7 +508,7 @@ function PartnerMarquee({ group, language, isRTL }) {
 // PARTNER LOGO
 // =====================================================
 
-function PartnerLogo({ partner, language, isRTL, ariaHidden = false }) {
+function PartnerLogo({ partner, language, ariaHidden = false }) {
   const [imageError, setImageError] = useState(false);
 
   const translatedName =
@@ -557,7 +552,7 @@ function PartnerLogo({ partner, language, isRTL, ariaHidden = false }) {
       {/* ORGANIZATION NAME */}
 
       <span
-        dir={isRTL ? "rtl" : "ltr"}
+        dir={language === "en" ? "ltr" : "rtl"}
         className="mt-3 min-h-[40px] max-w-[190px] text-center text-xs font-medium leading-6 text-slate-500 sm:text-sm"
       >
         {translatedName}

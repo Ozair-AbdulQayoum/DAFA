@@ -1,60 +1,21 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa";
 
 /* =========================================================
-   LANGUAGE HOOK
-   Follows the DAFA navbar language selection
+   LANGUAGE CONFIGURATION
+   Language is controlled by App.jsx / Mainpage.jsx
 ========================================================= */
 
-function useNewsLanguage() {
-  const [language, setLanguage] = useState(() => {
-    try {
-      const saved = localStorage.getItem("dafa:language");
-      return ["en", "fa", "ps"].includes(saved) ? saved : "en";
-    } catch {
-      return "en";
-    }
-  });
+const normalizeLanguage = (language) => {
+  const lang = String(language || "en").toLowerCase();
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      let currentLanguage = "en";
+  if (["fa", "fa-af", "dr", "dari"].includes(lang)) return "fa";
+  if (["ps", "ps-af", "pas", "pashto"].includes(lang)) return "ps";
 
-      try {
-        currentLanguage =
-          document.documentElement.lang ||
-          localStorage.getItem("dafa:language") ||
-          "en";
-      } catch {
-        currentLanguage = document.documentElement.lang || "en";
-      }
-
-      setLanguage(
-        ["en", "fa", "ps"].includes(currentLanguage) ? currentLanguage : "en",
-      );
-    };
-
-    updateLanguage();
-
-    const observer = new MutationObserver(updateLanguage);
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["lang", "dir"],
-    });
-
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
-
-  return language;
-}
+  return "en";
+};
 
 /* =========================================================
    NEWS DATA
@@ -93,7 +54,6 @@ const newsUpdates = [
       },
     },
   },
-
   {
     id: 2,
     slug: "dafa-field-team-training",
@@ -126,7 +86,6 @@ const newsUpdates = [
       },
     },
   },
-
   {
     id: 3,
     slug: "dafa-mou-partnership",
@@ -161,7 +120,6 @@ const newsUpdates = [
       },
     },
   },
-
   {
     id: 4,
     slug: "dafa-stakeholder-meeting",
@@ -193,7 +151,6 @@ const newsUpdates = [
       },
     },
   },
-
   {
     id: 5,
     slug: "mine-action-awareness-training",
@@ -225,7 +182,6 @@ const newsUpdates = [
       },
     },
   },
-
   {
     id: 6,
     slug: "dafa-humanitarian-event",
@@ -305,13 +261,22 @@ const translations = {
    HOMEPAGE NEWS COMPONENT
 ========================================================= */
 
-export default function News() {
+export default function News({ language = "en" }) {
   const shouldReduceMotion = useReducedMotion();
-  const language = useNewsLanguage();
 
-  const isRTL = language === "fa" || language === "ps";
+  // Use the language selected in the main Navbar.
+  const currentLanguage = normalizeLanguage(language);
 
-  const t = translations[language] || translations.en;
+  const isRTL = currentLanguage !== "en";
+
+  const langAttribute =
+    currentLanguage === "fa"
+      ? "fa-AF"
+      : currentLanguage === "ps"
+        ? "ps-AF"
+        : "en";
+
+  const t = translations[currentLanguage];
 
   /* =========================================================
      GET THREE MOST RECENT NEWS ARTICLES
@@ -340,7 +305,7 @@ export default function News() {
       id="news-media"
       aria-labelledby="news-media-heading"
       dir={isRTL ? "rtl" : "ltr"}
-      lang={language}
+      lang={langAttribute}
       style={{
         fontFamily: isRTL
           ? "'Noto Naskh Arabic', serif"
@@ -349,9 +314,7 @@ export default function News() {
       className="relative overflow-hidden bg-[#F7FBF8] py-8 sm:py-10 lg:py-12"
     >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
-        {/* ===================================================
-            SECTION HEADER
-        ==================================================== */}
+        {/* SECTION HEADER */}
 
         <motion.div
           initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
@@ -391,16 +354,15 @@ export default function News() {
           </p>
         </motion.div>
 
-        {/* ===================================================
-            NEWS GRID
-        ==================================================== */}
+        {/* NEWS GRID */}
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {newsItems.map((article, index) => {
             const articleTranslation =
-              article.translations?.[language] || article;
+              article.translations?.[currentLanguage] || {};
 
-            const title = articleTranslation.title || t.fallbackTitle;
+            const title =
+              articleTranslation.title || article.title || t.fallbackTitle;
 
             const category = articleTranslation.category || article.category;
 
@@ -477,7 +439,11 @@ export default function News() {
 
                 {/* CONTENT */}
 
-                <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6 lg:p-7">
+                <div
+                  className={`absolute bottom-0 left-0 right-0 p-5 sm:p-6 lg:p-7 ${
+                    isRTL ? "text-right" : "text-left"
+                  }`}
+                >
                   {/* ORANGE ACCENT */}
 
                   <div
@@ -544,9 +510,7 @@ export default function News() {
           })}
         </div>
 
-        {/* ===================================================
-            VIEW ALL NEWS
-        ==================================================== */}
+        {/* VIEW ALL NEWS */}
 
         <motion.div
           initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 15 }}
