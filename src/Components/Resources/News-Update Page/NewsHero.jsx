@@ -1,23 +1,59 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { FaNewspaper } from "react-icons/fa";
 
 // =====================================================
-// NEWS HERO DATA
+// NEWS HERO TRANSLATIONS
 // =====================================================
 
-const newsHeroData = {
-  badge: "News & Updates",
+const newsHeroTranslations = {
+  en: {
+    badge: "News & Updates",
+    title: "Latest News &",
+    highlight: "Updates",
+    description:
+      "Stay informed about DAFA's latest activities, meetings, trainings, partnerships, agreements, and humanitarian mine-action initiatives across Afghanistan.",
+  },
 
-  title: "Latest News &",
+  fa: {
+    badge: "اخبار و تازه‌ترین رویدادها",
+    title: "آخرین اخبار و",
+    highlight: "تازه‌ترین رویدادها",
+    description:
+      "از تازه‌ترین فعالیت‌ها، نشست‌ها، برنامه‌های آموزشی، همکاری‌ها، توافق‌نامه‌ها و ابتکارات بشردوستانه ماین‌پاکی مؤسسه DAFA در سراسر افغانستان آگاه شوید.",
+  },
 
-  highlight: "Updates",
+  ps: {
+    badge: "خبرونه او تازه معلومات",
+    title: "وروستي خبرونه او",
+    highlight: "تازه معلومات",
+    description:
+      "د افغانستان په بېلابېلو سیمو کې د DAFA د وروستیو فعالیتونو، غونډو، روزنیزو پروګرامونو، همکاریو، هوکړه‌لیکونو او بشري ماین‌پاکۍ نوښتونو په اړه ځان خبر وساتئ.",
+  },
+};
 
-  description:
-    "Stay informed about DAFA's latest activities, meetings, trainings, partnerships, agreements, and humanitarian mine-action initiatives across Afghanistan.",
+// =====================================================
+// BACKGROUND IMAGE
+// =====================================================
 
-  image:
-    "https://8am.media/eng/wp-content/uploads/2025/04/afghanistan-landmine-clearance-OCHA.jpg",
+const NEWS_HERO_IMAGE =
+  "https://8am.media/eng/wp-content/uploads/2025/04/afghanistan-landmine-clearance-OCHA.jpg";
+
+// =====================================================
+// LANGUAGE DETECTION
+// =====================================================
+
+const getLanguage = () => {
+  const language = (
+    localStorage.getItem("language") ||
+    document.documentElement.lang ||
+    "en"
+  ).toLowerCase();
+
+  if (language.startsWith("fa") || language === "dari") return "fa";
+  if (language.startsWith("ps") || language === "pashto") return "ps";
+
+  return "en";
 };
 
 // =====================================================
@@ -27,8 +63,45 @@ const newsHeroData = {
 export default function NewsHero() {
   const shouldReduceMotion = useReducedMotion();
 
+  const [language, setLanguage] = useState(getLanguage);
+
+  const isRTL = language !== "en";
+
+  const content = newsHeroTranslations[language];
+
+  // ===================================================
+  // LANGUAGE CHANGE LISTENERS
+  // ===================================================
+
+  useEffect(() => {
+    const updateLanguage = () => {
+      setLanguage(getLanguage());
+    };
+
+    window.addEventListener("languageChanged", updateLanguage);
+    window.addEventListener("storage", updateLanguage);
+
+    const observer = new MutationObserver(updateLanguage);
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang"],
+    });
+
+    return () => {
+      window.removeEventListener("languageChanged", updateLanguage);
+      window.removeEventListener("storage", updateLanguage);
+      observer.disconnect();
+    };
+  }, []);
+
+  // ===================================================
+  // RENDER
+  // ===================================================
+
   return (
     <section
+      dir={isRTL ? "rtl" : "ltr"}
       aria-labelledby="news-hero-heading"
       className="
         relative isolate w-full
@@ -40,13 +113,13 @@ export default function NewsHero() {
         lg:min-h-[620px]
       "
     >
-      {/* =====================================================
+      {/* =================================================
           BACKGROUND IMAGE
-      ====================================================== */}
+      ================================================== */}
 
       <div className="absolute inset-0">
         <img
-          src={newsHeroData.image}
+          src={NEWS_HERO_IMAGE}
           alt=""
           aria-hidden="true"
           className="
@@ -59,23 +132,23 @@ export default function NewsHero() {
         />
       </div>
 
-      {/* =====================================================
+      {/* =================================================
           IMAGE OVERLAY
-      ====================================================== */}
+      ================================================== */}
 
       <div aria-hidden="true" className="absolute inset-0 bg-[#06281E]/45" />
 
-      {/* Left readability gradient */}
+      {/* Direction-aware readability gradient */}
 
       <div
         aria-hidden="true"
-        className="
+        className={`
           absolute inset-0
-          bg-gradient-to-r
+          ${isRTL ? "bg-gradient-to-l" : "bg-gradient-to-r"}
           from-[#031F18]/80
           via-[#06281E]/45
           to-transparent
-        "
+        `}
       />
 
       {/* Bottom editorial gradient */}
@@ -106,9 +179,9 @@ export default function NewsHero() {
         "
       />
 
-      {/* =====================================================
+      {/* =================================================
           CONTENT
-      ====================================================== */}
+      ================================================== */}
 
       <div
         className="
@@ -142,9 +215,15 @@ export default function NewsHero() {
         >
           {/* =================================================
               EYEBROW
-          ================================================= */}
+          ================================================== */}
 
-          <div className="mb-5 flex items-center gap-3 sm:mb-6">
+          <div
+            className={`
+              mb-5 flex items-center gap-3
+              sm:mb-6
+              ${isRTL ? "flex-row-reverse" : ""}
+            `}
+          >
             <span
               aria-hidden="true"
               className="
@@ -160,86 +239,87 @@ export default function NewsHero() {
                 inline-flex
                 items-center
                 gap-2
-                text-[9px]
+                text-[10px]
                 font-extrabold
-                uppercase
-                tracking-[0.2em]
                 text-[#A7F3D0]
-                sm:text-[10px]
-                md:text-xs
+                sm:text-xs
               "
             >
-              <FaNewspaper aria-hidden="true" className="text-[#F97316]" />
+              <FaNewspaper
+                aria-hidden="true"
+                className="shrink-0 text-[#F97316]"
+              />
 
-              <span>{newsHeroData.badge}</span>
+              <span>{content.badge}</span>
             </div>
           </div>
 
           {/* =================================================
               HEADING
-          ================================================= */}
+          ================================================== */}
 
           <h1
             id="news-hero-heading"
-            className="
+            className={`
               max-w-3xl
               text-4xl
               font-extrabold
-              leading-[1.02]
-              tracking-[-0.045em]
+              leading-[1.15]
+              tracking-[-0.035em]
               text-white
               sm:text-5xl
               md:text-6xl
               lg:text-7xl
-            "
+              ${isRTL ? "text-right leading-[1.5]" : "text-left"}
+            `}
           >
-            {newsHeroData.title}
+            {content.title}
 
-            <span className="block text-[#A7F3D0]">
-              {newsHeroData.highlight}
-            </span>
+            <span className="block text-[#A7F3D0]">{content.highlight}</span>
           </h1>
 
           {/* =================================================
               ORANGE ACCENT
-          ================================================= */}
+          ================================================== */}
 
           <div
             aria-hidden="true"
-            className="
+            className={`
               mt-6
               h-[3px]
               w-14
               rounded-full
               bg-[#F97316]
               sm:mt-7
-            "
+              ${isRTL ? "mr-0 ml-auto" : ""}
+            `}
           />
 
           {/* =================================================
               DESCRIPTION
-          ================================================= */}
+          ================================================== */}
 
           <p
-            className="
+            className={`
               mt-6
               max-w-2xl
               text-sm
               leading-7
-              text-white/75
+              text-white/80
               sm:text-base
               sm:leading-8
               lg:text-lg
-            "
+              ${isRTL ? "text-right leading-9" : "text-left"}
+            `}
           >
-            {newsHeroData.description}
+            {content.description}
           </p>
         </motion.div>
       </div>
 
-      {/* =====================================================
+      {/* =================================================
           BOTTOM EDGE
-      ====================================================== */}
+      ================================================== */}
 
       <div
         aria-hidden="true"

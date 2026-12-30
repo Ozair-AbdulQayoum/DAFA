@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import logo from "../assets/DAFA-New-Logo.jpg";
 
-// ============================================
+// =====================================================
 // PAGE TITLE TRANSLATIONS
-// ============================================
+// =====================================================
 
 const pageTitles = {
   en: {
@@ -22,14 +22,15 @@ const pageTitles = {
   },
 };
 
-// ============================================
+// =====================================================
 // LANGUAGE NORMALIZATION
-// ============================================
+// =====================================================
 
 function normalizeLanguage(language) {
   const value = String(language || "en")
     .trim()
-    .toLowerCase();
+    .toLowerCase()
+    .replace("_", "-");
 
   if (["fa", "fa-af", "dari", "dr"].includes(value)) {
     return "fa";
@@ -42,12 +43,24 @@ function normalizeLanguage(language) {
   return "en";
 }
 
-// ============================================
+// =====================================================
+// GET CURRENT WEBSITE LANGUAGE
+// =====================================================
+
+function getWebsiteLanguage() {
+  const savedLanguage = localStorage.getItem("language");
+
+  return normalizeLanguage(
+    savedLanguage || document.documentElement.lang || "en",
+  );
+}
+
+// =====================================================
 // FAVICON MANAGEMENT
-// ============================================
+// =====================================================
 
 function updateFavicon() {
-  let favicon = document.querySelector("link[rel~='icon']");
+  let favicon = document.querySelector('link[rel="icon"]');
 
   if (!favicon) {
     favicon = document.createElement("link");
@@ -59,40 +72,67 @@ function updateFavicon() {
   favicon.href = logo;
 }
 
-// ============================================
-// PAGE TITLE COMPONENT
-// ============================================
+// =====================================================
+// RESOLVE TRANSLATED PAGE TITLE
+// =====================================================
 
-export default function PageTitle({ title = "DAFA", language = "en" }) {
-  const currentLanguage = normalizeLanguage(language);
+function resolvePageTitle(title, language) {
+  const translation = pageTitles[language];
+
+  if (typeof title === "string") {
+    const cleanTitle = title.trim();
+
+    return cleanTitle === "DAFA" ? translation.brand : cleanTitle;
+  }
+
+  if (title && typeof title === "object" && !Array.isArray(title)) {
+    return title[language] || title.en || translation.brand;
+  }
+
+  return translation.brand;
+}
+
+// =====================================================
+// PAGE TITLE COMPONENT
+// =====================================================
+
+export default function PageTitle({ title = "DAFA", language }) {
+  const currentLanguage = normalizeLanguage(language || getWebsiteLanguage());
 
   useEffect(() => {
-    const translation = pageTitles[currentLanguage];
+    const updatePageTitle = () => {
+      const activeLanguage = normalizeLanguage(
+        language || getWebsiteLanguage(),
+      );
 
-    // ========================================
-    // RESOLVE PAGE TITLE
-    // ========================================
+      const translation = pageTitles[activeLanguage];
 
-    let translatedTitle = translation.brand;
+      const translatedTitle = resolvePageTitle(title, activeLanguage);
 
-    if (typeof title === "string") {
-      translatedTitle = title.trim() === "DAFA" ? translation.brand : title;
-    } else if (title && typeof title === "object" && !Array.isArray(title)) {
-      translatedTitle = title[currentLanguage] || title.en || translation.brand;
-    }
+      // UPDATE BROWSER TAB TITLE
+      document.title = `${translatedTitle} | ${translation.agency}`;
 
-    // ========================================
-    // UPDATE BROWSER TAB TITLE
-    // ========================================
+      // UPDATE FAVICON
+      updateFavicon();
 
-    document.title = `${translatedTitle} | ${translation.agency}`;
+      // UPDATE HTML LANGUAGE AND DIRECTION
+      document.documentElement.lang = activeLanguage;
+      document.documentElement.dir = activeLanguage === "en" ? "ltr" : "rtl";
+    };
 
-    // ========================================
-    // UPDATE DAFA FAVICON
-    // ========================================
+    updatePageTitle();
 
-    updateFavicon();
-  }, [title, currentLanguage]);
+    // Listen for website language changes
+    window.addEventListener("languageChanged", updatePageTitle);
+
+    window.addEventListener("storage", updatePageTitle);
+
+    return () => {
+      window.removeEventListener("languageChanged", updatePageTitle);
+
+      window.removeEventListener("storage", updatePageTitle);
+    };
+  }, [title, language, currentLanguage]);
 
   return null;
 }

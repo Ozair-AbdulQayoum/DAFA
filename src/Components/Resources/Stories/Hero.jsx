@@ -2,14 +2,76 @@ import React, { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
 /* =========================================================
-   HERO DATA
+   LANGUAGE HELPER
 ========================================================= */
 
-const heroData = {
-  eyebrow: "REAL PEOPLE. REAL IMPACT.",
-  title: "Stories of Hope, Resilience & Impact",
-  description:
-    "Discover the voices and experiences of people whose lives have been touched by DAFA's humanitarian mine action efforts across Afghanistan.",
+const getLanguage = () => {
+  const language = (
+    localStorage.getItem("language") ||
+    document.documentElement.lang ||
+    "en"
+  ).toLowerCase();
+
+  if (language.startsWith("fa") || language === "dari") {
+    return "fa";
+  }
+
+  if (language.startsWith("ps") || language === "pashto") {
+    return "ps";
+  }
+
+  return "en";
+};
+
+/* =========================================================
+   HERO TRANSLATIONS
+========================================================= */
+
+const heroTranslations = {
+  en: {
+    eyebrow: "REAL PEOPLE. REAL IMPACT.",
+    title: "Stories of Hope, Resilience & Impact",
+    description:
+      "Discover the voices and experiences of people whose lives have been touched by DAFA's humanitarian mine action efforts across Afghanistan.",
+    previous: "Previous story image",
+    next: "Next story image",
+    showImage: "Show story image",
+    images: [
+      "Humanitarian mine action operations in Afghanistan",
+      "Female deminer working in Afghanistan",
+      "Landmine clearance operation in Afghanistan",
+    ],
+  },
+
+  fa: {
+    eyebrow: "انسان‌های واقعی، تأثیر واقعی",
+    title: "داستان‌های امید، پایداری و تأثیرگذاری",
+    description:
+      "با روایت‌ها و تجربه‌های افرادی آشنا شوید که زندگی‌شان از تلاش‌های بشردوستانه مؤسسه ماین‌پاکی برای افغانستان (DAFA) در سراسر افغانستان تأثیر پذیرفته است.",
+    previous: "تصویر قبلی داستان",
+    next: "تصویر بعدی داستان",
+    showImage: "نمایش تصویر داستان",
+    images: [
+      "عملیات بشردوستانه ماین‌پاکی در افغانستان",
+      "کارمند زن ماین‌پاکی در افغانستان",
+      "عملیات پاک‌سازی ماین در افغانستان",
+    ],
+  },
+
+  ps: {
+    eyebrow: "رښتیني خلک، رښتینی اغېز",
+    title: "د هیلې، زغم او اغېز کیسې",
+    description:
+      "د هغو خلکو له کیسو او تجربو سره بلد شئ چې ژوند یې په ټول افغانستان کې د افغانستان د ماین پاکۍ مؤسسې (DAFA) د بشري ماین‌پاکۍ له هڅو څخه اغېزمن شوی دی.",
+    previous: "د کیسې مخکینی انځور",
+    next: "د کیسې راتلونکی انځور",
+    showImage: "د کیسې انځور ښکاره کول",
+    images: [
+      "په افغانستان کې د بشري ماین‌پاکۍ عملیات",
+      "په افغانستان کې ښځینه ماین‌پاکوونکې",
+      "په افغانستان کې د ماین پاکولو عملیات",
+    ],
+  },
 };
 
 /* =========================================================
@@ -19,15 +81,12 @@ const heroData = {
 const heroImages = [
   {
     src: "https://www.unmas.org/sites/default/files/afghanistan_carousel20.jpg",
-    alt: "Humanitarian mine action operations in Afghanistan",
   },
   {
     src: "https://afghanistan.un.org/sites/default/files/styles/hero_header_2xl_1x/public/2020-07/55666837_2682546025105648_6885284835544268800_o.jpg?itok=wJr14ScS",
-    alt: "Female deminer working in Afghanistan",
   },
   {
     src: "https://8am.media/eng/wp-content/uploads/2025/04/afghanistan-landmine-clearance-OCHA.jpg",
-    alt: "Landmine clearance operation in Afghanistan",
   },
 ];
 
@@ -38,12 +97,42 @@ const heroImages = [
 export default function Hero() {
   const shouldReduceMotion = useReducedMotion();
 
+  const [language, setLanguage] = useState(getLanguage);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  // =========================================================
-  // AUTO SLIDER — changes every 6 seconds
-  // =========================================================
+  const t = heroTranslations[language];
+  const isRTL = language !== "en";
+
+  /* =======================================================
+     LANGUAGE CHANGE LISTENERS
+  ======================================================= */
+
+  useEffect(() => {
+    const updateLanguage = () => {
+      setLanguage(getLanguage());
+    };
+
+    window.addEventListener("languageChanged", updateLanguage);
+    window.addEventListener("storage", updateLanguage);
+
+    const observer = new MutationObserver(updateLanguage);
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang", "dir"],
+    });
+
+    return () => {
+      window.removeEventListener("languageChanged", updateLanguage);
+      window.removeEventListener("storage", updateLanguage);
+      observer.disconnect();
+    };
+  }, []);
+
+  /* =======================================================
+     AUTO SLIDER — EVERY 6 SECONDS
+  ======================================================= */
 
   useEffect(() => {
     if (shouldReduceMotion || isPaused || heroImages.length <= 1) {
@@ -57,9 +146,9 @@ export default function Hero() {
     return () => clearInterval(interval);
   }, [shouldReduceMotion, isPaused]);
 
-  // =========================================================
-  // MANUAL CONTROLS
-  // =========================================================
+  /* =======================================================
+     MANUAL SLIDER CONTROLS
+  ======================================================= */
 
   const goToPrevious = () => {
     setActiveIndex(
@@ -71,8 +160,13 @@ export default function Hero() {
     setActiveIndex((current) => (current + 1) % heroImages.length);
   };
 
+  /* =======================================================
+     RENDER
+  ======================================================= */
+
   return (
     <section
+      dir={isRTL ? "rtl" : "ltr"}
       aria-labelledby="stories-hero-heading"
       className="
         relative isolate w-full overflow-hidden
@@ -83,6 +177,12 @@ export default function Hero() {
       "
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
+      onFocusCapture={() => setIsPaused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setIsPaused(false);
+        }
+      }}
     >
       {/* =====================================================
           BACKGROUND IMAGE SLIDER
@@ -105,11 +205,11 @@ export default function Hero() {
               }}
               transition={{
                 opacity: {
-                  duration: 1.2,
+                  duration: shouldReduceMotion ? 0 : 1.2,
                   ease: "easeInOut",
                 },
                 scale: {
-                  duration: 6,
+                  duration: shouldReduceMotion ? 0 : 6,
                   ease: "linear",
                 },
               }}
@@ -129,20 +229,22 @@ export default function Hero() {
 
       <div aria-hidden="true" className="absolute inset-0 bg-[#06281E]/35" />
 
-      {/* Left Readability Gradient */}
+      {/* LEFT / RIGHT READABILITY GRADIENT */}
 
       <div
         aria-hidden="true"
-        className="
+        className={`
           absolute inset-0
           bg-gradient-to-r
-          from-[#031F18]/70
-          via-[#06281E]/30
-          to-transparent
-        "
+          ${
+            isRTL
+              ? "from-transparent via-[#06281E]/30 to-[#031F18]/70"
+              : "from-[#031F18]/70 via-[#06281E]/30 to-transparent"
+          }
+        `}
       />
 
-      {/* Bottom Gradient */}
+      {/* BOTTOM GRADIENT */}
 
       <div
         aria-hidden="true"
@@ -188,7 +290,7 @@ export default function Hero() {
           }}
           className="w-full max-w-4xl"
         >
-          {/* Eyebrow */}
+          {/* EYEBROW */}
 
           <div className="mb-5 flex items-center justify-center gap-3 sm:mb-6">
             <span
@@ -205,14 +307,13 @@ export default function Hero() {
               className="
                 text-[9px]
                 font-extrabold
-                uppercase
-                tracking-[0.22em]
+                tracking-[0.18em]
                 text-[#A7F3D0]
                 sm:text-[10px]
                 md:text-xs
               "
             >
-              {heroData.eyebrow}
+              {t.eyebrow}
             </span>
 
             <span
@@ -226,25 +327,26 @@ export default function Hero() {
             />
           </div>
 
-          {/* Heading */}
+          {/* HEADING */}
 
           <h1
             id="stories-hero-heading"
-            className="
-              text-4xl
+            className={`
               font-extrabold
-              leading-[1.02]
-              tracking-[-0.045em]
+              leading-[1.15]
+              tracking-[-0.035em]
               text-white
-              sm:text-5xl
-              md:text-6xl
-              lg:text-7xl
-            "
+              ${
+                isRTL
+                  ? "text-3xl sm:text-4xl md:text-5xl lg:text-6xl"
+                  : "text-4xl sm:text-5xl md:text-6xl lg:text-7xl"
+              }
+            `}
           >
-            {heroData.title}
+            {t.title}
           </h1>
 
-          {/* Description */}
+          {/* DESCRIPTION */}
 
           <p
             className="
@@ -260,10 +362,10 @@ export default function Hero() {
               lg:text-lg
             "
           >
-            {heroData.description}
+            {t.description}
           </p>
 
-          {/* Orange Accent */}
+          {/* ORANGE ACCENT */}
 
           <motion.div
             initial={
@@ -298,10 +400,9 @@ export default function Hero() {
         <button
           type="button"
           onClick={goToPrevious}
-          aria-label="Previous story image"
-          className="
+          aria-label={t.previous}
+          className={`
             absolute
-            left-4
             top-1/2
             z-20
             hidden
@@ -326,10 +427,10 @@ export default function Hero() {
             focus:ring-2
             focus:ring-[#F97316]
             sm:flex
-            lg:left-7
-          "
+            ${isRTL ? "right-4 lg:right-7" : "left-4 lg:left-7"}
+          `}
         >
-          ←
+          {isRTL ? "→" : "←"}
         </button>
       )}
 
@@ -341,10 +442,9 @@ export default function Hero() {
         <button
           type="button"
           onClick={goToNext}
-          aria-label="Next story image"
-          className="
+          aria-label={t.next}
+          className={`
             absolute
-            right-4
             top-1/2
             z-20
             hidden
@@ -369,10 +469,10 @@ export default function Hero() {
             focus:ring-2
             focus:ring-[#F97316]
             sm:flex
-            lg:right-7
-          "
+            ${isRTL ? "left-4 lg:left-7" : "right-4 lg:right-7"}
+          `}
         >
-          →
+          {isRTL ? "←" : "→"}
         </button>
       )}
 
@@ -393,12 +493,12 @@ export default function Hero() {
             gap-2
           "
         >
-          {heroImages.map((_, index) => (
+          {heroImages.map((image, index) => (
             <button
-              key={index}
+              key={image.src}
               type="button"
               onClick={() => setActiveIndex(index)}
-              aria-label={`Show story image ${index + 1}`}
+              aria-label={`${t.showImage} ${index + 1}`}
               aria-current={activeIndex === index ? "true" : undefined}
               className="
                 group

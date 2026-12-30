@@ -88,6 +88,9 @@ import Contact from "./Components/Contact";
 
 const LANGUAGE_KEY = "dafa:language";
 
+// Legacy key used by older components
+const LEGACY_LANGUAGE_KEY = "language";
+
 const SUPPORTED_LANGUAGES = ["en", "fa", "ps"];
 
 const DEFAULT_LANGUAGE = "en";
@@ -129,9 +132,16 @@ function normalizeLanguage(language) {
 
 function getSavedLanguage() {
   try {
-    const savedLanguage = localStorage.getItem(LANGUAGE_KEY);
+    // Prefer the current application language setting.
+    const savedLanguage =
+      localStorage.getItem(LANGUAGE_KEY) ||
+      localStorage.getItem(LEGACY_LANGUAGE_KEY);
 
-    return normalizeLanguage(savedLanguage);
+    const normalizedLanguage = normalizeLanguage(savedLanguage);
+
+    return SUPPORTED_LANGUAGES.includes(normalizedLanguage)
+      ? normalizedLanguage
+      : DEFAULT_LANGUAGE;
   } catch {
     return DEFAULT_LANGUAGE;
   }
@@ -144,11 +154,32 @@ function getSavedLanguage() {
 function updateDocumentLanguage(language) {
   const currentLanguage = normalizeLanguage(language);
 
+  const isRTL = currentLanguage !== "en";
+
   document.documentElement.lang = DOCUMENT_LANGUAGES[currentLanguage];
 
-  document.documentElement.dir = currentLanguage === "en" ? "ltr" : "rtl";
+  document.documentElement.dir = isRTL ? "rtl" : "ltr";
 
   document.documentElement.dataset.language = currentLanguage;
+
+  document.documentElement.dataset.direction = isRTL ? "rtl" : "ltr";
+}
+
+// ============================================
+// NOTIFY LANGUAGE CHANGE
+// ============================================
+
+function notifyLanguageChange(language) {
+  const currentLanguage = normalizeLanguage(language);
+
+  window.dispatchEvent(
+    new CustomEvent("languageChanged", {
+      detail: {
+        language: currentLanguage,
+        direction: currentLanguage === "en" ? "ltr" : "rtl",
+      },
+    }),
+  );
 }
 
 // ============================================
@@ -159,11 +190,7 @@ function ScrollToTop() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "instant",
-    });
+    window.scrollTo(0, 0);
   }, [pathname]);
 
   return null;
@@ -204,24 +231,36 @@ function NotFound({ language = DEFAULT_LANGUAGE }) {
 
   const t = NOT_FOUND_TEXT[currentLanguage];
 
+  const isRTL = currentLanguage !== "en";
+
   return (
     <main
       id="main-content"
-      dir={currentLanguage === "en" ? "ltr" : "rtl"}
+      lang={DOCUMENT_LANGUAGES[currentLanguage]}
+      dir={isRTL ? "rtl" : "ltr"}
       className="
         flex min-h-screen flex-col
         items-center justify-center
         bg-white px-6 pt-28
-        text-center font-[Poppins]
+        text-center
+        font-[Poppins]
       "
     >
-      <p className="text-6xl font-extrabold text-[#087B5A] sm:text-7xl">404</p>
+      <p
+        className="
+          text-6xl font-extrabold
+          tracking-tight text-[#087B5A]
+          sm:text-7xl
+        "
+      >
+        404
+      </p>
 
       <h1 className="mt-4 text-xl font-bold text-gray-900 sm:text-2xl">
         {t.title}
       </h1>
 
-      <p className="mt-2 max-w-md text-sm leading-7 text-gray-600">
+      <p className="mt-2 max-w-md text-sm leading-8 text-gray-600">
         {t.description}
       </p>
 
@@ -232,7 +271,8 @@ function NotFound({ language = DEFAULT_LANGUAGE }) {
           items-center justify-center
           rounded-lg bg-[#F97316]
           px-5 py-3 text-sm font-bold text-white
-          transition-colors hover:bg-[#EA580C]
+          transition-colors duration-200
+          hover:bg-[#EA580C]
           focus:outline-none
           focus-visible:ring-2
           focus-visible:ring-[#FDBA74]
@@ -258,12 +298,22 @@ function AppContent() {
 
   const currentLanguage = normalizeLanguage(language);
 
+  const isRTL = currentLanguage !== "en";
+
   // ==========================================
   // LANGUAGE CHANGE HANDLER
   // ==========================================
 
   const handleLanguageChange = useCallback((nextLanguage) => {
-    setLanguage(normalizeLanguage(nextLanguage));
+    const normalizedLanguage = normalizeLanguage(nextLanguage);
+
+    setLanguage((previousLanguage) => {
+      if (previousLanguage === normalizedLanguage) {
+        return previousLanguage;
+      }
+
+      return normalizedLanguage;
+    });
   }, []);
 
   // ==========================================
@@ -273,9 +323,15 @@ function AppContent() {
   useEffect(() => {
     try {
       localStorage.setItem(LANGUAGE_KEY, currentLanguage);
+
+      // Keep older components compatible.
+      localStorage.setItem(LEGACY_LANGUAGE_KEY, currentLanguage);
     } catch {
       // Continue if localStorage is unavailable.
     }
+
+    // Notify components that listen for language changes.
+    notifyLanguageChange(currentLanguage);
   }, [currentLanguage]);
 
   // ==========================================
@@ -292,7 +348,11 @@ function AppContent() {
 
   useEffect(() => {
     const handleStorage = (event) => {
-      if (event.key !== LANGUAGE_KEY) return;
+      if (event.key !== LANGUAGE_KEY && event.key !== LEGACY_LANGUAGE_KEY) {
+        return;
+      }
+
+      if (!event.newValue) return;
 
       const nextLanguage = normalizeLanguage(event.newValue);
 
@@ -319,115 +379,128 @@ function AppContent() {
   // ==========================================
 
   return (
-    <PreloaderGate language={currentLanguage}>
-      {/* SCROLL MANAGEMENT */}
+    <div
+      lang={DOCUMENT_LANGUAGES[currentLanguage]}
+      dir={isRTL ? "rtl" : "ltr"}
+      data-language={currentLanguage}
+      className="min-h-screen"
+    >
+      <PreloaderGate language={currentLanguage}>
+        {/* SCROLL MANAGEMENT */}
 
-      <ScrollToTop />
+        <ScrollToTop />
 
-      {/* GLOBAL NAVBAR */}
+        {/* GLOBAL NAVBAR */}
 
-      <Navbar language={currentLanguage} setLanguage={handleLanguageChange} />
+        <Navbar language={currentLanguage} setLanguage={handleLanguageChange} />
 
-      {/* WEBSITE ROUTES */}
+        {/* WEBSITE ROUTES */}
 
-      <Routes>
-        {/* HOME */}
+        <Routes>
+          {/* HOME */}
 
-        <Route path="/" element={<Mainpage {...pageProps} />} />
+          <Route path="/" element={<Mainpage {...pageProps} />} />
 
-        {/* ABOUT */}
+          {/* ABOUT */}
 
-        <Route path="/about" element={<AboutPage {...pageProps} />} />
+          <Route path="/about" element={<AboutPage {...pageProps} />} />
 
-        <Route
-          path="/organization-chart"
-          element={<OrganizationChart {...pageProps} />}
-        />
+          <Route
+            path="/organization-chart"
+            element={<OrganizationChart {...pageProps} />}
+          />
 
-        {/* WHAT WE DO */}
+          {/* WHAT WE DO */}
 
-        <Route path="/what-we-do" element={<WhatWeDo {...pageProps} />} />
+          <Route path="/what-we-do" element={<WhatWeDo {...pageProps} />} />
 
-        <Route
-          path="/what-we-do/:slug"
-          element={<ActivityDetails {...pageProps} />}
-        />
+          <Route
+            path="/what-we-do/:slug"
+            element={<ActivityDetails {...pageProps} />}
+          />
 
-        {/* HUMANITARIAN SUPPORT */}
+          {/* HUMANITARIAN SUPPORT */}
 
-        <Route
-          path="/beyond-demining"
-          element={<BeyondDemining {...pageProps} />}
-        />
+          <Route
+            path="/beyond-demining"
+            element={<BeyondDemining {...pageProps} />}
+          />
 
-        <Route
-          path="/beyond-demining/:slug"
-          element={<BeyondDeminingDetails {...pageProps} />}
-        />
+          <Route
+            path="/beyond-demining/:slug"
+            element={<BeyondDeminingDetails {...pageProps} />}
+          />
 
-        {/* MEMBERS */}
+          {/* MEMBERS */}
 
-        <Route path="/members" element={<Members {...pageProps} />} />
+          <Route path="/members" element={<Members {...pageProps} />} />
 
-        <Route
-          path="/members/:slug"
-          element={<MemberProfile {...pageProps} />}
-        />
+          <Route
+            path="/members/:slug"
+            element={<MemberProfile {...pageProps} />}
+          />
 
-        {/* PROJECTS */}
+          {/* PROJECTS */}
 
-        <Route path="/projects" element={<Projects {...pageProps} />} />
+          <Route path="/projects" element={<Projects {...pageProps} />} />
 
-        <Route
-          path="/projects/:slug"
-          element={<ProjectDetails {...pageProps} />}
-        />
+          <Route
+            path="/projects/:slug"
+            element={<ProjectDetails {...pageProps} />}
+          />
 
-        {/* ACHIEVEMENTS */}
+          {/* ACHIEVEMENTS */}
 
-        <Route path="/achievements" element={<Achievements {...pageProps} />} />
+          <Route
+            path="/achievements"
+            element={<Achievements {...pageProps} />}
+          />
 
-        {/* RESOURCES */}
+          {/* RESOURCES */}
 
-        <Route path="/resources/stories" element={<Stories {...pageProps} />} />
+          <Route
+            path="/resources/stories"
+            element={<Stories {...pageProps} />}
+          />
 
-        <Route
-          path="/resources/stories/:slug"
-          element={<StoriesDetails {...pageProps} />}
-        />
+          <Route
+            path="/resources/stories/:slug"
+            element={<StoriesDetails {...pageProps} />}
+          />
 
-        <Route
-          path="/resources/news-updates"
-          element={<NewsUpdate {...pageProps} />}
-        />
+          <Route
+            path="/resources/news-updates"
+            element={<NewsUpdate {...pageProps} />}
+          />
 
-        <Route
-          path="/resources/news-updates/:slug"
-          element={<NewsUpdateDetails {...pageProps} />}
-        />
+          <Route
+            path="/resources/news-updates/:slug"
+            element={<NewsUpdateDetails {...pageProps} />}
+          />
 
-        <Route
-          path="/resources/certificates"
-          element={<Certificates {...pageProps} />}
-        />
+          <Route
+            path="/resources/certificates"
+            element={<Certificates {...pageProps} />}
+          />
 
-        {/* CONTACT */}
+          {/* CONTACT */}
 
-        <Route path="/contact" element={<Contact {...pageProps} />} />
+          <Route path="/contact" element={<Contact {...pageProps} />} />
 
-        {/* 404 */}
+          {/* 404 */}
 
-        <Route path="*" element={<NotFound language={currentLanguage} />} />
-      </Routes>
+          <Route path="*" element={<NotFound language={currentLanguage} />} />
+        </Routes>
 
-      {/* GLOBAL FOOTER */}
+        {/* GLOBAL FOOTER */}
 
-      <Footer language={currentLanguage} />
+        <Footer language={currentLanguage} />
 
-      {/* GLOBAL WHATSAPP BUTTON */}
+        {/* GLOBAL WHATSAPP BUTTON */}
 
-      <WhatsAppButton language={currentLanguage} />
-    </PreloaderGate>
+        <WhatsAppButton language={currentLanguage} />
+      </PreloaderGate>
+    </div>
   );
 }
 

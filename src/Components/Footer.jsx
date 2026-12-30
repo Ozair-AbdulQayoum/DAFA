@@ -1,4 +1,6 @@
+import React from "react";
 import { Link } from "react-router-dom";
+
 import {
   FaChevronRight,
   FaEnvelope,
@@ -10,11 +12,12 @@ import {
   FaMailBulk,
 } from "react-icons/fa";
 
-/* =====================================================
-   FOOTER CONFIGURATION
-===================================================== */
+// =====================================================
+// FOOTER CONFIGURATION
+// =====================================================
 
-const MAX_COLUMNS = 4;
+// Replace with DAFA's verified official phone number.
+const DAFA_PHONE = "+93 XXX XXX XXX";
 
 const FOOTER_DATA = {
   socialLinks: [
@@ -43,20 +46,20 @@ const FOOTER_DATA = {
     {
       type: "phone",
       title: "Phone",
-      value: "+93 XXX XXX XXX",
+      value: DAFA_PHONE,
     },
   ],
 };
 
-/* =====================================================
-   TRANSLATIONS
-===================================================== */
+// =====================================================
+// TRANSLATIONS
+// =====================================================
 
 const translations = {
   en: {
     organizationName: "Demining Agency for Afghanistan",
 
-    description: `The Demining Agency for Afghanistan (DAFA) is a national humanitarian mine action NGO established in 1990, with 36 years of experience in making communities safer.
+    description: `The Demining Agency for Afghanistan (DAFA) is a national humanitarian mine-action NGO established in 1990, with 36 years of experience in making communities safer.
 
 DAFA has implemented 120 projects across 32 provinces, released over 325 million m² of contaminated land, and destroyed thousands of mines and explosive remnants of war, benefiting an estimated 12 million people.`,
 
@@ -86,6 +89,10 @@ DAFA has implemented 120 projects across 32 provinces, released over 325 million
     postBox: "Post Box",
     email: "Email",
     phone: "Phone",
+
+    address:
+      "Dehbori, Shaheed Square, House No. 63, District 03, Kabul, Afghanistan",
+    postBoxValue: "Kabul 670",
 
     bottomTagline: "Removing Hazards • Saving Lives • Restoring Communities",
 
@@ -127,6 +134,9 @@ DAFA has implemented 120 projects across 32 provinces, released over 325 million
     email: "ایمیل",
     phone: "شماره تماس",
 
+    address: "دهبوری، چهارراه شهید، خانه شماره ۶۳، ناحیه سوم، کابل، افغانستان",
+    postBoxValue: "کابل ۶۷۰",
+
     bottomTagline: "رفع خطرات • نجات جان انسان‌ها • بازسازی جوامع",
 
     rights: "تمامی حقوق محفوظ است.",
@@ -167,6 +177,10 @@ DAFA has implemented 120 projects across 32 provinces, released over 325 million
     email: "برېښنالیک",
     phone: "د اړیکې شمېره",
 
+    address:
+      "دهبوري، شهید څلورلارې، ۶۳مه ګڼه کور، درېیمه ناحیه، کابل، افغانستان",
+    postBoxValue: "کابل ۶۷۰",
+
     bottomTagline: "د خطرونو له منځه وړل • د ژوند ژغورل • د ټولنو بیا رغونه",
 
     rights: "ټول حقوق خوندي دي.",
@@ -174,9 +188,9 @@ DAFA has implemented 120 projects across 32 provinces, released over 325 million
   },
 };
 
-/* =====================================================
-   FOOTER NAVIGATION DATA
-===================================================== */
+// =====================================================
+// FOOTER NAVIGATION DATA
+// =====================================================
 
 const FOOTER_COLUMNS = [
   {
@@ -210,9 +224,9 @@ const FOOTER_COLUMNS = [
   },
 ];
 
-/* =====================================================
-   ICONS
-===================================================== */
+// =====================================================
+// ICONS
+// =====================================================
 
 const SOCIAL_ICONS = {
   facebook: FaFacebookF,
@@ -227,14 +241,17 @@ const CONTACT_ICONS = {
   phone: FaPhone,
 };
 
-/* =====================================================
-   HELPERS
-===================================================== */
+// =====================================================
+// HELPERS
+// =====================================================
 
 const cx = (...classes) => classes.filter(Boolean).join(" ");
 
 const normalizeLanguage = (language) => {
-  const lang = String(language || "en").toLowerCase();
+  const lang = String(language || "en")
+    .toLowerCase()
+    .trim()
+    .replace(/_/g, "-");
 
   if (["fa", "fa-af", "dr", "dari"].includes(lang)) return "fa";
 
@@ -253,10 +270,10 @@ const itemKey = (item, fallback) =>
 const focusRing =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] focus-visible:ring-offset-2 focus-visible:ring-offset-[#06281E]";
 
-/* =====================================================
-   MAIN FOOTER
-   LANGUAGE IS CONTROLLED BY APP.JSX
-===================================================== */
+// =====================================================
+// MAIN FOOTER
+// LANGUAGE CONTROLLED BY APP.JSX
+// =====================================================
 
 export default function Footer({ language = "en" }) {
   const currentLanguage = normalizeLanguage(language);
@@ -274,7 +291,7 @@ export default function Footer({ language = "en" }) {
 
   const year = new Date().getFullYear();
 
-  const visibleColumns = FOOTER_COLUMNS.slice(0, MAX_COLUMNS);
+  const visibleColumns = FOOTER_COLUMNS;
 
   const visibleSocials = FOOTER_DATA.socialLinks.filter(
     (social) =>
@@ -282,8 +299,19 @@ export default function Footer({ language = "en" }) {
   );
 
   const fontFamily = isRTL
-    ? "'Noto Naskh Arabic', serif"
+    ? "'Noto Naskh Arabic', 'Noto Sans Arabic', serif"
     : "Poppins, sans-serif";
+
+  // Localized contact information
+  const localizedContacts = FOOTER_DATA.contactInfo.map((contact) => ({
+    ...contact,
+    value:
+      contact.type === "location"
+        ? t.address
+        : contact.type === "postbox"
+          ? t.postBoxValue
+          : contact.value,
+  }));
 
   return (
     <footer
@@ -301,10 +329,13 @@ export default function Footer({ language = "en" }) {
         {/* MAIN FOOTER */}
 
         <div
-          style={{
-            "--footer-cols": Math.max(visibleColumns.length, 1),
-          }}
-          className="grid gap-x-10 gap-y-12 border-b border-white/[0.10] py-14 sm:grid-cols-2 sm:py-16 lg:grid-cols-[1.6fr_repeat(var(--footer-cols),minmax(0,1fr))] lg:gap-12 lg:py-20"
+          className="
+            grid gap-x-10 gap-y-12
+            border-b border-white/[0.10]
+            py-14 sm:grid-cols-2 sm:py-16
+            lg:grid-cols-[1.6fr_repeat(3,minmax(0,1fr))]
+            lg:gap-12 lg:py-20
+          "
         >
           {/* ORGANIZATION INFORMATION */}
 
@@ -366,46 +397,37 @@ export default function Footer({ language = "en" }) {
 
         {/* CONTACT SECTION */}
 
-        {FOOTER_DATA.contactInfo.length > 0 && (
-          <section
-            aria-labelledby="footer-contact-heading"
-            className="border-b border-white/[0.10] py-10 sm:py-12"
+        <section
+          aria-labelledby="footer-contact-heading"
+          className="border-b border-white/[0.10] py-10 sm:py-12"
+        >
+          <p className="text-sm font-semibold text-[#A7DCC9]">
+            {t.contactLabel}
+          </p>
+
+          <h3
+            id="footer-contact-heading"
+            className="mb-6 mt-1 text-xl font-bold text-white"
           >
-            <p className="text-sm font-semibold text-[#A7DCC9]">
-              {t.contactLabel}
-            </p>
+            {t.contactTitle}
+          </h3>
 
-            <h3
-              id="footer-contact-heading"
-              className="mb-6 mt-1 text-xl font-bold text-white"
-            >
-              {t.contactTitle}
-            </h3>
-
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {FOOTER_DATA.contactInfo.map((contact) => (
-                <li
-                  key={itemKey(contact, contact.type)}
-                  className="flex min-w-0"
-                >
-                  <ContactItem {...contact} t={t} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {localizedContacts.map((contact) => (
+              <li key={itemKey(contact, contact.type)} className="flex min-w-0">
+                <ContactItem {...contact} t={t} />
+              </li>
+            ))}
+          </ul>
+        </section>
 
         {/* BOTTOM BAR */}
 
-        <div className="border-t border-white/[0.10] py-8">
+        <div className="py-8">
           <div className="flex flex-col items-center justify-center gap-2 text-center">
-            {/* COPYRIGHT */}
-
             <p className="text-xs leading-6 text-white/60">
               © {year} {t.organizationName}. {t.rights}
             </p>
-
-            {/* DAFA TAGLINE */}
 
             <p className="text-[11px] font-medium leading-6 tracking-wide text-white/45">
               {t.bottomTagline}
@@ -417,9 +439,9 @@ export default function Footer({ language = "en" }) {
   );
 }
 
-/* =====================================================
-   FOOTER LINK
-===================================================== */
+// =====================================================
+// FOOTER LINK
+// =====================================================
 
 function FooterLink({ path, className, children }) {
   if (isExternal(path)) {
@@ -446,9 +468,9 @@ function FooterLink({ path, className, children }) {
   );
 }
 
-/* =====================================================
-   SOCIAL BUTTON
-===================================================== */
+// =====================================================
+// SOCIAL BUTTON
+// =====================================================
 
 function SocialButton({ social, t }) {
   const Icon = SOCIAL_ICONS[social.icon.toLowerCase()];
@@ -460,7 +482,8 @@ function SocialButton({ social, t }) {
       rel="noopener noreferrer"
       aria-label={`${social.label} (${t.socialNewTab})`}
       className={cx(
-        "group flex h-11 w-11 items-center justify-center rounded-lg border border-white/[0.10] text-white/65",
+        "group flex h-11 w-11 items-center justify-center rounded-lg",
+        "border border-white/[0.10] text-white/65",
         "transition-[transform,background-color,border-color,color] duration-200",
         "hover:-translate-y-0.5 hover:border-[#F97316] hover:bg-[#F97316] hover:text-white",
         "motion-reduce:transition-none motion-reduce:hover:transform-none",
@@ -472,9 +495,9 @@ function SocialButton({ social, t }) {
   );
 }
 
-/* =====================================================
-   FOOTER COLUMN
-===================================================== */
+// =====================================================
+// FOOTER COLUMN
+// =====================================================
 
 function FooterColumn({ column, t, isRTL }) {
   return (
@@ -521,9 +544,9 @@ function FooterColumn({ column, t, isRTL }) {
   );
 }
 
-/* =====================================================
-   CONTACT ITEM
-===================================================== */
+// =====================================================
+// CONTACT ITEM
+// =====================================================
 
 function ContactItem({ type, value = "", t }) {
   const Icon = CONTACT_ICONS[type];
@@ -532,10 +555,13 @@ function ContactItem({ type, value = "", t }) {
 
   const digits = value.replace(/\D/g, "");
 
+  const isValidPhone =
+    type === "phone" && digits.length >= 7 && !value.includes("X");
+
   const href =
     type === "email" && value.includes("@")
       ? `mailto:${value}`
-      : type === "phone" && digits.length >= 7
+      : isValidPhone
         ? `tel:${value.replace(/[^\d+]/g, "")}`
         : null;
 
@@ -548,7 +574,7 @@ function ContactItem({ type, value = "", t }) {
 
   const body = (
     <>
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0A5A42] text-[#A7DCC9] transition-colors duration-200 group-hover:bg-[#087B5A] motion-reduce:transition-none">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0A5A42] text-[#A7DCC9] transition-colors duration-200 group-hover:bg-[#087B5A]">
         <Icon size={15} aria-hidden="true" />
       </div>
 
@@ -571,7 +597,6 @@ function ContactItem({ type, value = "", t }) {
       className={cx(
         baseClass,
         "transition-colors duration-200 hover:border-[#087B5A]/60 hover:bg-white/[0.045]",
-        "motion-reduce:transition-none",
         focusRing,
       )}
     >
